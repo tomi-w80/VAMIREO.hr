@@ -3,7 +3,8 @@
 import uuid
 from datetime import date, timedelta
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
+from fastapi.responses import Response
 from sqlalchemy import ColumnElement, Select, and_, exists, func, or_, select
 from sqlalchemy.orm import Session
 
@@ -16,8 +17,10 @@ from app.db.session import get_db
 from app.models import (
     ActivityProfile,
     CareCase,
+    Certificate,
     Completion,
     Employee,
+    Letter,
     Location,
     Measure,
     Offer,
@@ -33,6 +36,8 @@ from app.schemas.health import (
     CaseStatusItem,
     CaseUpdate,
     CertificateIn,
+    CertificateMeta,
+    CertificateRemoveIn,
     CompletionIn,
     CompletionOut,
     CorrectionIn,
@@ -43,7 +48,7 @@ from app.schemas.health import (
     ReasonIn,
     StepOut,
 )
-from app.services import appointments, audit, completions
+from app.services import appointments, audit, certificates, completions
 from app.services import cases as svc
 from app.services.completions import CompletionInput
 
@@ -53,6 +58,7 @@ _manage = require_object_permission("case.manage")
 _offer = require_object_permission("offer.manage")
 _status = require_object_permission("case.read_status")
 _confirm = require_object_permission("completion.confirm_hr")
+_cert = require_object_permission(certificates.PERMISSION)
 
 WORKLISTS = (
     "alle",
@@ -295,6 +301,19 @@ def case_out(db: Session, principal: Principal, case: CareCase) -> CaseOut:
         ).scalars()
     )
     names = _user_names(db, {o.recorded_by for o in offers} | {c.recorded_by for c in comps})
+    refs = dict(
+        db.execute(
+            select(Letter.id, Letter.reference).where(Letter.id.in_([c.letter_id for c in comps if c.letter_id]))
+        ).all()
+    )
+    files = {
+        f.completion_id: CertificateMeta.model_validate(f, from_attributes=True)
+        for f in db.execute(
+            select(Certificate).where(
+                Certificate.completion_id.in_([c.id for c in comps]), Certificate.removed_at.is_(None)
+            )
+        ).scalars()
+    }
     profiles = [
         p.name
         for p in db.execute(
@@ -303,7 +322,13 @@ def case_out(db: Session, principal: Principal, case: CareCase) -> CaseOut:
     ]
     perms = [
         p
-        for p in ("case.manage", "offer.manage", "completion.confirm_hr", "completion.confirm_physician")
+        for p in (
+            "case.manage",
+            "offer.manage",
+            "completion.confirm_hr",
+            "completion.confirm_physician",
+            certificates.PERMISSION,
+        )
         if principal.holds(p) and can_case(db, principal, p, case.id)
     ]
     base = _item(row).model_dump()
@@ -336,7 +361,11 @@ def case_out(db: Session, principal: Principal, case: CareCase) -> CaseOut:
         ],
         completions=[
             CompletionOut.model_validate(c).model_copy(
-                update={"recorded_by_name": names.get(c.recorded_by) if c.recorded_by else None}
+                update={
+                    "recorded_by_name": names.get(c.recorded_by) if c.recorded_by else None,
+                    "letter_reference": refs.get(c.letter_id) if c.letter_id else None,
+                    "certificate": files.get(c.id),
+                }
             )
             for c in comps
         ],
@@ -579,5 +608,66 @@ def certificate(
     completions.set_certificate(
         db, principal, case, _completion_of(db, case, comp_id), body.status, body.certificate_date
     )
+    db.commit()
+    return _view(db, principal, case)
+
+
+# --- Hochgeladene Vorsorgebescheinigung (arbeitgeberseitig, §7 / §9) -------------------------------------
+
+
+@router.post("/{case_id}/completions/{comp_id}/certificate/file", response_model=CaseOut, status_code=201)
+async def upload_certificate(
+    case_id: uuid.UUID,
+    comp_id: uuid.UUID,
+    file: UploadFile = File(...),
+    certificate_date: date | None = Form(None),
+    principal: Principal = Depends(_cert),
+    db: Session = Depends(get_db),
+) -> CaseOut:
+    case = get_case(db, principal, certificates.PERMISSION, case_id)
+    data = await file.read(certificates.MAX_BYTES + 1)
+    certificates.upload(db, principal, case, _completion_of(db, case, comp_id), data, certificate_date)
+    db.commit()
+    return _view(db, principal, case)
+
+
+def _active_file(db: Session, case: CareCase, comp_id: uuid.UUID) -> Certificate:
+    cert = certificates.active_of(db, _completion_of(db, case, comp_id).id)
+    if cert is None:
+        raise not_found()
+    return cert
+
+
+@router.get("/{case_id}/completions/{comp_id}/certificate/file")
+def view_certificate(
+    case_id: uuid.UUID, comp_id: uuid.UUID, principal: Principal = Depends(_cert), db: Session = Depends(get_db)
+) -> Response:
+    case = get_case(db, principal, certificates.PERMISSION, case_id)
+    cert = _active_file(db, case, comp_id)
+    data = certificates.read(db, principal, case, cert)
+    db.commit()
+    ext = "pdf" if cert.mime == "application/pdf" else "jpg"
+    return Response(
+        data,
+        media_type=cert.mime,
+        headers={
+            "Content-Disposition": f'inline; filename="vorsorgebescheinigung.{ext}"',
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
+
+
+@router.post("/{case_id}/completions/{comp_id}/certificate/remove", response_model=CaseOut)
+def remove_certificate(
+    case_id: uuid.UUID,
+    comp_id: uuid.UUID,
+    body: CertificateRemoveIn,
+    principal: Principal = Depends(_cert),
+    db: Session = Depends(get_db),
+) -> CaseOut:
+    """Fehlablage (z. B. ärztliche Befunde statt Bescheinigung) entfernen: Inhalt wird gelöscht (§9)."""
+    case = get_case(db, principal, certificates.PERMISSION, case_id)
+    certificates.remove(db, principal, case, _active_file(db, case, comp_id), body.reason)
     db.commit()
     return _view(db, principal, case)

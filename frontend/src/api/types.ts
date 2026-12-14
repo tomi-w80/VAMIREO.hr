@@ -185,6 +185,7 @@ export interface SystemSettings {
   login_rate_limit_per_ip: number;
   branding_primary_color: string;
   app_base_url: string;
+  qr_validity_days: number;
   organization_name: string;
   organization_short_name: string;
   organization_street: string;
@@ -430,6 +431,8 @@ export interface Completion {
   corrects_id: string | null;
   correction_reason: string | null;
   recorded_by_name: string | null;
+  letter_reference: string | null;
+  certificate: CertificateMeta | null;
 }
 export interface CaseDetail extends CaseListItem {
   reason: string | null;
@@ -505,6 +508,8 @@ export interface PhysicianCompletion {
   created_at: string;
   superseded_at: string | null;
   own: boolean;
+  letter_reference: string | null;
+  has_certificate: boolean;
 }
 export interface PhysicianCase {
   id: string;
@@ -516,6 +521,52 @@ export interface PhysicianCase {
   status: string;
   due_date: string | null;
   completions: PhysicianCompletion[];
+}
+
+/** Mobile Quittierung (§7.2): Schreiben mit den Anlässen, für die der Betriebsarzt zuständig ist. */
+export interface PhysicianLetterView {
+  letter_id: string;
+  reference: string;
+  employee_name: string;
+  personnel_number: string;
+  appointment: { day: string; start_time: string | null; end_time: string | null; place: string } | null;
+  qr_status: QrStatus | null;
+  qr_valid_until: string | null;
+  cases: PhysicianCase[];
+}
+export interface PhysicianConfirmResult {
+  view: PhysicianLetterView;
+  created: string[];
+  already: string[];
+}
+export interface PhysicianAppointment {
+  id: string;
+  day: string;
+  start_time: string | null;
+  end_time: string | null;
+  place: string;
+  provider_name: string;
+  people: {
+    employee_name: string;
+    personnel_number: string;
+    letter_reference: string | null;
+    cases: PhysicianCase[];
+  }[];
+}
+export type QrStatus = "gueltig" | "abgelaufen" | "gesperrt";
+export interface LetterQr {
+  status: QrStatus;
+  valid_until: string;
+  issued_at: string;
+  revoked_at: string | null;
+  revoke_reason: string | null;
+}
+export interface CertificateMeta {
+  id: string;
+  mime: string;
+  size: number;
+  uploaded_via: "personalabteilung" | "betriebsarzt";
+  uploaded_at: string;
 }
 
 // --------------------------------------------------------------------------- Termine und Schreiben
@@ -609,6 +660,7 @@ export interface LetterDetail extends LetterListItem {
   handover_note: string | null;
   cancel_reason: string | null;
   has_pdf: boolean;
+  qr: LetterQr | null;
 }
 export interface LetterCheck {
   problems: string[];
@@ -708,6 +760,9 @@ export interface Letterhead {
   follow_top: number;
   follow_bottom: number;
   follow_page: "seite2" | "seite1" | "keine";
+  qr_left: number;
+  qr_top: number;
+  qr_size: number;
   active: boolean;
   created_at: string;
   version: number;

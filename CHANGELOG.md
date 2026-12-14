@@ -5,6 +5,51 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [Unveröffentlicht]
 
+## [0.3.0] – 2026-12-14
+
+Phase 3 des Pflichtenhefts: **Mobile Quittierung per QR-Code und Vorsorgebescheinigungen**. **Nicht produktionsbereit.** Freigegebene Jahresplanung, Exporte und Löschkonzept folgen in den Phasen 4 und 5; der Test mit echten Smartphones und gedruckten Schreiben steht aus.
+
+### Hinzugefügt
+
+- **QR-Code in Schreiben:** Mit der neuen Variable `{{einladung.qr_code}}` erhält ein Schreiben bei der Freigabe einen QR-Code auf der ersten Seite, mit der Referenz darunter. Lage und Größe stellen Sie im Briefpapier ein. Die Standardvorlagen enthalten den Code, außer der Terminabsage; bereits angepasste Vorlagen ergänzen Sie selbst.
+  - Der Code ist eine zufällige Kennung ohne Namen oder Anlass. Gespeichert wird nur ein Prüfwert.
+  - Gültig bis zum Termin plus 90 Tage; die Dauer lässt sich unter sys → Einstellungen ändern (7–730 Tage).
+  - Gesperrt wird der Code automatisch bei Storno, bei Ersatz durch eine Änderungsmitteilung oder Absage und wenn ein Schreiben nach einer Terminänderung zurück in den Entwurf geht. Die Personalabteilung kann ihn zusätzlich von Hand sperren, z. B. wenn ein Schreiben verloren ging.
+  - Vorschauen tragen einen festen Vorschau-Code, mit dem sich nichts quittieren lässt.
+- **Mobile Quittierung für Betriebsärzte** unter „Betriebsarzt → QR-Code scannen“, für Smartphone und Tablet gestaltet:
+  - Scanner mit der Kamera des Geräts. Die Bilder werden nur im Gerät ausgewertet und nicht gespeichert.
+  - Suche über die Referenz des Schreibens; sie funktioniert auch bei abgelaufenem oder gesperrtem Code.
+  - Eigene Terminliste je Tag.
+  - Jeder durchgeführte Anlass wird einzeln ausgewählt; nicht ausgewählte bleiben offen. Eine Erfolgsmeldung erscheint erst, wenn gespeichert ist. Nach einem Verbindungsabbruch sendet „Erneut senden“, ohne einen doppelten Eintrag zu erzeugen.
+- **Vorsorgebescheinigung als Datei** (PDF, JPEG oder PNG, höchstens 10 MB):
+  - Hochladen in der Fallakte durch die Personalabteilung; der Betriebsarzt kann zu seiner eigenen Quittierung ein Foto hochladen.
+  - Jede Datei wird auf Schadsoftware geprüft. Fotos werden ohne Kamera- und Ortsangaben gespeichert.
+  - Ansehen nur durch die Personalabteilung, jeder Abruf wird protokolliert.
+  - „Als Fehlablage entfernen“ löscht den Inhalt einer versehentlich hochgeladenen Datei, z. B. eines Befunds.
+- In der Fallakte steht zu jeder Quittierung, über welches Schreiben sie erfolgte und ob sie mobil erfasst wurde.
+
+### Geändert
+
+- Eine zweite Quittierung desselben Falls für denselben Tag erzeugt keinen weiteren Eintrag mehr: Mit gleichen Angaben gilt sie als Wiederholung, mit abweichenden Angaben wird sie mit einem Hinweis auf „Berichtigen“ abgewiesen.
+- Der Status „Bescheinigung ausstehend“ lässt sich nicht von Hand setzen, solange eine Datei hinterlegt ist.
+
+### Behoben
+
+- Briefpapier zwischen 2 und 5 MB wurde vom projekteigenen Proxy abgewiesen, obwohl die Anwendung 5 MB erlaubt. Der Beispielwert für den externen Reverse-Proxy in der Installationsanleitung ist entsprechend angehoben.
+
+### Sicherheit
+
+- Ein QR-Code oder eine Referenz zeigt nur nach Anmeldung und nur Betriebsärzten des zuständigen Dienstes etwas an. Für alle anderen sieht ein gültiger Code aus wie ein unbekannter. Angezeigt werden nur Name, Personalnummer, Termin und die Anlässe des eigenen Dienstes.
+- Neues Recht „Vorsorgebescheinigungen hochladen, ansehen und als Fehlablage entfernen“. In den Standardrollen erhält es nur die Personalabteilung; die Vergabe erfordert eine Begründung.
+- Die Kamera darf nur die Anwendung selbst nutzen (`Permissions-Policy: camera=(self)`); Mikrofon und Standort bleiben gesperrt.
+- Neue Einträge im Audit-Protokoll für Ausgabe, Auflösung und Sperre von QR-Codes, Referenzsuchen und alle Vorgänge an Bescheinigungen.
+
+### Technik
+
+- QR-Erkennung im Browser mit der eingebauten Erkennung des Browsers bzw. der Bibliothek jsQR (Apache-2.0), ohne externen Dienst. Die Seiten der mobilen Quittierung werden erst beim Aufruf geladen.
+- Bescheinigungen liegen wie Briefpapier und Schreiben in der Datenbank.
+- Migration `20261214_0003_phase3_qr_bescheinigungen`.
+
 ## [0.2.0] – 2026-12-14
 
 Phase 2 des Pflichtenhefts: **Termine, Textvorlagen und Schreiben**. **Nicht produktionsbereit.** Mobile Quittierung per QR-Code, Upload von Vorsorgebescheinigungen, freigegebene Jahresplanung sowie Exporte und Löschkonzept folgen in den Phasen 3 bis 5.

@@ -86,7 +86,7 @@ export const WORK_NAV: NavEntry[] = [
     label: "Betriebsarzt",
     icon: "doctor",
     perm: "completion.confirm_physician",
-    match: (p) => p.startsWith("/betriebsarzt/"),
+    match: (p) => p.startsWith("/betriebsarzt/") || p.startsWith("/q/"),
   },
   { to: "/planung", label: "Jahresvorschau", icon: "calendar", perm: "planning.aggregate" },
 ];

@@ -25,6 +25,14 @@ export function PhysicianPage() {
             quittiert wird nur die Durchführung – keine Diagnosen oder Befunde.
           </p>
         </div>
+        <div className="row">
+          <Link className="btn primary" to="/betriebsarzt/mobil">
+            QR-Code scannen
+          </Link>
+          <Link className="btn" to="/betriebsarzt/mobil?ansicht=termine">
+            Meine Termine
+          </Link>
+        </div>
       </div>
       <div className="card">
         <Field

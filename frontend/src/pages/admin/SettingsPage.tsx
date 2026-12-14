@@ -142,9 +142,20 @@ function SettingsForm({
           {!f.app_base_url.trim() && (
             <Alert kind="warn">
               Ohne öffentliche Adresse wird die wöchentliche Wiedervorlage ohne Link versendet; Hinweise
-              erscheinen weiterhin in der Anwendung.
+              erscheinen weiterhin in der Anwendung. QR-Codes in Schreiben können dann nur mit dem Scanner in
+              der Anwendung gelesen werden, nicht mit der Kamera-App des Telefons.
             </Alert>
           )}
+          <Field
+            label="Gültigkeit der QR-Codes (Tage nach dem Termin)"
+            type="number"
+            min={7}
+            max={730}
+            value={f.qr_validity_days}
+            onChange={num("qr_validity_days")}
+            error={err("qr_validity_days")}
+            hint="Danach ist keine Quittierung über den Code mehr möglich; die Suche über die Referenz bleibt."
+          />
           <Field
             label="Name des Unternehmens"
             value={f.organization_name}

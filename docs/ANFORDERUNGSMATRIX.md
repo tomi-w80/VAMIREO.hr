@@ -4,7 +4,7 @@
 |---|---|
 | Dokumentstatus | fortgeschrieben mit jeder Phase |
 | Stand | 14.12.2026 |
-| Implementierungsstand | Version 0.2.0 (Phase 2). Ergebnisse und Simulationskennzeichnung: `TESTREPORT.md`. **Nicht produktionsbereit.** |
+| Implementierungsstand | Version 0.3.0 (Phase 3). Ergebnisse und Simulationskennzeichnung: `TESTREPORT.md`. **Nicht produktionsbereit.** |
 | Grundlagen | Pflichtenheft v1.1 (fachlich), Technische Anforderungen VAMIREO 1.3 (Repository VAMIREO.sys, technisch) |
 
 ## Lesehilfe
@@ -30,13 +30,13 @@
 | §7 | Angebote und Veranlassungen dokumentieren, Rückmeldung, Storno | P1-08 | getestet |
 | §7 | Erinnerungen 90/60/30 Tage, Überfälligkeit, Wochenübersicht | P1-13 | umgesetzt |
 | §7.1 | Anpassbare, freigegebene Jahresplanung | Phase 4 | offen (Jahresvorschau ohne Personenbezug vorhanden, P1-12, getestet) |
-| §7.2 | Mobile Quittierung per QR-Code | Phase 3 | offen (Quittierung am Arbeitsplatz durch den Betriebsarzt getestet) |
+| §7.2 | Mobile Quittierung per QR-Code | Phase 3 | getestet (API; Browser mit simulierter Kamera); Scan mit echten Smartphones offen (Phase 6) |
 | §8.1 | PDF-Briefpapier je Organisationseinheit/Standort, Layout, Virenprüfung | P2-03 | getestet |
 | §8.2 | Textvorlagen mit Variablen, Fassungen, Freigabe, AMR-5.1-Checkliste | P2-02 | getestet |
 | §8.3 | Einzel- und Serienversand nur nach Freigabe, Papierübergabe, Versandnachweis, Rückläufer | P2-04, P2-05 | getestet (E-Mail gegen SMTP-Testserver: Simulation) |
 | §8.4 | Standardtexte für sieben Arten | P2-02 | umgesetzt als Entwurf; Inhalt durch Auftraggeber zu prüfen (OE-18) |
 | §9 | Vorsorgekartei ohne medizinische Inhalte, Historie, Berichtigung als neuer Eintrag | P1-03, P1-09 | getestet |
-| §9 | Upload von Vorsorgebescheinigungen | Phase 3 | offen (Bescheinigungsstatus ohne Datei vorhanden) |
+| §9 | Upload von Vorsorgebescheinigungen | Phase 3 | getestet (Virenprüfung, EXIF-Entfernung, Rechte, Fehlablage entfernen); Aufbewahrungsfrist offen (OE-05) |
 | §9 | Löschkonzept, Auszug bei Ausscheiden | Phase 5 | offen |
 | §10 | Berichte und Exporte | Phase 5 | offen |
 | §6/§4 | Status des eigenen Bereichs für Bereichsleitungen, datensparsam | P1-11 | getestet |
@@ -62,10 +62,10 @@
 | A15 | Individuelles Anliegen ohne Profil | getestet |
 | A16 | Administrator ohne HR-Rolle ohne Zugriff | getestet |
 | A17 | Abgesagte Pflichtvorsorge bleibt sichtbar | getestet |
-| A18 | Betriebsarzt quittiert nur zugewiesenen Fall | teilweise: am Arbeitsplatz getestet; QR-Code Phase 3 |
-| A19 | Keine Offenlegung für fremde Praxis oder unberechtigte Rolle | teilweise: API getestet; QR ohne Anmeldung Phase 3 |
-| A20 | Kein Doppelabschluss | teilweise: Idempotenz getestet; Mehrfachscan Phase 3 |
-| A21 | Drei Anlässe, zwei durchgeführt | offen (Phasen 2/3) |
+| A18 | Betriebsarzt scannt gültigen QR-Code und bestätigt einen Anlass | getestet (Kamera im Browser-Test: Simulation) |
+| A19 | QR-Code ohne Anmeldung, durch fremde Praxis oder unberechtigte Rolle | getestet |
+| A20 | Mehrfacher Scan oder Verbindungsabbruch: kein Doppelabschluss | getestet |
+| A21 | Drei Anlässe, zwei durchgeführt | getestet |
 | A22 | Andere Rollen können nicht quittieren | getestet (Oberfläche, API; der Import enthält keine Quittierung) |
 | A23 | HR-Nachweis und Berichtigung mit Verlauf | getestet |
 | A24 | Abgestimmte und freigegebene Jahresplanung | offen (Phase 4) |
@@ -73,7 +73,7 @@
 | A26 | Neueinstellung nach Freigabe der Planung | offen (Phase 4) |
 | A27 | Quittierung ohne Bescheinigung | getestet |
 | A28 | Export Jahresplan für Arbeitsschutz | offen (Phase 5) |
-| A29 | QR-Code ersetzt oder widerrufen | offen (Phase 3) |
+| A29 | QR-Code ersetzt oder widerrufen | getestet |
 
 ## 3. Technische Anforderungen VAMIREO (Fassung 1.3)
 
@@ -176,14 +176,14 @@
 | TA-W04 | offen | manueller Test auf Geräten ausstehend |
 | TA-W05 | umgesetzt | gleiche Sitzung |
 | TA-W06 | entfällt | keine Offline-Erfassung verlangt |
-| TA-W07 | offen | KANN; für die QR-Quittierung (Phase 3) zu entscheiden |
+| TA-W07 | getestet | Kamera nur nach ausdrücklicher Aktion („QR-Code scannen“), Freigabe durch den Browser, Kamera wird beim Verlassen freigegeben; QR-Erkennung mit `jsQR` im eigenen Bundle bzw. der Browser-Erkennung, nichts aus dem Netz (E2E `vorsorgemobil.spec.ts` prüft „keine externen Anfragen“; Kamera simuliert) |
 
 ### 3.10 Sicherheit und Qualität (TA-X, TA-T, TA-Z)
 
 | ID | Status | Nachweis / Bemerkung |
 |---|---|---|
 | TA-X01 | umgesetzt | Header im Proxy (`deploy/nginx/hr.conf.template`) |
-| TA-X02 | teilweise | ClamAV prüft hochgeladene Dokumente (PDF-Briefpapier), fail closed (`test_letterheads.py`); Bilder weiterhin nur mit Typ- und Größenprüfung (Architektur §9) |
+| TA-X02 | teilweise | ClamAV prüft hochgeladene Dokumente (PDF-Briefpapier, Vorsorgebescheinigungen als PDF oder Foto), fail closed (`test_letterheads.py`, `test_mobile.py`); Logo und Profilbilder weiterhin nur mit Typ- und Größenprüfung (Architektur §9) |
 | TA-X03 | umgesetzt | `app/services/richtext.py` |
 | TA-X04 | getestet | `test_audit_chain_and_immutability`, `test_audit_tampering_detected` |
 | TA-X05 | umgesetzt | `app/core/logging.py` |

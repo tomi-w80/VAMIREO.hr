@@ -2,10 +2,10 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.2.0 (Phase 2) |
+| Version | 0.3.0 (Phase 3) |
 | Stand | 14.12.2026 |
 | Testplan | `TESTPLAN.md` |
-| Gesamtbewertung | Alle ausgeführten automatisierten Tests bestanden. **Nicht produktionsbereit:** Phasen 3 bis 6 stehen aus, der Nachweis in der Umgebung des Auftraggebers fehlt. |
+| Gesamtbewertung | Alle ausgeführten automatisierten Tests bestanden. **Nicht produktionsbereit:** Phasen 4 bis 6 stehen aus, der Nachweis in der Umgebung des Auftraggebers fehlt. |
 
 ## 1. Ausführungsumgebung
 
@@ -20,6 +20,7 @@ Die Tests liefen am 14.12.2026 in einer Entwicklungsumgebung (Linux-Container), 
 | Test-AD | Samba 4.19.5 als AD und Kerberos-KDC im Container `vamireo-hr-test-ad` – **Simulation** |
 | SMTP | lokaler Testserver (`tests/smtp_server.py`) mit eigener Test-CA – **Simulation** |
 | Browser | Chromium (Chrome for Testing 158), Playwright 1.63.0, @axe-core/playwright 4.14.1 |
+| Kamera | Chromium-Testkamera (`--use-file-for-fake-video-capture`) mit einem Testbild des Vorschau-QR-Codes aus `e2e/support/fake-camera.ts` – **Simulation**; kein echtes Smartphone, kein gedrucktes Schreiben |
 | E2E-Stack | Backend (uvicorn) und Celery-Worker mit Beat direkt auf dem Host, davor der Proxy-Container `nginx:1.30-alpine` mit der Konfiguration aus `deploy/nginx` und dem gebauten Frontend. Die Anwendungs-Images wurden lokal **nicht** gebaut, weil die Paketquellen für den Image-Bau in dieser Umgebung gesperrt sind. Der vollständige Compose-Stack läuft in der CI. |
 
 ## 2. Ergebnisse
@@ -27,19 +28,20 @@ Die Tests liefen am 14.12.2026 in einer Entwicklungsumgebung (Linux-Container), 
 | Prüfung | Ergebnis |
 |---|---|
 | Backend Lint (`ruff check`, `ruff format --check`) | bestanden |
-| Backend Typprüfung (`mypy app`, 103 Dateien) | bestanden |
-| Backend-Tests (pytest, `HR_TEST_REQUIRE_LDAP=1`, `HR_TEST_REQUIRE_CLAMAV=1`) | **171 bestanden**, 0 fehlgeschlagen, 0 übersprungen |
+| Backend Typprüfung (`mypy app`, 105 Dateien) | bestanden |
+| Backend-Tests (pytest, `HR_TEST_REQUIRE_LDAP=1`, `HR_TEST_REQUIRE_CLAMAV=1`) | **187 bestanden**, 0 fehlgeschlagen, 0 übersprungen |
 | davon LDAP und Windows-Anmeldung gegen das Test-AD | 33 bestanden – **Simulation** |
 | davon SMTP gegen den Testserver | 13 bestanden (9 Grundausstattung, 4 Schreiben) – **Simulation** |
-| davon Virenprüfung gegen ClamAV | 4 bestanden (EICAR wird abgewiesen und nicht gespeichert; Scanner nicht erreichbar → Upload abgelehnt) |
+| davon Virenprüfung gegen ClamAV | 4 Briefpapier-Tests und 5 Bescheinigungs-Tests bestanden (EICAR wird abgewiesen und nicht gespeichert; Scanner nicht erreichbar → Upload abgelehnt) |
 | Frontend Lint (ESLint, Prettier), Typprüfung (tsc), Build | bestanden |
-| Frontend-Tests (Vitest) | **16 bestanden** in 4 Dateien (inkl. 3 Kontrasttests der Navigationsfarbe, Sichtbarkeit der Menüpunkte „Termine und Schreiben“ je Recht) |
-| End-to-End (Playwright, Chromium) | **10 bestanden**, 0 fehlgeschlagen |
-| Barrierefreiheit (axe, WCAG 2.2 AA) | 22 Seitenzustände im hellen und 7 im dunklen Modus ohne Befund |
+| Frontend-Tests (Vitest) | **20 bestanden** in 5 Dateien (inkl. 3 Kontrasttests der Navigationsfarbe, Sichtbarkeit der Menüpunkte je Recht, Erkennung von QR-Inhalten) |
+| End-to-End (Playwright, Chromium) | **11 bestanden**, 0 fehlgeschlagen |
+| Barrierefreiheit (axe, WCAG 2.2 AA) | 31 Seitenzustände im hellen und 8 im dunklen Modus ohne Befund (davon 6 im Smartphone-Format 390 × 844) |
 | `npm audit --omit=dev --audit-level=high` | 0 Schwachstellen |
 | `pip-audit` | keine bekannten Schwachstellen |
 | Image-Bau und Trivy-Scan | **nicht ausgeführt** (lokal; Teil der CI) |
 | Parallelbetrieb (`scripts/check-parallel.sh`) | **nicht ausgeführt** (lokal; Teil der CI) |
+| Nginx-Konfiguration (`nginx -t` mit der Vorlage) | bestanden |
 
 ### 2.1 Backend-Tests je Datei
 
@@ -57,7 +59,8 @@ Die Tests liefen am 14.12.2026 in einer Entwicklungsumgebung (Linux-Container), 
 | `tests/api/test_letterheads.py` | 4 | bestanden (ClamAV) |
 | `tests/api/test_letters.py` | 14 | bestanden (4 davon mit SMTP-Testserver: Simulation) |
 | `tests/api/test_mail.py` | 9 | bestanden (Simulation) |
-| `tests/api/test_policy_coverage.py` | 6 | bestanden |
+| `tests/api/test_mobile.py` | 15 | bestanden (5 davon mit ClamAV) |
+| `tests/api/test_policy_coverage.py` | 7 | bestanden |
 | `tests/api/test_release_notes.py` | 7 | bestanden |
 | `tests/api/test_smoke.py` | 3 | bestanden |
 | `tests/ldap/test_ldap.py` | 19 | bestanden (Simulation) |
@@ -77,18 +80,28 @@ Die Tests liefen am 14.12.2026 in einer Entwicklungsumgebung (Linux-Container), 
 | Handbuch: Suche, Sprung zum Abschnitt, Druckansicht; Logo unter Organisation | bestanden |
 | Vorsorgeablauf: Person, Profil, Veranlassung, ärztliche Quittierung, Jahresvorschau ohne Personenbezug, dunkler Modus (A04, A16, A18, A22, A27) | bestanden |
 | Schreiben: Textvorlage freigeben, Termin anlegen, Entwurf aus der Vorschlagsliste, Freigabe, Papierübergabe, eingefrorenes PDF abrufbar; Textvorlagen, Briefpapier, Termine und Schreiben im dunklen Modus (A07, A08, A11) | bestanden |
+| Mobile Quittierung im Smartphone-Format: QR-Status im Schreiben, Scan mit simulierter Kamera (Vorschau-Code wird erkannt und quittiert nicht), unbekannter Code ohne Offenlegung, Referenzsuche, Quittierung je Anlass, Foto der Bescheinigung hochladen, eigene Terminliste, Fallakte mit Herkunft und Bescheinigung, QR-Code sperren, Sperrhinweis, dunkler Modus (A18, A19, A29) | bestanden (Kamera: Simulation) |
 
 ## 3. Abnahmetests (Pflichtenheft §11)
 
 | Nr. | Ergebnis |
 |---|---|
 | A01, A02, A03, A04, A05, A06, A13, A14, A15, A16, A17, A22, A23, A25, A27 | bestanden (automatisiert) |
+| A18, A19, A20, A21, A29 | bestanden (automatisiert, API und Browser). Der Scan im Browser-Test nutzt eine **simulierte Kamera**; der Scan gedruckter Schreiben mit echten Smartphones steht aus (Phase 6) |
 | A07, A08, A09 | bestanden (automatisiert); E-Mail-Versand gegen den SMTP-Testserver – **Simulation**, Nachweis mit dem Mailserver des Auftraggebers steht aus |
 | A11 | bestanden für „historisches PDF unverändert abrufbar“; „solange zulässig“ hängt vom Löschkonzept ab (Phase 5, OE-05) |
-| A10, A12, A18, A19, A20 | teilweise bestanden: der umgesetzte Teil ist getestet; Exporte, Löschprozess und QR-Code folgen (siehe Testplan §4) |
-| A21, A24, A26, A28, A29 | nicht ausgeführt – Funktion noch nicht umgesetzt (Phasen 3 bis 5) |
+| A10, A12 | teilweise bestanden: der umgesetzte Teil ist getestet; Exporte und Löschprozess folgen (Phase 5) |
+| A24, A26, A28 | nicht ausgeführt – Funktion noch nicht umgesetzt (Phasen 4 und 5) |
 
 ## 4. Während der Phase gefundene und behobene Mängel
+
+### Phase 3 (0.3.0)
+
+| Mangel | Behebung |
+|---|---|
+| Der projekteigene Nginx sperrte die Kamera für alle Seiten (`Permissions-Policy: camera=()`); der Scanner hätte im Betrieb nie gestartet | `camera=(self)` für die eigene Anwendung; Mikrofon und Standort bleiben gesperrt |
+| Uploadgrenze im Nginx 2 MB, obwohl Briefpapier bis 5 MB erlaubt ist (Fehler aus 0.2.0); Bescheinigungen bis 10 MB wären ebenfalls abgewiesen worden | Eigene Grenzen für Briefpapier (6 MB) und Bescheinigungen (11 MB); Beispielwert für den externen Proxy auf 12 MB |
+| Ein wiederholter Scan mit neuer Anfrage-ID hätte eine zweite Quittierung für denselben Tag angelegt | Zusätzlicher Schutz: gleicher Fall und Tag mit gleichen Angaben → vorhandener Eintrag, mit abweichenden → Abweisung |
 
 ### Phase 2 (0.2.0)
 
@@ -110,7 +123,7 @@ Die Tests liefen am 14.12.2026 in einer Entwicklungsumgebung (Linux-Container), 
 ## 5. Offene Punkte
 
 - Nachweis gegen das Active Directory, den Kerberos-Bereich und den Mailserver des Auftraggebers.
-- App-Installation auf echten Geräten (TA-W04).
+- App-Installation auf echten Geräten (TA-W04); Scan gedruckter Schreiben mit echten Smartphones und Kamera-Apps; Lesbarkeit des QR-Codes auf dem Briefpapier des Auftraggebers.
 - Backup, Wiederherstellung, Update, Deinstallation (Phase 6).
 - Druck der Papierschreiben auf echtem Briefpapier und Fensterumschlag (Lage des Anschriftfelds) beim Auftraggeber.
 - Virenprüfung mit aktuellen Signaturen im Netz des Auftraggebers (freshclam oder Spiegel, OE-07).

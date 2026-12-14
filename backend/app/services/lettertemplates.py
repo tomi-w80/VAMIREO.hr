@@ -16,7 +16,7 @@ from app.core.errors import AppError, bad_request, conflict, not_found
 from app.core.time import utcnow
 from app.models import Letter, Letterhead, LetterTemplate, LetterTemplateVersion, Location, Measure
 from app.models.letters import LETTER_KINDS
-from app.services import audit, clamav, lettertext, pdfletter, richtext
+from app.services import audit, clamav, lettertext, pdfletter, qrcodes, richtext
 from app.services.audit import Actor
 
 #: Pflichtinhalte einer Angebotsvorsorge nach AMR 5.1 (§8.2) – werden bei der Freigabe bestätigt
@@ -64,6 +64,9 @@ def _check_content(pdf_body: str, subject: str, body: str) -> None:
     )
     if "massnahmen.liste" in lettertext.used_variables(subject):
         problems.append("E-Mail-Betreff: {{massnahmen.liste}} ist im Betreff nicht möglich")
+    for label, text_ in (("E-Mail-Betreff", subject), ("E-Mail-Text", body)):
+        if lettertext.QR_VARIABLE in lettertext.used_variables(text_):
+            problems.append(f"{label}: {{{{einladung.qr_code}}}} ist nur im PDF-Inhalt möglich")
     if problems:
         raise bad_request("Die Vorlage enthält Fehler: " + "; ".join(problems), {"content": " | ".join(problems)})
 
@@ -283,6 +286,9 @@ LAYOUT_LIMITS = {
     "first_bottom": (10, 80),
     "follow_top": (10, 120),
     "follow_bottom": (10, 80),
+    "qr_left": (100, 185),
+    "qr_top": (10, 250),
+    "qr_size": (18, 40),
 }
 
 
@@ -319,7 +325,9 @@ def update_letterhead(
     audit.record(db, "letterhead.updated", actor, object_type="letterhead", object_id=lh.id)
 
 
-def sample_pdf(db: Session, *, body_html: str, subject: str, letterhead: Letterhead | None) -> bytes:
+def sample_pdf(
+    db: Session, *, body_html: str, subject: str, letterhead: Letterhead | None, with_qr: bool = True
+) -> bytes:
     """Vorschau mit fiktiven Beispieldaten und Wasserzeichen (löst nie etwas aus, §8.1)."""
     from app.services.letters import layout_of, return_line
 
@@ -332,6 +340,8 @@ def sample_pdf(db: Session, *, body_html: str, subject: str, letterhead: Letterh
         reference="MUST-ER00",
         subject_line=subject,
         watermark="VORSCHAU",
+        # Vorschau-Code: zeigt Lage und Größe, führt nie zu einer Quittierung (§8.1)
+        qr_value=qrcodes.PREVIEW_PAYLOAD if with_qr else None,
     )
     return pdfletter.render(content, layout_of(letterhead), data)
 

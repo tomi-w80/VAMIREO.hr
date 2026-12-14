@@ -16,6 +16,9 @@ const LAYOUT: { key: keyof Letterhead; label: string }[] = [
   { key: "first_bottom", label: "Erste Seite: Rand unten" },
   { key: "follow_top", label: "Folgeseiten: Rand oben" },
   { key: "follow_bottom", label: "Folgeseiten: Rand unten" },
+  { key: "qr_left", label: "QR-Code links (erste Seite)" },
+  { key: "qr_top", label: "QR-Code oben (erste Seite)" },
+  { key: "qr_size", label: "QR-Code Kantenlänge (18–40)" },
 ];
 
 export function LetterheadsPage() {

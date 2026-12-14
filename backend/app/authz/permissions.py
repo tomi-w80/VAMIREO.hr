@@ -66,6 +66,11 @@ CATALOG: tuple[PermissionDef, ...] = (
         "Quittierung",
         "Betriebsarzt: Durchführung zugewiesener Fälle quittieren, Folgedatum erfassen",
     ),
+    _p(
+        "certificate.manage",
+        "Quittierung",
+        "Vorsorgebescheinigungen (arbeitgeberseitig) hochladen, ansehen und als Fehlablage entfernen",
+    ),
     _p("appointment.read", "Termine", "Termine und Terminlisten einsehen", _SYS),
     _p("appointment.manage", "Termine", "Termine anlegen, ändern, absagen und Vorsorgefälle zuordnen", _SYS),
     _p("letter.manage", "Schreiben", "Einladungen und Angebotsschreiben erstellen, Vorschau, Papierübergabe erfassen"),
@@ -82,7 +87,9 @@ BY_KEY: dict[str, PermissionDef] = {p.key: p for p in CATALOG}
 SYSTEM_PERMISSIONS = frozenset(p.key for p in CATALOG if p.kind == "system")
 OBJECT_PERMISSIONS = frozenset(p.key for p in CATALOG if p.kind == "object")
 # Rechte, deren Vergabe Zugriff auf Vorsorgedaten eröffnet – Vergabe erfordert eine Begründung.
-SENSITIVE_DATA_PERMISSIONS = frozenset({"case.read", "completion.confirm_physician", "completion.confirm_hr"})
+SENSITIVE_DATA_PERMISSIONS = frozenset(
+    {"case.read", "completion.confirm_physician", "completion.confirm_hr", "certificate.manage"}
+)
 #: Quittierung tatsächlich durchgeführter Maßnahmen: ausschließlich HR und Betriebsarzt (§4).
 COMPLETION_PERMISSIONS = frozenset({"completion.confirm_hr", "completion.confirm_physician"})
 # Rechte, die nur Administratoren zugeschrieben werden und für die die MFA-Richtlinie greift.
@@ -138,6 +145,7 @@ DEFAULT_ROLES: tuple[RoleDef, ...] = (
                 "case.manage",
                 "offer.manage",
                 "completion.confirm_hr",
+                "certificate.manage",
                 "appointment.read",
                 "appointment.manage",
                 "letter.manage",

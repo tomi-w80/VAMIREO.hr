@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Stand | 14.12.2026 (Version 0.2.0) |
+| Stand | 14.12.2026 (Version 0.3.0) |
 | Grundlage | Pflichtenheft §4; Technische Anforderungen VAMIREO §7 |
 | Quelle im Code | `backend/app/authz/permissions.py` (Rechtekatalog und Standardrollen), `backend/app/authz/policy.py` (Geltungsbereiche) |
 | Status | Vorschlag. Die konkrete Sichtbarkeit wird vor Einführung mit Datenschutz und ggf. Interessenvertretung freigegeben (Pflichtenheft §4, `OFFENE_ENTSCHEIDUNGEN.md` OE-02). |
@@ -45,17 +45,18 @@ Objekte außerhalb des Geltungsbereichs werden behandelt, als gäbe es sie nicht
 | `case.manage` | Objekt | Individuelle Fälle, Konflikte, Klärfälle, Fallende |
 | `offer.manage` | Objekt | Angebotsnachweis und Rückmeldung pflegen |
 | `completion.confirm_hr` | Objekt | Durchführung auf Nachweisgrundlage quittieren und berichtigen |
-| `completion.confirm_physician` | Objekt | Betriebsarzt: Durchführung zugewiesener Fälle quittieren, Folgedatum erfassen |
+| `completion.confirm_physician` | Objekt | Betriebsarzt: Durchführung zugewiesener Fälle quittieren, Folgedatum erfassen – auch mobil über QR-Code, Referenz und eigene Terminliste; Bescheinigung zur eigenen Quittierung hochladen (nicht abrufen) |
+| `certificate.manage` | Objekt | Hochgeladene arbeitgeberseitige Vorsorgebescheinigungen hochladen, ansehen (protokolliert) und als Fehlablage entfernen |
 | `dashboard.read` | Objekt | Dashboard und Arbeitslisten |
 | `planning.aggregate` | System | Jahresvorschau ohne Personenbezug |
 | `appointment.read` | System | Termine und Belegung einsehen (Personen nur im Rahmen von `case.read`) |
 | `appointment.manage` | System | Termine anlegen, ändern, absagen; Fälle zuordnen (zusätzlich `case.manage` für den Fall) |
 | `letter.manage` | Objekt | Schreiben als Entwurf anlegen, Vorschau, Papierübergabe erfassen |
-| `letter.send` | Objekt | Schreiben freigeben, per E-Mail versenden, Rückläufer erfassen, erneut senden, stornieren |
+| `letter.send` | Objekt | Schreiben freigeben, per E-Mail versenden, Rückläufer erfassen, erneut senden, stornieren, QR-Code sperren |
 | `lettertemplate.manage` | System | Textvorlagen (Entwürfe) und PDF-Briefpapier pflegen, Absender und Rückmeldefrist |
 | `lettertemplate.release` | System | Textvorlagen fachlich freigeben (bei Angebotsvorsorge mit Bestätigung AMR 5.1) |
 
-Die Vergabe von `case.read`, `completion.confirm_hr` und `completion.confirm_physician` erfordert eine **Begründung**, die im Audit-Protokoll steht.
+Die Vergabe von `case.read`, `completion.confirm_hr`, `completion.confirm_physician` und `certificate.manage` erfordert eine **Begründung**, die im Audit-Protokoll steht.
 
 ## 4. Standardrollen
 
@@ -71,16 +72,18 @@ Die Rollen werden bei der Installation angelegt und können unter sys → Rollen
 | Angebote und Rückmeldungen | – | – | ja | – | – | – |
 | Durchführung quittieren/berichtigen | – | – | ja, mit Nachweis | – | ja, eigene Fälle | – (nie) |
 | Ärztliches Folgedatum | – | – | ja, aus Nachweis | – | ja | – |
+| Mobile Quittierung (QR-Code, Referenz, eigene Terminliste) | – | – | – | – | ja, eigene Dienste | – |
+| Bescheinigung als Datei | – | – | hochladen, ansehen, Fehlablage entfernen | – | hochladen zur eigenen Quittierung | – |
 | Dashboard | – | – | ja | – | – | – |
 | Jahresvorschau (aggregiert) | – | – | ja | – | – | ja |
 | Audit-Protokoll | lesen | lesen, exportieren | – | – | – | – |
 | E-Mail-Vorlagen | – | – | ja | – | – | – |
-| Termine | – | – | ja | – | – (später: eigene Termine) | – |
-| Schreiben erstellen, freigeben, versenden | – | – | ja | – | – | – |
+| Termine | – | – | ja | – | eigene Termine (Tagesliste, nur Anlässe des eigenen Dienstes) | – |
+| Schreiben erstellen, freigeben, versenden, QR-Code sperren | – | – | ja | – | – | – |
 | Textvorlagen und Briefpapier | – | – | ja | – | – | – |
 | Versandprotokoll (nur technisch, Schreiben maskiert) | ja (`system.smtp.manage`) | – | – | – | – | – |
 
-„später“: im Pflichtenheft vorgesehen, in 0.2.0 noch nicht umgesetzt (Vorschlagsfunktionen, prüfbezogenes und anlassbezogen protokolliertes Lesen für Datenschutz, Terminansicht für Betriebsärzte, Jahresplanung mit Abstimmung, Exporte). Siehe `ENTWICKLUNGSPLAN.md`.
+„später“: im Pflichtenheft vorgesehen, in 0.3.0 noch nicht umgesetzt (Vorschlagsfunktionen, prüfbezogenes und anlassbezogen protokolliertes Lesen für Datenschutz, Jahresplanung mit Abstimmung, Exporte). Siehe `ENTWICKLUNGSPLAN.md`.
 
 ## 5. Durchsetzung
 
@@ -88,3 +91,4 @@ Die Rollen werden bei der Installation angelegt und können unter sys → Rollen
 - Quittierungsrechte gelten für alle Zugangswege gleich (Oberfläche, Sammelbearbeitung, Import, direkter API-Aufruf). Der CSV-Import kann keine Durchführungen anlegen.
 - Die Ansicht „Status meines Bereichs“ gibt serverseitig nur die oben genannten Felder aus; Ablehnungen und Bescheinigungen sind auch über direkte Aufrufe nicht erreichbar (A10).
 - Das Öffnen einer Fallakte wird im Audit-Protokoll festgehalten (`case.viewed`).
+- QR-Code und Referenz sind keine Zugangsberechtigung: Auflösung nur nach Anmeldung mit `completion.confirm_physician`; ein Schreiben ist nur sichtbar, wenn mindestens ein Anlass zu einem Dienst gehört, dem das Konto (noch) zugeordnet ist – sonst dieselbe Antwort wie bei einem unbekannten Code (A19). Sichtbar sind nur die Anlässe des eigenen Dienstes. Jede Auflösung und Referenzsuche wird protokolliert (`qr.resolved`, `letter.looked_up`).

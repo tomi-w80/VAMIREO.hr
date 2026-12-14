@@ -4,7 +4,7 @@
 |---|---|
 | Dokumentstatus | fortgeschrieben mit jeder Phase |
 | Stand | 14.12.2026 |
-| Aktueller Projektstatus | **Phase 2 – Termine, Textvorlagen und Schreiben: umgesetzt als Version 0.2.0** (Termine mit Bündelung mehrerer Anlässe, Textvorlagen mit Freigabe und AMR-5.1-Checkliste, PDF-Briefpapier mit Virenprüfung, personalisierte PDF-Schreiben, Einzel- und Serienversand nur nach Freigabe, Papierübergabe, Versandklärung und Rückläufer, Änderungsmitteilungen und Absagen, Versandprotokoll; aufbauend auf Phase 1). Automatisierte Tests bestanden, einschließlich LDAP und Kerberos gegen das Test-AD; Test-AD und SMTP-Testserver sind **Simulationen** (siehe `TESTREPORT.md`). Pflichtenheft v1.1 ist ein Entwurf zur fachlichen Freigabe; die mitgelieferten Textvorlagen sind Entwürfe. Nächste Phase: 3 – Mobile Quittierung per QR-Code und Upload von Bescheinigungen. Die Anwendung ist **nicht produktionsbereit**. |
+| Aktueller Projektstatus | **Phase 3 – Mobile Quittierung und Bescheinigungen: umgesetzt als Version 0.3.0** (QR-Code je Schreiben als zufällige, nicht sprechende und sperrbare Kennung mit einstellbarer Gültigkeit; Kamera-Scanner in der Web-App, Referenzsuche und eigene Terminliste für Betriebsärzte; Quittierung je Anlass mit Schutz gegen Doppelabschluss; Upload der arbeitgeberseitigen Vorsorgebescheinigung mit Virenprüfung und Entfernen von Fehlablagen; aufbauend auf Phase 1 und 2). Automatisierte Tests bestanden, einschließlich LDAP und Kerberos gegen das Test-AD; Test-AD, SMTP-Testserver und die Kamera im Browser-Test sind **Simulationen** (siehe `TESTREPORT.md`). Nicht geprüft: Scan mit echten Smartphones und gedruckten Schreiben. Pflichtenheft v1.1 ist ein Entwurf zur fachlichen Freigabe; die mitgelieferten Textvorlagen sind Entwürfe. Nächste Phase: 4 – Anpassbare Jahresplanung. Die Anwendung ist **nicht produktionsbereit**. |
 
 ## 1. Vorgehen
 
@@ -20,7 +20,7 @@
 |---|---|---|---|---|
 | 1 | 0.1.0 | Grundausstattung; Stammdaten, Katalog, Fälle, Fristen, Angebote dokumentieren, Quittierung am Bildschirm, Dashboard, Bereichsstatus, Jahresvorschau (nur lesend, aggregiert), Erinnerungen, CSV-Import | A01–A06, A10, A14–A16, A17 (Fristseite), A20–A23, A27, A28 (Vorschau) | **umgesetzt** |
 | 2 | 0.2.0 | Termine (Ort, Dienst, Kapazität, Bündelung mehrerer Anlässe, Überschneidungen), Textvorlagen mit Variablen und Freigabe, PDF-Briefpapier, personalisierte PDFs, Einzel- und Serienversand nach Freigabe, Papierübergabe, Versandnachweis, Rückläufer als Klärfall, Änderungsmitteilungen und Absagen | A07, A08, A09, A11, A13, A17 (Termin), A25 | **umgesetzt** |
-| 3 | 0.3.0 | Mobile Quittierung: QR-Code je Einladung (nicht sprechende, widerrufbare Referenz), Kamera-Scanner in der App, Gültigkeitsdauer, gesperrte Codes; Upload der arbeitgeberseitigen Vorsorgebescheinigung mit Virenprüfung | A18 (mobil), A19 (QR), A20 (Scan), A21 (Einladung), A29 | geplant |
+| 3 | 0.3.0 | Mobile Quittierung: QR-Code je Einladung (nicht sprechende, widerrufbare Referenz), Kamera-Scanner in der App, Gültigkeitsdauer, gesperrte Codes; Upload der arbeitgeberseitigen Vorsorgebescheinigung mit Virenprüfung | A18 (mobil), A19 (QR), A20 (Scan), A21 (Einladung), A29 | **umgesetzt** |
 | 4 | 0.4.0 | Anpassbare Jahresplanung: Planstände, Vorschläge von Betriebsarzt, Arbeitsschutz und Bereichsleitung, dokumentierte Abstimmung, Freigabe, Änderungshistorie, Praxistage und Ersatztermine | A24, A25, A26 | geplant |
 | 5 | 0.5.0 | Berichte und Exporte (CSV/XLSX/PDF), Auszug der Vorsorgekartei beim Ausscheiden, Export für Behörden, Lösch- und Aufbewahrungskonzept, Betroffenenrechte, anlassbezogenes Lesen für Datenschutz | A12, A28 (Export) | geplant |
 | 6 | 0.6.0 | Qualitätssicherung und Abnahme in der Umgebung des Auftraggebers (reales AD, SMTP, Geräte), Last- und Wiederherstellungstests | alle | geplant |
@@ -56,7 +56,7 @@ Aus dem Abgleich mit den Technischen Anforderungen (Anforderungsmatrix §3) noch
 |---|---|---|
 | Versandprotokoll in der Oberfläche | TA-M06 | erledigt in 0.2.0 |
 | E-Mail je Benachrichtigungsart in den Benutzereinstellungen | TA-M08 | erledigt in 0.2.0 |
-| Virenprüfung (ClamAV) | TA-X02 | für Dokumente erledigt in 0.2.0; Ablage der Bescheinigungen mit Phase 3 (OE-07) |
+| Virenprüfung (ClamAV) | TA-X02 | für Dokumente erledigt in 0.2.0, für Bescheinigungen in 0.3.0 (Ablage in der Datenbank, OE-07) |
 | Hilfe-Verweise je Seite, Bildschirmfotos per Skript, Administrationshandbuch nur mit Sys-Rechten | TA-H07–H09 (SOLL) | 6 |
 | Skripte für Update, Backup, Wiederherstellung, Deinstallation; Wiederherstellung getestet | TA-B05, TA-B06 | 6 |
 | App-Installation auf Geräten prüfen, OWASP-ZAP-Scan | TA-W04, TA-X07 | 6 |
@@ -75,6 +75,19 @@ Aus dem Abgleich mit den Technischen Anforderungen (Anforderungsmatrix §3) noch
 | P2-07 | Versandprotokoll (TA-M06), E-Mail je Benachrichtigungsart (TA-M08), Anschrift des Unternehmens (TA-O01) | sys → E-Mail-Versand, Benutzereinstellungen, sys → Organisation | erledigt |
 | P2-08 | Tests (A07, A08, A09, A11, A13, A17, A25, Virenprüfung, Rechte), Browser-Test mit axe, Dokumentation | `backend/tests`, `e2e/tests/vorsorgeschreiben.spec.ts`, `docs/` | erledigt |
 
-## 5. Voraussetzungen vor Produktivbetrieb
+## 5. Phase 3 – Aufgaben (Version 0.3.0)
+
+| ID | Aufgabe | Ergebnis | Status |
+|---|---|---|---|
+| P3-01 | QR-Code je freigegebenem Schreiben: zufällige Kennung, nur Prüfwert gespeichert, Gültigkeit (Termin + Tage, einstellbar), Sperre bei Storno/Ersatz/Rückkehr in den Entwurf und von Hand; Variable `{{einladung.qr_code}}`, Lage im Briefpapier, Vorschau-Code | `app/services/qrcodes.py`, `pdfletter.py`, Schreiben-Ansicht, sys → Einstellungen | erledigt |
+| P3-02 | Mobile Quittierung: QR-Auflösung nur für zuständige Betriebsärzte, Referenzsuche, eigene Terminliste, Auswahl je Anlass, alles oder nichts, keine Erfolgsmeldung ohne Speicherung | `app/api/internal/physician.py`, Seiten unter `/betriebsarzt/mobil` | erledigt |
+| P3-03 | Kamera-Scanner im Browser (BarcodeDetector bzw. jsQR), keine gespeicherten Bilder; Kamera nur für die eigene Anwendung freigegeben | `frontend/src/pages/hr/mobile/`, Nginx `Permissions-Policy` | erledigt |
+| P3-04 | Schutz gegen Doppelabschluss bei wiederholtem Scan (gleicher Tag, gleiche Angaben) zusätzlich zum Idempotenzschlüssel | `app/services/completions.py` | erledigt |
+| P3-05 | Upload der arbeitgeberseitigen Bescheinigung (PDF, JPEG, PNG) mit Virenprüfung und EXIF-Entfernung durch Personalabteilung und Betriebsarzt; protokollierter Abruf; Fehlablage entfernen | `app/services/certificates.py`, Fallakte, mobile Ansicht | erledigt |
+| P3-06 | Tests (A18–A21, A29, Bescheinigungen, Rechte, Policy-Abdeckung), Browser-Test mit simulierter Kamera und axe, Dokumentation | `backend/tests/api/test_mobile.py`, `e2e/tests/vorsorgemobil.spec.ts`, `docs/` | erledigt |
+
+Nicht in 0.3.0: Test mit echten Smartphones und gedruckten Schreiben (Phase 6), Auszug bzw. Export der Bescheinigungen (Phase 5), Aufbewahrungsfristen (OE-05).
+
+## 6. Voraussetzungen vor Produktivbetrieb
 
 Siehe `OFFENE_ENTSCHEIDUNGEN.md` und Pflichtenheft §12: tatsächliche Tätigkeitsprofile und Gefährdungsbeurteilungen, Vorsorgekatalog und Fristen mit Betriebsarzt und Arbeitsschutz, konkrete Rechte, Versandweg und Briefpapier, Prüfung und Freigabe der Textvorlagen, Aufbewahrungs- und Löschfristen, Importquelle und führende Personal-ID, Zugang externer Betriebsärzte, mobile Bereitstellung, Datenschutz-Folgenabschätzung.

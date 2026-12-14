@@ -315,6 +315,20 @@ class OfferOut(ORM):
     recorded_by_name: str | None = None
 
 
+class CertificateMeta(BaseModel):
+    """Nur Metadaten der hochgeladenen Bescheinigung; der Inhalt wird gesondert und protokolliert abgerufen."""
+
+    id: uuid.UUID
+    mime: str
+    size: int
+    uploaded_via: str
+    uploaded_at: datetime
+
+
+class CertificateRemoveIn(BaseModel):
+    reason: str = Field(min_length=5, max_length=500)
+
+
 class CompletionOut(ORM):
     id: uuid.UUID
     performed_on: date
@@ -330,6 +344,8 @@ class CompletionOut(ORM):
     corrects_id: uuid.UUID | None
     correction_reason: str | None
     recorded_by_name: str | None = None
+    letter_reference: str | None = None
+    certificate: CertificateMeta | None = None
 
 
 class CaseOut(CaseListItem):

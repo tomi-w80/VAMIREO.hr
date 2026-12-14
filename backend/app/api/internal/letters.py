@@ -50,11 +50,12 @@ from app.schemas.letters import (
     LetterOut,
     LetterUpdate,
     NoteIn,
+    QrOut,
     SkippedOut,
     SuggestionOut,
 )
 from app.services import appointments as appt
-from app.services import audit
+from app.services import audit, qrcodes
 from app.services import letters as svc
 from app.workers.trigger import MAIL, trigger
 
@@ -201,6 +202,17 @@ def _detail(db: Session, letter: Letter) -> LetterOut:
         mail_status = db.execute(
             select(EmailMessage.status).where(EmailMessage.id == letter.email_message_id)
         ).scalar_one_or_none()
+    qr = qrcodes.latest_for_letter(db, letter.id)
+    qr_out = None
+    if qr is not None:
+        st = qrcodes.state(db, qr, letter)
+        qr_out = QrOut(
+            status=st.status,
+            valid_until=st.valid_until,
+            issued_at=qr.issued_at,
+            revoked_at=qr.revoked_at,
+            revoke_reason=qr.revoke_reason,
+        )
     return LetterOut(
         **_item(letter, emp, a, [m.title for _, _, m in case_rows]),
         version=letter.version,
@@ -221,6 +233,7 @@ def _detail(db: Session, letter: Letter) -> LetterOut:
         handover_note=letter.handover_note,
         cancel_reason=letter.cancel_reason,
         has_pdf=letter.pdf_sha256 is not None,
+        qr=qr_out,
     )
 
 
@@ -564,3 +577,15 @@ def cancel_letter(
     svc.cancel(db, principal.actor, letter, body.reason)
     db.commit()
     return Message(message="Das Schreiben wurde storniert.")
+
+
+@router.post("/{letter_id}/qr/revoke", response_model=LetterOut)
+def revoke_qr(
+    letter_id: uuid.UUID, body: CancelIn, principal: Principal = Depends(_send), db: Session = Depends(get_db)
+) -> LetterOut:
+    """QR-Code sperren (z. B. Schreiben verloren). Quittierung bleibt über Referenzsuche und Terminliste möglich."""
+    letter = get_letter(db, principal, "letter.send", letter_id)
+    if not qrcodes.revoke_for_letter(db, principal.actor, letter, body.reason):
+        raise conflict("Zu diesem Schreiben gibt es keinen gültigen QR-Code.", code="no_active_qr")
+    db.commit()
+    return _detail(db, letter)

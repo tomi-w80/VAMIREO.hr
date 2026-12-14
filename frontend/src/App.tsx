@@ -54,6 +54,17 @@ const LetterheadsPage = lazy(() =>
   import("./pages/hr/letters/LetterheadsPage").then((m) => ({ default: m.LetterheadsPage })),
 );
 
+// Mobile Quittierung mit Kamera-Scanner (Phase 3) als eigenes Bundle
+const MobilePage = lazy(() =>
+  import("./pages/hr/mobile/MobilePage").then((m) => ({ default: m.MobilePage })),
+);
+const QrLetterPage = lazy(() =>
+  import("./pages/hr/mobile/MobilePage").then((m) => ({ default: m.QrLetterPage })),
+);
+const ReferenceLetterPage = lazy(() =>
+  import("./pages/hr/mobile/MobilePage").then((m) => ({ default: m.ReferenceLetterPage })),
+);
+
 function Guard({ perm, children }: { perm: string; children: React.ReactElement }) {
   const { can } = useAuth();
   return can(perm) ? children : <Navigate to="/" replace />;
@@ -241,6 +252,36 @@ export function App() {
           element={
             <Guard perm="completion.confirm_physician">
               <PhysicianPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="betriebsarzt/mobil"
+          element={
+            <Guard perm="completion.confirm_physician">
+              <Suspense fallback={<Loading />}>
+                <MobilePage />
+              </Suspense>
+            </Guard>
+          }
+        />
+        <Route
+          path="betriebsarzt/schreiben/:reference"
+          element={
+            <Guard perm="completion.confirm_physician">
+              <Suspense fallback={<Loading />}>
+                <ReferenceLetterPage />
+              </Suspense>
+            </Guard>
+          }
+        />
+        <Route
+          path="q/:token"
+          element={
+            <Guard perm="completion.confirm_physician">
+              <Suspense fallback={<Loading />}>
+                <QrLetterPage />
+              </Suspense>
             </Guard>
           }
         />

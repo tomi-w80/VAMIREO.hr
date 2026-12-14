@@ -160,7 +160,11 @@ def preview_pdf(body: TemplatePreviewIn, _: Principal = Depends(_manage), db: Se
         subject = lettertext.render(body.email_subject, svc.SAMPLE_VALUES, "text").text.strip()
     except lettertext.TemplateSyntaxError as exc:
         raise bad_request("Die Vorlage enthält Fehler: " + "; ".join(exc.problems)) from None
-    return _pdf(svc.sample_pdf(db, body_html=out.text, subject=subject, letterhead=lh), "Vorlagenvorschau.pdf")
+    with_qr = lettertext.QR_VARIABLE in lettertext.used_variables(html)
+    return _pdf(
+        svc.sample_pdf(db, body_html=out.text, subject=subject, letterhead=lh, with_qr=with_qr),
+        "Vorlagenvorschau.pdf",
+    )
 
 
 @router.post("/preview-text", response_model=TemplatePreviewTextOut)

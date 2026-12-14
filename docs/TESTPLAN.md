@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.2.0 (Phase 2) |
+| Version | 0.3.0 (Phase 3) |
 | Stand | 14.12.2026 |
 | Bezug | Pflichtenheft v1.1 §11 (Abnahmekriterien A01–A29), Technische Anforderungen VAMIREO 1.3 §13 |
 | Ergebnisse | `TESTREPORT.md` |
@@ -101,17 +101,17 @@ Vor jedem neuen Lauf muss der Stack mit frischer Datenbank starten, weil der Adm
 | A15 | Individueller Fall ohne Profil | `test_cases.py::test_individual_case_requires_reason` | A | 1 |
 | A16 | Administrator ohne HR-Rolle sieht keine Kartei | `test_authorization.py::test_admin_without_business_role_has_no_access_to_records`, E2E `phase1.spec.ts`, `vorsorge.spec.ts` | A, E | 1 |
 | A17 | Abgesagte Pflichtvorsorge bzw. abgesagter Termin: Handlungsbedarf bleibt, keine Fristverlängerung | `test_deadlines.py::test_mandatory_declined_keeps_action_required`, `test_letters.py::test_a17_cancelled_appointment_keeps_action_needed` | U, A | 1, 2 |
-| A18 | Betriebsarzt quittiert nur zugewiesene Fälle | `test_authorization.py::test_physician_sees_only_cases_of_own_provider`, E2E `vorsorge.spec.ts` (QR-Code: Phase 3) | A, E | 1 (ohne QR) |
-| A19 | Fremde Praxis oder unberechtigte Rolle: keine Offenlegung | `test_authorization.py::test_physician_sees_only_cases_of_own_provider` (QR ohne Anmeldung: Phase 3) | A | 1 (ohne QR) |
-| A20 | Kein Doppelabschluss | `test_cases.py::test_physician_confirmation_is_idempotent_and_corrections_keep_history` (Mehrfachscan: Phase 3) | A | 1 (ohne QR) |
-| A21 | Drei Anlässe in einer Einladung | – | – | 2/3 |
+| A18 | Betriebsarzt scannt gültigen QR-Code und bestätigt einen Anlass: nur dieser Fall quittiert; Datum, Folgedatum, Bearbeiter, Herkunft nachvollziehbar | `test_mobile.py::test_a18_scan_and_confirm_one_occasion`, `::test_mobile_confirmation_rejects_medical_fields`, `test_authorization.py::test_physician_sees_only_cases_of_own_provider`, E2E `vorsorge.spec.ts`, `vorsorgemobil.spec.ts` (Kamera: Simulation) | A, E | 1, 3 |
+| A19 | QR-Code ohne Anmeldung, durch fremde Praxis oder unberechtigte Rolle: keine Offenlegung, keine Quittierung | `test_mobile.py::test_a19_no_disclosure_without_login_foreign_practice_or_role`, `::test_certificate_requires_permission`, `test_authorization.py::test_physician_sees_only_cases_of_own_provider`, E2E `vorsorgemobil.spec.ts` (unbekannter Code) | A, E | 1, 3 |
+| A20 | Mehrfacher Scan oder Verbindungsabbruch: kein Doppelabschluss, keine Bestätigung ohne Speicherung | `test_mobile.py::test_a20_repeated_scan_and_retry_after_interruption`, `::test_a20_batch_is_all_or_nothing`, `test_cases.py::test_physician_confirmation_is_idempotent_and_corrections_keep_history`; Oberfläche: Erfolgsmeldung erst nach Serverantwort (E2E `vorsorgemobil.spec.ts`) | A, E | 1, 3 |
+| A21 | Einladung mit drei Anlässen, nur zwei durchgeführt: zwei einzeln quittiert, dritter offen, getrennte Fristen | `test_mobile.py::test_a21_three_occasions_two_done` | A | 3 |
 | A22 | Andere Rollen dürfen nicht quittieren | `test_authorization.py::test_only_hr_and_physician_may_confirm`, `::test_admin_role_cannot_receive_completion_rights`, E2E `vorsorge.spec.ts` | A, E | 1 |
 | A23 | HR mit Nachweis, Berichtigung mit Verlauf | `test_cases.py::test_hr_confirmation_requires_evidence`, `::test_physician_confirmation_is_idempotent_and_corrections_keep_history`, `::test_physician_cannot_correct_hr_entries_and_no_medical_fields` | A | 1 |
 | A24, A26 | Jahresplanung, Neueinstellung nach Freigabe | – | – | 4 |
 | A25 | Termin hinter gesetzlicher Fälligkeit: Fälligkeit unverändert, Hinweis, Alternative möglich | `test_letters.py::test_a25_appointment_after_due_date_warns_and_alternative` (Jahresplanung: Phase 4) | A | 2 |
 | A27 | Quittierung ohne Bescheinigung | `test_cases.py::test_physician_next_date_earlier_wins`, E2E `vorsorge.spec.ts` | A, E | 1 |
 | A28 | Export Jahresplan | – | – | 5 |
-| A29 | QR-Code ersetzt oder widerrufen | – | – | 3 |
+| A29 | QR-Code ersetzt oder widerrufen: alter Code nicht quittierbar, autorisierte Suche möglich | `test_mobile.py::test_a29_revoked_code_not_usable_but_search_works`, `::test_a29_cancel_and_expiry_block_code`, E2E `vorsorgemobil.spec.ts` | A, E | 3 |
 
 ## 5. Pflichttests der Grundausstattung (TA-T02)
 
@@ -158,6 +158,20 @@ Vor jedem neuen Lauf muss der Stack mit frischer Datenbank starten, weil der Adm
 | Jeder neue Endpunkt nutzt das passende Recht | `test_policy_coverage.py::test_phase2_endpoints_use_matching_permissions` |
 | Menüpunkte „Termine und Schreiben“ nur mit Recht sichtbar | `nav.test.ts` |
 
+### 6.2 Ergänzende Tests Phase 3
+
+| Prüfung | Testfall |
+|---|---|
+| Nur der Prüfwert des QR-Codes wird gespeichert | `test_mobile.py::test_code_stores_only_hash` |
+| Eigene Terminliste nur mit Terminen des eigenen Dienstes | `test_mobile.py::test_physician_appointment_list` |
+| Foto-Upload durch den Betriebsarzt: EXIF entfernt, Abruf nur durch HR, zweiter Upload abgewiesen | `test_mobile.py::test_physician_uploads_photo_exif_removed_hr_views` |
+| EICAR und ungültige Dateien werden abgewiesen und nicht gespeichert | `test_mobile.py::test_infected_and_invalid_files_rejected` (ClamAV) |
+| Fehlablage entfernen löscht den Inhalt; Status zurück auf ausstehend | `test_mobile.py::test_misfiled_certificate_removed_content_deleted` |
+| Vorschau-Code quittiert nie | `test_mobile.py::test_preview_pdf_contains_preview_code_only`, `qr.test.ts`, E2E `vorsorgemobil.spec.ts` (Kamera-Testbild) |
+| QR- und Bescheinigungs-Endpunkte prüfen das passende Objektrecht | `test_policy_coverage.py::test_qr_and_certificate_endpoints_are_scoped` |
+| Erkennung von Link, App-Format und fremden Inhalten; Normalisierung der Referenz | `qr.test.ts` |
+| Barrierefreiheit der mobilen Ansichten (Smartphone-Format, hell und dunkel) | axe in `vorsorgemobil.spec.ts` |
+
 ## 7. Nicht automatisiert / ausstehend
 
 - Nachweis gegen das Active Directory und den Mailserver des Auftraggebers (R).
@@ -168,3 +182,5 @@ Vor jedem neuen Lauf muss der Stack mit frischer Datenbank starten, weil der Adm
 - Druck der Schreiben auf dem Briefpapier des Auftraggebers und Lage des Anschriftfelds im Fensterumschlag (manuell).
 - Versand von Schreiben über den Mailserver des Auftraggebers, Größe der Anhänge (R).
 - Lasttests: nicht geplant, bis der Auftraggeber Mengengerüste nennt.
+- Scan gedruckter Schreiben mit echten Smartphones (Android, iOS) und Kamera-Apps; Lesbarkeit des QR-Codes auf dem Briefpapier des Auftraggebers (manuell, Phase 6).
+- Bescheinigungsfotos echter Geräte (Größe, Ausrichtung) (manuell).

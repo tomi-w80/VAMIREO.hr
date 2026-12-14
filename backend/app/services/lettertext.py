@@ -44,8 +44,13 @@ VARIABLES: dict[str, str] = {
     "absender.kontakt": "Kontakt des Absenders",
     "datum.heute": "Datum des Schreibens",
     "einladung.referenz": "Nicht sprechende Referenz des Schreibens",
+    "einladung.qr_code": "QR-Code zur Quittierung durch den Betriebsarzt (nur PDF; Lage und Größe im Briefpapier)",
 }
 LIST_VARIABLES = frozenset({"massnahmen.liste"})
+#: Platzhalter ohne Text: steuert nur, ob der QR-Code ins PDF kommt (§8.2)
+QR_VARIABLE = "einladung.qr_code"
+#: Variablen, die nicht als Bedingung taugen
+NO_CONDITION = LIST_VARIABLES | {QR_VARIABLE}
 
 _TOKEN = re.compile(r"\{\{\s*([#^/]?)\s*([^{}]*?)\s*\}\}")
 
@@ -92,7 +97,7 @@ def check(source: str, label: str = "Text") -> list[str]:
             problems.append(f"{label}: unbekannte Variable {{{{{name}}}}}")
             continue
         if kind in "#^":
-            if name in LIST_VARIABLES:
+            if name in NO_CONDITION:
                 problems.append(f"{label}: {{{{{name}}}}} kann nicht als Bedingung verwendet werden")
             stack.append(name)
         elif kind == "/":
@@ -150,6 +155,8 @@ def render(source: str, values: dict[str, Value], mode: str = "text") -> RenderO
             stack.append((name, not _filled(values.get(name))))
         elif kind == "/":
             stack.pop()
+        elif name == QR_VARIABLE:
+            continue  # Grafik setzt die PDF-Erzeugung, im Text bleibt nichts stehen
         elif visible():
             value = values.get(name)
             if not _filled(value):

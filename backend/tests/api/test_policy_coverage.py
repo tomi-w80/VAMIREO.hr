@@ -77,12 +77,27 @@ def test_record_endpoints_use_object_permissions():
                 "object:case.",
                 "object:offer.",
                 "object:completion.",
+                "object:certificate.",
                 "object_any:case.",
                 "object_any:completion.",
                 "system:employee.import",
             )
             assert any(m.startswith(allowed) for m in markers), f"{method} {path}: {markers}"
     assert checked > 15
+
+
+def test_qr_and_certificate_endpoints_are_scoped():
+    """QR-Auflösung nur mit Betriebsarztrecht; Bescheinigungsdateien nur mit eigenem Objektrecht (Phase 3)."""
+    seen = 0
+    for method, path, route in _routes():
+        markers = _markers(route.dependant)
+        if path.startswith(("/api/internal/v1/physician/qr", "/api/internal/v1/physician/letters")):
+            seen += 1
+            assert "object:completion.confirm_physician" in markers, f"{method} {path}: {markers}"
+        if path.endswith("/certificate/file") or path.endswith("/certificate/remove"):
+            seen += 1
+            assert "object:certificate.manage" in markers, f"{method} {path}: {markers}"
+    assert seen >= 7
 
 
 def test_openapi_not_public(client):

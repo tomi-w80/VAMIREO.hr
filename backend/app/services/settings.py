@@ -77,6 +77,8 @@ class SystemSettings(BaseModel):
     # Gelesene Benachrichtigungen löschen nach (TA-BN03)
     notification_retention_days: int = Field(default=90, ge=7, le=730)
     audit_retention_months: int = Field(default=24, ge=6, le=120)
+    # Gültigkeit der QR-Codes in Schreiben (§7.2): Tage ab Termin bzw. Freigabe
+    qr_validity_days: int = Field(default=90, ge=7, le=730)
 
     @field_validator("branding_primary_color")
     @classmethod

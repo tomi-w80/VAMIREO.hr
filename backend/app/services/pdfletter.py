@@ -15,6 +15,9 @@ from xml.sax.saxutils import escape
 
 from pypdf import PdfReader, PdfWriter
 from pypdf.errors import PdfReadError
+from reportlab.graphics import renderPDF
+from reportlab.graphics.barcode.qr import QrCodeWidget
+from reportlab.graphics.shapes import Drawing
 from reportlab.lib.colors import Color
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
@@ -44,6 +47,9 @@ class Layout:
     follow_top: int = 25
     follow_bottom: int = 25
     follow_page: str = "seite2"
+    qr_left: int = 165
+    qr_top: int = 50
+    qr_size: int = 25
 
 
 @dataclass(frozen=True)
@@ -55,6 +61,8 @@ class LetterContent:
     reference: str
     subject_line: str = ""
     watermark: str | None = None
+    # Inhalt des QR-Codes (§7.2); None = kein QR-Code im Schreiben
+    qr_value: str | None = None
 
 
 @dataclass(frozen=True)
@@ -221,6 +229,22 @@ class _NumberedCanvas(Canvas):
         super().save()
 
 
+def _draw_qr(canvas: Canvas, value: str, content: LetterContent, layout: Layout) -> None:
+    """QR-Code mit Ruhezone und lesbarer Referenz darunter (§8.1: in Vorschau und Druck lesbar)."""
+    size = layout.qr_size * mm
+    widget = QrCodeWidget(value, barLevel="M", barBorder=2)
+    x1, y1, x2, y2 = widget.getBounds()
+    drawing = Drawing(size, size, transform=[size / (x2 - x1), 0, 0, size / (y2 - y1), 0, 0])
+    drawing.add(widget)
+    left = layout.qr_left * mm
+    bottom = A4_HEIGHT_PT - layout.qr_top * mm - size
+    renderPDF.draw(drawing, canvas, left, bottom)
+    canvas.setFont("Helvetica", 7)
+    canvas.setFillColor(Color(0.2, 0.2, 0.2))
+    canvas.drawCentredString(left + size / 2, bottom - 2.5 * mm, content.reference)
+    canvas.setFillColor(Color(0, 0, 0))
+
+
 def _first_page(content: LetterContent, layout: Layout):  # noqa: ANN202
     def draw(canvas: Canvas, _doc: BaseDocTemplate) -> None:
         left = layout.address_left * mm
@@ -235,6 +259,8 @@ def _first_page(content: LetterContent, layout: Layout):  # noqa: ANN202
             _, lh = p.wrap(85 * mm, 20 * mm)
             y -= lh
             p.drawOn(canvas, left, y)
+        if content.qr_value:
+            _draw_qr(canvas, content.qr_value, content, layout)
         canvas.setFont("Helvetica", 10.5)
         canvas.drawRightString(
             A4_WIDTH_PT - layout.margin_right * mm, A4_HEIGHT_PT - (layout.first_top - 8) * mm, content.date_line

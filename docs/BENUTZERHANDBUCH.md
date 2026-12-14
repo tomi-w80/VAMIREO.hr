@@ -2,10 +2,10 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.2.0 (Phase 2) |
+| Version | 0.3.0 (Phase 3) |
 | Stand | 14.12.2026 |
 | Zielgruppe | Personalabteilung, Bereichsleitungen, Betriebsärztinnen und Betriebsärzte, interner Arbeitsschutz |
-| Umfang | Anmeldung und Oberfläche, Vorsorgefälle mit Fristen und Arbeitslisten, Angebote und Veranlassungen, Quittierung durch Personalabteilung und Betriebsarzt, Beschäftigte und CSV-Import, Katalog, Status für Bereichsleitungen, Jahresvorschau, Termine, Textvorlagen, PDF-Briefpapier, Schreiben mit Einzel- und Serienversand, Papierübergabe, Rückläufer, Terminänderungen |
+| Umfang | Anmeldung und Oberfläche, Vorsorgefälle mit Fristen und Arbeitslisten, Angebote und Veranlassungen, Quittierung durch Personalabteilung und Betriebsarzt, Beschäftigte und CSV-Import, Katalog, Status für Bereichsleitungen, Jahresvorschau, Termine, Textvorlagen, PDF-Briefpapier, Schreiben mit Einzel- und Serienversand, Papierübergabe, Rückläufer, Terminänderungen, QR-Code in Schreiben, mobile Quittierung (Scan, Referenzsuche, Terminliste), Upload der Vorsorgebescheinigung |
 
 Administrative Einstellungen beschreibt `ADMINISTRATION.md`. Beide Handbücher sind in der Anwendung unter **sys → Info → Handbuch** abrufbar und werden mit jeder Version fortgeschrieben.
 
@@ -131,7 +131,15 @@ Einladungsschreiben, Termine und E-Mail-Versand aus der Anwendung folgen in eine
 | Bezeichnung des Nachweises | optional, z. B. Ablageort – keine medizinischen Inhalte |
 | Nächster Termin laut Betriebsarzt | „Keine Angabe – regelhafte Frist gilt“ oder ein Datum aus der Bescheinigung |
 
-Quittierungen erscheinen als Zeitleiste mit Herkunft (Betriebsarzt / Personalabteilung), Erfassungszeitpunkt und bearbeitender Person. Der **Bescheinigungsstatus** wird getrennt geführt: *ausstehend* → **„Bescheinigung liegt vor“** → **„Als geprüft markieren“**. Eine ärztliche Quittierung ohne Bescheinigung bleibt in der Arbeitsliste „Bescheinigung ausstehend“.
+Quittierungen erscheinen als Zeitleiste mit Herkunft (Betriebsarzt, Betriebsarzt (mobil) oder Personalabteilung), Erfassungszeitpunkt, bearbeitender Person und – wenn über ein Schreiben quittiert – dessen Referenz („Schreiben K7QF-2MXA“). Der **Bescheinigungsstatus** wird getrennt geführt: *ausstehend* → **„Bescheinigung liegt vor“** → **„Als geprüft markieren“**. Eine ärztliche Quittierung ohne Bescheinigung bleibt in der Arbeitsliste „Bescheinigung ausstehend“.
+
+**Bescheinigung als Datei** (Recht „Vorsorgebescheinigungen hochladen, ansehen und als Fehlablage entfernen“):
+
+- **„Bescheinigung hochladen (PDF, JPEG, PNG)“** unter der Quittierung, höchstens 10 MB, PDF bis 10 Seiten. Jede Datei wird vor der Annahme auf Schadsoftware geprüft; ist die Prüfung nicht erreichbar, wird der Upload abgelehnt. Fotos werden neu gespeichert – Kamera- und Ortsangaben (EXIF) werden dabei entfernt. Der Status springt auf *vorhanden*; prüfen Sie die Bescheinigung und setzen Sie **„Als geprüft markieren“**.
+- Auch der Betriebsarzt kann zu seiner eigenen Quittierung eine Bescheinigung hochladen (z. B. als Foto am Smartphone). Er kann sie danach nicht mehr abrufen.
+- **„Bescheinigung ansehen“** öffnet die Datei; jeder Abruf wird protokolliert.
+- **„Als Fehlablage entfernen“** mit Grund (z. B. „ärztlicher Befund statt Bescheinigung“): Der Dateiinhalt wird sofort gelöscht, nur Zeitpunkt, Person und Grund bleiben. Der Status geht auf *ausstehend* zurück; danach kann die richtige Bescheinigung hochgeladen werden. Solange eine Datei hinterlegt ist, kann der Status nicht von Hand auf *ausstehend* gesetzt werden.
+- Hochgeladen werden darf ausschließlich die **arbeitgeberseitige Vorsorgebescheinigung** (§ 6 Abs. 3 Nr. 3 ArbMedVV) – keine Befunde, Atteste oder ärztlichen Unterlagen.
 
 **Berichtigen oder zurücknehmen:** mit organisatorischem Grund. Die alte Angabe bleibt als „ersetzt“ sichtbar; nichts wird gelöscht. Die Personalabteilung kann auch ärztliche Quittierungen berichtigen; ihre Berichtigung wird als Eintrag der Personalabteilung mit Nachweisgrundlage gespeichert. Der Betriebsarzt kann Einträge der Personalabteilung nicht berichtigen.
 
@@ -173,6 +181,29 @@ Die Katalogeinträge sind keine pauschalen Rechtsvorgaben. Welche Maßnahme für
 - Erst die Bestätigung speichert. Ein doppelter Klick oder eine Wiederholung nach Verbindungsabbruch erzeugt keine zweite Quittierung. Bei einem Fehler erscheint keine Erfolgsmeldung – bitte erneut versuchen.
 - **Berichtigen** eigener Quittierungen mit Grund; die alte Angabe bleibt sichtbar.
 - Die digitale Quittierung ersetzt nicht die Vorsorgebescheinigung nach § 6 Abs. 3 Nr. 3 ArbMedVV; deren Eingang erfasst die Personalabteilung.
+- Oben rechts: **„QR-Code scannen“** und **„Meine Termine“** führen zur mobilen Quittierung (7.1).
+
+### 7.1 Mobil quittieren (Smartphone oder Tablet)
+
+**Betriebsarzt → QR-Code scannen** – am besten in der als App installierten Anwendung (1.4). Drei Wege zum Schreiben:
+
+| Ansicht | So geht's |
+|---|---|
+| **QR-Code scannen** | Kamerazugriff erlauben und den QR-Code oben rechts auf dem Schreiben in den Rahmen halten. Kamerabilder werden nur im Gerät ausgewertet und nie gespeichert oder übertragen; übertragen wird allein die erkannte Kennung. Der Code der **Vorschau** („VORSCHAU“-Aufdruck) wird erkannt, kann aber nichts quittieren. |
+| **Referenz** | Die Referenz steht unter dem QR-Code (z. B. `K7QF-2MXA`; Groß-/Kleinschreibung und Bindestrich egal). Funktioniert auch, wenn der QR-Code abgelaufen oder gesperrt ist. |
+| **Meine Termine** | Termine Ihrer Dienste an einem Tag (heute vorbelegt) mit den eingeplanten Personen; der Name führt zum Schreiben. |
+
+Ist die Kamera-App des Telefons verwendet worden, öffnet der Link im QR-Code die Anwendung direkt; ohne Anmeldung erscheint zuerst die Anmeldeseite.
+
+**Quittieren:**
+
+1. Es erscheinen Name, Personalnummer (zum Abgleich der Identität), Termin und die Anlässe des Schreibens, für die **Ihr** Dienst zuständig ist. Anschrift, E-Mail oder andere Personaldaten werden nicht angezeigt. Ist das Schreiben unbekannt oder einer anderen Praxis zugeordnet, lautet die Meldung nur „Schreiben nicht gefunden“.
+2. **Jeden durchgeführten Anlass einzeln ankreuzen.** Nichts ist vorausgewählt; der Scan allein bestätigt nichts. Nicht angekreuzte Anlässe bleiben offen und behalten ihre eigene Frist.
+3. Je Anlass ggf. **Durchgeführt am** ändern (heute vorbelegt) und **„Früheren nächsten Termin festlegen“**.
+4. **„‹n› ausgewählte(n) Anlass/Anlässe bestätigen“.** Die Erfolgsmeldung „Gespeichert: …“ erscheint erst, wenn der Server gespeichert hat. Bei Verbindungsabbruch erscheint „Keine Verbindung – nicht bestätigt“; **„Erneut senden“** erzeugt keinen doppelten Eintrag. Ein zweiter Scan desselben Codes zeigt bereits quittierte Anlässe als *quittiert*.
+5. Optional unter dem quittierten Anlass: **„Bescheinigung fotografieren oder hochladen“** – nur die arbeitgeberseitige Vorsorgebescheinigung, keine Befunde.
+
+**QR-Code abgelaufen oder gesperrt:** Über den Code ist keine Quittierung mehr möglich. Die Seite verweist auf die Suche über die Referenz und die Terminliste; dort bleibt die Quittierung möglich.
 
 ## 8. Status meines Bereichs (Bereichsleitung)
 
@@ -215,7 +246,7 @@ In der Ansicht eines Schreibens:
 
 - **Prüfung:** Rot markierte Punkte verhindern die Freigabe: keine gültige E-Mail-Adresse beim E-Mail-Weg, keine freigegebene Vorlage, fehlende Werte für Variablen der Vorlage (z. B. Termindaten, wenn kein Termin gewählt ist), ein abgesagter Termin oder ein inzwischen beendeter Fall. Gelbe Hinweise blockieren nicht, z. B. eine unvollständige Postanschrift beim Papierweg (dann nur zur persönlichen Übergabe geeignet).
 - **PDF-Vorschau öffnen** zeigt das Schreiben (mit Aufdruck „VORSCHAU“) mit den echten Daten; **„Zustellweg und Frist ändern“** passt Weg, Rückmeldefrist und Briefpapier an.
-- **Freigeben:** PDF, E-Mail-Betreff und E-Mail-Text werden **eingefroren**. Spätere Änderungen an Vorlage, Briefpapier oder Stammdaten ändern ein freigegebenes Schreiben nicht mehr. Das eingefrorene PDF ist über **„Freigegebenes PDF öffnen“** abrufbar; jeder Abruf wird protokolliert.
+- **Freigeben:** PDF, E-Mail-Betreff und E-Mail-Text werden **eingefroren**. Enthält die Vorlage den QR-Code, erhält das Schreiben dabei einen neuen, zufälligen QR-Code (gespeichert wird nur ein Prüfwert; der Code selbst steht nur im PDF). Spätere Änderungen an Vorlage, Briefpapier oder Stammdaten ändern ein freigegebenes Schreiben nicht mehr. Das eingefrorene PDF ist über **„Freigegebenes PDF öffnen“** abrufbar; jeder Abruf wird protokolliert.
 - **Per E-Mail versenden:** Die E-Mail mit dem PDF im Anhang geht über die Versandwarteschlange. Sobald der Mailserver sie angenommen hat, steht das Schreiben auf **Versandt** und das Angebot bzw. die Einladung ist beim Fall dokumentiert. Schlägt der Versand endgültig fehl, landet das Schreiben in **Versandklärung**, und Sie erhalten eine Benachrichtigung.
 - **Papier:** Freigegebene Papierschreiben in der Liste ankreuzen und **„‹Anzahl› Papier-Schreiben drucken“** – es entsteht ein PDF, in dem jedes Schreiben auf einem neuen Blatt beginnt (Duplexdruck). Danach je Schreiben **„Übergabe erfassen“** mit Datum und Weg (per Post bzw. Hauspost oder persönlich). Erst damit gilt das Schreiben als übermittelt.
 - **Serienversand:** In der Liste mehrere Entwürfe oder freigegebene Schreiben ankreuzen und **„Prüfen, freigeben und versenden“**. Jedes Schreiben wird einzeln geprüft; Schreiben mit Problemen bleiben stehen, die übrigen gehen hinaus. Das Ergebnis listet beides. Papierschreiben werden dabei nur freigegeben; die Übergabe erfassen Sie wie oben.
@@ -226,12 +257,25 @@ In der Ansicht eines Schreibens:
 - **Rückläufer erfassen:** Kommt ein Brief oder eine E-Mail nachträglich als unzustellbar zurück, kurz beschreiben, was zurückkam (keine Gesundheitsangaben). Das Schreiben geht in die Versandklärung, und der Angebotsnachweis beim Fall wird zurückgenommen – das Angebot gilt erst nach erneuter Übermittlung als erfolgt.
 - **Stornieren** ist bis zur Übermittlung möglich, mit organisatorischem Grund (z. B. „doppelt angelegt“). Ein bereits übermitteltes Schreiben kann nicht storniert werden; bei Terminänderungen entsteht stattdessen eine Änderungsmitteilung (10.1).
 
+### 10.4a QR-Code eines Schreibens
+
+In der Ansicht eines freigegebenen Schreibens zeigt **QR-Code** den Zustand:
+
+| Zustand | Bedeutung |
+|---|---|
+| *gültig* (bis Datum) | Betriebsarzt kann über den Code quittieren. Gültig bis Termin (bzw. Freigabe, falls später) plus die unter sys → Einstellungen festgelegten Tage (Standard 90). |
+| *abgelaufen* | Keine Quittierung über den Code; Referenzsuche und Terminliste bleiben möglich. |
+| *gesperrt* (mit Zeitpunkt und Grund) | Automatisch bei Storno, bei Freigabe einer Änderungsmitteilung oder Absage (der Code des ersetzten Schreibens), wenn ein Schreiben nach einer Terminänderung zurück in den Entwurf geht – oder von Hand. |
+
+**„QR-Code sperren“** (Recht „Schreiben freigeben und versenden“) mit organisatorischem Grund, z. B. „Schreiben verloren“. Die Sperre ist endgültig; ein neuer Code entsteht nur mit einem neuen Schreiben.
+
 ### 10.5 Textvorlagen
 
 **Termine und Schreiben → Textvorlagen** (Recht „Textvorlagen pflegen“; Freigabe mit „Textvorlagen freigeben“)
 
 - Es gibt Vorlagen für Angebotsvorsorge, Pflichtvorsorge, freiwilliges Angebot, Wunschvorsorge, Erinnerung, Terminänderung und Terminabsage. Die mitgelieferten Standardtexte sind **Entwürfe**: Bitte inhaltlich prüfen, an Ihr Unternehmen anpassen und freigeben. Ohne freigegebene Vorlage kann kein Schreiben dieser Art freigegeben werden.
 - Jede Vorlage besteht aus **PDF-Inhalt**, **E-Mail-Betreff** und **E-Mail-Text**. Variablen in doppelten geschweiften Klammern (z. B. `{{mitarbeiter.nachname}}`, `{{termin.datum}}`, `{{massnahmen.liste}}`) stehen rechts unter „Verfügbare Variablen“. Unbekannte Variablen werden beim Speichern abgewiesen.
+- **`{{einladung.qr_code}}`** setzt den QR-Code zur mobilen Quittierung auf die erste Seite des PDFs – an die im Briefpapier festgelegte Stelle, mit der Referenz darunter. Die Variable erzeugt im Text selbst nichts; sie ist nur im PDF-Inhalt erlaubt (nicht in E-Mails) und in allen Standardvorlagen außer der Terminabsage enthalten. Die Vorschau zeigt einen Vorschau-Code, der nie quittieren kann.
 - **Vorschau** mit fiktiven Beispieldaten, wahlweise auf einem bestimmten Briefpapier.
 - **Fassungen:** Änderungen entstehen immer als neue Fassung im Entwurf. Die Freigabe macht sie unveränderlich; die bisher gültige Fassung wird „ersetzt“. Bei **Angebotsvorsorge** muss die Freigabe bestätigen, dass die Inhalte nach **AMR 5.1** enthalten sind (Angebotsgrund, Gefährdung, Nachteilsfreiheit, Kostenfreiheit, Arbeitszeit, Bescheinigung, Weg zur Terminvereinbarung).
 - **Eigene Vorlagen** für eine bestimmte Maßnahme und/oder einen Standort: VAMIREO.hr nimmt immer die spezifischste freigegebene Vorlage (Maßnahme und Standort vor Maßnahme vor Standort vor allgemein). Eine Vorlage, die schon verwendet wurde, kann nur deaktiviert, nicht gelöscht werden.
@@ -243,7 +287,7 @@ In der Ansicht eines Schreibens:
 
 - Hochladen als **PDF**, DIN A4, höchstens 5 MB und zwei Seiten (Seite 1 für die erste Seite, Seite 2 für Folgeseiten). Verschlüsselte PDFs werden abgewiesen. Jede Datei wird vor der Annahme auf Schadsoftware geprüft; ist die Prüfung nicht erreichbar, wird der Upload abgelehnt.
 - **Gültigkeit:** allgemein, für eine Organisationseinheit (gilt auch für untergeordnete Einheiten) oder einen Standort, optional mit Zeitraum. Es gilt das spezifischste aktive Briefpapier.
-- **Layout** (Millimeter, nach DIN 5008 Form B vorbelegt): Lage des Anschriftfelds, Seitenränder, oberer und unterer Rand für erste Seite und Folgeseiten. Die **Vorschau** zeigt ein Beispielschreiben auf dem Briefpapier.
+- **Layout** (Millimeter, nach DIN 5008 Form B vorbelegt): Lage des Anschriftfelds, Seitenränder, oberer und unterer Rand für erste Seite und Folgeseiten sowie Lage (links, oben) und Kantenlänge (18–40 mm, Standard 25 mm) des QR-Codes auf der ersten Seite. Wählen Sie eine freie Stelle des Briefpapiers mit weißem Hintergrund. Die **Vorschau** zeigt ein Beispielschreiben auf dem Briefpapier.
 - Ohne Briefpapier werden Schreiben ohne Hintergrund erzeugt. Die kleine Rücksendeangabe über dem Anschriftfeld kommt in jedem Fall aus Name und Anschrift des Unternehmens unter **sys → Organisation**.
 
 ## 11. Hinweise zum Datenschutz
@@ -252,3 +296,5 @@ In der Ansicht eines Schreibens:
 - Ablehnungen werden ohne Grund dokumentiert und dürfen nicht zu Nachteilen führen.
 - Jede fachliche Änderung und jedes Öffnen einer Fallakte wird protokolliert, ebenso das Abrufen eines freigegebenen Schreibens.
 - Schreiben enthalten keine Diagnosen oder Befunde. Gründe bei Storno, Rückläufer und Terminänderung sind rein organisatorisch.
+- Der QR-Code enthält keine personenbezogenen Daten, keine Anlässe und keine Zugangsberechtigung. Wer ihn scannt, sieht nur nach Anmeldung und nur als zuständiger Betriebsarzt etwas.
+- Hochgeladen wird nur die arbeitgeberseitige Vorsorgebescheinigung. Versehentlich hochgeladene Befunde sofort als **Fehlablage entfernen** (4.3) – der Inhalt wird dabei gelöscht.

@@ -1284,6 +1284,63 @@ input.num {
   display: block;
 }
 
+/* Mobile Quittierung (Betriebsarzt) */
+.scanner-video {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius);
+  background: #000;
+}
+.mobile-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-4);
+}
+.mobile-list > li {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+.mobile-list .check {
+  min-height: 44px;
+  align-items: center;
+}
+.mobile-list .check input {
+  width: 22px;
+  height: 22px;
+  margin-top: 0;
+}
+.mobile-choice {
+  margin: var(--space-2) 0 0 var(--space-6, 32px);
+}
+.mobile-appt + .mobile-appt {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+.mobile-appt h2 {
+  font-size: 1.05rem;
+  margin: 0;
+}
+.file-btn {
+  position: relative;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.file-btn input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.file-btn:focus-within {
+  outline: 2px solid var(--focus, var(--brand));
+  outline-offset: 2px;
+}
+
 /* Software-Info und Handbuch */
 .tabs {
   display: flex;

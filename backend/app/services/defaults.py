@@ -56,6 +56,11 @@ _TERMIN_TEXT = (
     "{{^termin}}{{termin.vereinbarungsweg}}{{/termin}}"
 )
 _LISTE_HTML = "<p>Es geht um folgende Vorsorge:</p><p>{{massnahmen.liste}}</p>"
+#: QR-Code zur Quittierung (§7.2). Der Platzhalter erzeugt keinen Text; Lage und Größe regelt das Briefpapier.
+_QR_HTML = (
+    "<p>Bitte bringen Sie dieses Schreiben zum Termin mit. Über den QR-Code bestätigt der Betriebsarzt die "
+    "Durchführung; der Code enthält keine persönlichen Angaben.{{einladung.qr_code}}</p>"
+)
 _SCHLUSS_HTML = (
     "<p>Bei Rückfragen erreichen Sie uns unter {{rueckmeldung.kontakt}}. "
     "Den Betriebsarzt erreichen Sie unter {{betriebsarzt.kontakt}}.</p>"
@@ -81,6 +86,7 @@ LETTER_TEMPLATES = (
         "Schweigepflicht bleibt gewahrt. Sie und der Arbeitgeber erhalten eine Vorsorgebescheinigung ohne "
         "medizinische Befunde.</p>" + _TERMIN_HTML + "{{#rueckmeldung.bis}}<p>Bitte geben Sie uns bis "
         "{{rueckmeldung.bis}} Bescheid, ob Sie das Angebot wahrnehmen möchten.</p>{{/rueckmeldung.bis}}"
+        + _QR_HTML
         + _SCHLUSS_HTML,
         "Angebot arbeitsmedizinischer Vorsorge",
         "{{anrede}},\n\nwir bieten Ihnen arbeitsmedizinische Vorsorge an. Ihre Teilnahme ist freiwillig und "
@@ -95,7 +101,7 @@ LETTER_TEMPLATES = (
         + _LISTE_HTML
         + "<p>Die Vorsorge ist für Sie kostenfrei und findet in der Regel während Ihrer Arbeitszeit statt. "
         "Die ärztliche Schweigepflicht bleibt gewahrt. Sie und der Arbeitgeber erhalten eine "
-        "Vorsorgebescheinigung ohne medizinische Befunde.</p>" + _TERMIN_HTML + _SCHLUSS_HTML,
+        "Vorsorgebescheinigung ohne medizinische Befunde.</p>" + _TERMIN_HTML + _QR_HTML + _SCHLUSS_HTML,
         "Einladung zur arbeitsmedizinischen Pflichtvorsorge",
         "{{anrede}},\n\nwir laden Sie zur arbeitsmedizinischen Pflichtvorsorge ein.\n\n"
         + _TERMIN_TEXT
@@ -109,6 +115,7 @@ LETTER_TEMPLATES = (
         + _LISTE_HTML
         + "<p>Die Teilnahme ist freiwillig. Aus Ihrer Entscheidung entstehen Ihnen keine Nachteile.</p>"
         + _TERMIN_HTML
+        + _QR_HTML
         + _SCHLUSS_HTML,
         "Freiwilliges Gesundheitsangebot",
         "{{anrede}},\n\nwir möchten Sie auf ein freiwilliges Gesundheitsangebot hinweisen.\n\n"
@@ -123,6 +130,7 @@ LETTER_TEMPLATES = (
         + _LISTE_HTML
         + "<p>Die Vorsorge ist für Sie kostenfrei. Die ärztliche Schweigepflicht bleibt gewahrt.</p>"
         + _TERMIN_HTML
+        + _QR_HTML
         + _SCHLUSS_HTML,
         "Ihre Wunschvorsorge",
         "{{anrede}},\n\nwie gewünscht ermöglichen wir Ihnen arbeitsmedizinische Vorsorge.\n\n"
@@ -136,6 +144,7 @@ LETTER_TEMPLATES = (
         "<p>{{anrede}},</p><p>wir möchten Sie an folgende Vorsorge erinnern:</p>"
         + _LISTE_HTML
         + _TERMIN_HTML
+        + _QR_HTML
         + _SCHLUSS_HTML,
         "Erinnerung: arbeitsmedizinische Vorsorge",
         "{{anrede}},\n\nwir möchten Sie an die arbeitsmedizinische Vorsorge erinnern.\n\n"
@@ -149,7 +158,7 @@ LETTER_TEMPLATES = (
         "<p>{{anrede}},</p><p>der Ihnen mitgeteilte Termin am {{termin.vorher}} hat sich geändert.</p>"
         + _LISTE_HTML
         + "<p><strong>Neuer Termin:</strong> {{termin.datum}}, {{termin.uhrzeit}}, "
-        "{{termin.ort}}.</p><p>Das frühere Schreiben ist damit überholt.</p>" + _SCHLUSS_HTML,
+        "{{termin.ort}}.</p><p>Das frühere Schreiben ist damit überholt.</p>" + _QR_HTML + _SCHLUSS_HTML,
         "Geänderter Termin zur arbeitsmedizinischen Vorsorge",
         "{{anrede}},\n\nder Termin am {{termin.vorher}} hat sich geändert. Neuer Termin: {{termin.datum}}, "
         "{{termin.uhrzeit}}, {{termin.ort}}.\n\n" + _SCHLUSS_TEXT,

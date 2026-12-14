@@ -22,7 +22,8 @@ server {
     add_header X-Content-Type-Options "nosniff" always;
     add_header Referrer-Policy "same-origin" always;
     add_header X-Frame-Options "DENY" always;
-    add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()" always;
+    # Kamera nur für die eigene Anwendung (QR-Scanner der mobilen Quittierung, §7.2)
+    add_header Permissions-Policy "camera=(self), microphone=(), geolocation=(), payment=()" always;
     add_header Cross-Origin-Opener-Policy "same-origin" always;
     add_header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'" always;
 
@@ -39,6 +40,22 @@ server {
     location = /api/internal/v1/employees/import {
         limit_req zone=hr_api burst=10 nodelay;
         client_max_body_size 3m;
+        proxy_read_timeout 120s;
+        proxy_pass http://${HR_BACKEND};
+        include /etc/nginx/snippets/proxy_params.inc;
+    }
+    # Briefpapier-PDF: höchstens 5 MB (Grenze der Anwendung)
+    location = /api/internal/v1/letterheads {
+        limit_req zone=hr_api burst=10 nodelay;
+        client_max_body_size 6m;
+        proxy_read_timeout 120s;
+        proxy_pass http://${HR_BACKEND};
+        include /etc/nginx/snippets/proxy_params.inc;
+    }
+    # Vorsorgebescheinigungen (Foto/PDF): höchstens 10 MB (Grenze der Anwendung), etwas Reserve für Formulardaten
+    location ~ ^/api/internal/v1/(cases/[0-9a-f-]+/completions/[0-9a-f-]+/certificate/file|physician/cases/[0-9a-f-]+/completions/[0-9a-f-]+/certificate)$ {
+        limit_req zone=hr_api burst=10 nodelay;
+        client_max_body_size 11m;
         proxy_read_timeout 120s;
         proxy_pass http://${HR_BACKEND};
         include /etc/nginx/snippets/proxy_params.inc;
@@ -76,6 +93,7 @@ server {
         add_header X-Content-Type-Options "nosniff" always;
         add_header Referrer-Policy "same-origin" always;
         add_header X-Frame-Options "DENY" always;
+        add_header Permissions-Policy "camera=(self), microphone=(), geolocation=(), payment=()" always;
         add_header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'" always;
     }
     location / { return 404; }

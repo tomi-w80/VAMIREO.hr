@@ -16,6 +16,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    LargeBinary,
     String,
     Text,
     UniqueConstraint,
@@ -354,6 +355,49 @@ class Completion(Base):
     corrects_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("completions.id", ondelete="SET NULL"))
     correction_reason: Mapped[str | None] = mapped_column(String(300))
     superseded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Bezug zur Einladung (QR-Code oder Referenzsuche, §7.2 Nr. 5)
+    letter_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("letters.id", ondelete="SET NULL"), index=True)
+
+
+CERTIFICATE_UPLOADERS = ("personalabteilung", "betriebsarzt")
+
+
+class Certificate(Base):
+    """Arbeitgeberseitige Vorsorgebescheinigung als Datei (§7.2, §9) – kein allgemeiner Dokumentenupload.
+
+    Höchstens eine aktive Datei je Quittierung. „Entfernen“ (z. B. versehentlich eingegangener Befund)
+    löscht den Dateiinhalt und behält nur die Angaben, wer wann aus welchem organisatorischen Grund
+    entfernt hat (§9: separieren und löschen).
+    """
+
+    __tablename__ = "certificates"
+    __table_args__ = (
+        CheckConstraint(check_in("uploaded_via", CERTIFICATE_UPLOADERS), name="uploaded_via"),
+        CheckConstraint("removed_at IS NOT NULL OR data IS NOT NULL", name="data_until_removed"),
+        Index(
+            "uq_certificates_active",
+            "completion_id",
+            unique=True,
+            postgresql_where=text("removed_at IS NULL"),
+        ),
+    )
+    id: Mapped[uuid.UUID] = uuid_pk()
+    completion_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("completions.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    case_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("care_cases.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    mime: Mapped[str] = mapped_column(String(50), nullable=False)
+    size: Mapped[int] = mapped_column(Integer, nullable=False)
+    sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    data: Mapped[bytes | None] = mapped_column(LargeBinary, deferred=True)
+    uploaded_via: Mapped[str] = mapped_column(String(20), nullable=False)
+    uploaded_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    uploaded_at: Mapped[datetime] = created_at()
+    removed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    removed_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    removal_reason: Mapped[str | None] = mapped_column(String(300))
 
 
 class ImportRun(Base):

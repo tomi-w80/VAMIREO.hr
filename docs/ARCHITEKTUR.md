@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Stand | 14.12.2026 (Version 0.2.0) |
+| Stand | 14.12.2026 (Version 0.3.0) |
 | Grundlage | `PFLICHTENHEFT_VAMIREO_hr.md` (fachlich, v1.1) und „Technische Anforderungen VAMIREO“ (Repository VAMIREO.sys, `TECHNISCHE_ANFORDERUNGEN_VAMIREO.md`, Fassung 1.3) |
 | Vorlage | Grundausstattung aus VAMIREO.recruiting 0.5.5 übernommen (TA-Z01) |
 
@@ -22,7 +22,7 @@ Wie Technische Anforderungen VAMIREO §2.1 (Muster VAMIREO.recruiting, TA-OE-09)
 
 | Komponente | Technologie |
 |---|---|
-| Frontend | React 19, TypeScript (strikt), Vite, TanStack Query, React Router; Editor TipTap (E-Mail-Vorlagen); Markdown-Anzeige für Handbuch und Changelog |
+| Frontend | React 19, TypeScript (strikt), Vite, TanStack Query, React Router; Editor TipTap (E-Mail-Vorlagen); Markdown-Anzeige für Handbuch und Changelog; QR-Erkennung im Browser mit `BarcodeDetector` bzw. `jsQR` (Apache-2.0, im Bundle, kein externer Dienst) |
 | Backend | Python 3.12, FastAPI, Pydantic 2, SQLAlchemy 2, Alembic |
 | Datenbank | PostgreSQL 17 |
 | Hintergrundaufgaben | Celery 5 mit Redis 7 als Broker, Celery Beat als Zeitplan |
@@ -45,7 +45,9 @@ Wie Technische Anforderungen VAMIREO §2.1 (Muster VAMIREO.recruiting, TA-OE-09)
 
 `internal` ist ohne Internetzugang. `egress` erlaubt nur `backend` und `worker` ausgehende Verbindungen zu LDAP und SMTP. Veröffentlicht wird nur der Port des `proxy` (Standard `127.0.0.1:8480`, über `HR_HTTP_BIND`/`HR_HTTP_PORT` änderbar).
 
-**Dateien:** Hochgeladenes PDF-Briefpapier und die bei der Freigabe eingefrorenen PDF-Schreiben liegen in der Datenbank (Spalten `letterheads.data`, `letters.pdf_data`, verzögert geladen, mit SHA-256). Damit sind sie Teil jeder Datenbanksicherung, und es gibt kein zusätzliches Dokumenten-Volume. Uploads prüft vor jeder Verarbeitung der Dienst `clamav` über clamd (INSTREAM); ist er nicht erreichbar, wird der Upload abgelehnt (fail closed). `clamav_update` erlaubt nur dem Scanner das Laden von Signaturen. Der CSV-Import wird weiterhin nur als Text gelesen und verworfen. Ob Bescheinigungen (Phase 3) ebenfalls in der Datenbank oder in einem Volume liegen, entscheidet OE-07.
+**Dateien:** Hochgeladenes PDF-Briefpapier und die bei der Freigabe eingefrorenen PDF-Schreiben liegen in der Datenbank (Spalten `letterheads.data`, `letters.pdf_data`, verzögert geladen, mit SHA-256). Damit sind sie Teil jeder Datenbanksicherung, und es gibt kein zusätzliches Dokumenten-Volume. Uploads prüft vor jeder Verarbeitung der Dienst `clamav` über clamd (INSTREAM); ist er nicht erreichbar, wird der Upload abgelehnt (fail closed). `clamav_update` erlaubt nur dem Scanner das Laden von Signaturen. Der CSV-Import wird weiterhin nur als Text gelesen und verworfen. Seit 0.3.0 liegen auch hochgeladene Vorsorgebescheinigungen in der Datenbank (`certificates.data`, Vorschlag OE-07); Fotos werden vor dem Speichern mit Pillow als JPEG ohne EXIF neu kodiert, PDFs mit pypdf auf Verschlüsselung und Seitenzahl geprüft. Beim Entfernen als Fehlablage wird der Inhalt gelöscht.
+
+**Uploadgrenzen im Nginx:** allgemein 2 MB, CSV-Import 3 MB, Briefpapier 6 MB, Bescheinigungen 11 MB (je etwas über der Grenze der Anwendung). **Kamera:** `Permissions-Policy: camera=(self)` – nur die eigene Anwendung darf die Kamera anfragen.
 
 ## 4. Schnittstellen
 
@@ -65,12 +67,15 @@ Schichten wie in der Vorlage: dünne Router (`app/api/internal`) → Autorisieru
 |---|---|---|
 | Fristberechnung | `app/services/deadlines.py` | Reine Funktionen ohne Datenbankzugriff (AMR 2.1): Erstvorsorge im Vorlauffenster vor Tätigkeitsbeginn, zweite Vorsorge nach `second_months`, weitere nach `repeat_months` ab letzter Vorsorge bzw. letztem (auch abgelehntem) Angebot, frühere ärztliche Folgefrist hat Vorrang, spätere verlängert nicht. Liefert Fälligkeit, Ampel, Phase, Klärfälle und den Rechenweg als Textschritte. |
 | Fallabgleich | `app/services/cases.py` | Erzeugt aus aktiven Profilzuordnungen **einen** Fall je Person und Maßnahme (§3.4). Abweichende Arten/Fristen aus mehreren Profilen ergeben einen Konflikt; bis zur Bestätigung gilt die strengere Art und kürzeste Frist. Wegfallende Anforderungen werden beendet (nachgehende Vorsorge: Status `nachgehend`), nie gelöscht. Neuberechnung bei jeder relevanten Änderung und täglich (02:17 Uhr). |
-| Quittierung | `app/services/completions.py` | Durchführung durch Personalabteilung (nur mit Nachweisgrundlage) oder Betriebsarzt (nur Fälle des eigenen Dienstes). Idempotenzschlüssel gegen Doppelquittierung, Berichtigung nur als neuer Eintrag mit Grund (alter Eintrag bleibt sichtbar), Bescheinigungsstatus getrennt. |
+| Quittierung | `app/services/completions.py` | Durchführung durch Personalabteilung (nur mit Nachweisgrundlage) oder Betriebsarzt (nur Fälle des eigenen Dienstes). Idempotenzschlüssel gegen Doppelquittierung, zusätzlich Schutz gegen eine zweite Quittierung desselben Falls am selben Tag (gleiche Angaben: vorhandener Eintrag, abweichende: 409), Berichtigung nur als neuer Eintrag mit Grund (alter Eintrag bleibt sichtbar), Bescheinigungsstatus getrennt. |
 | Katalog | `app/services/catalog.py` | Maßnahmen mit Revisionszähler; Auswirkungsprüfung vor Freigabe/Deaktivierung; Profilfreigabe. |
 | Beschäftigte und Import | `app/services/employees.py` | Anlage, Änderung, Ausscheiden (beendet Fälle), CSV-Import mit Vorschau, Spaltenzuordnung, Dublettenprüfung, Fehlerprotokoll; Aktualisierung über die Personalnummer ohne Eingriff in die Historie. |
 | Termine | `app/services/appointments.py` | Termine je Dienst, Zuordnung von Fällen (mehrere Anlässe je Termin), Status je Anlass, Änderung/Absage mit Grund und Änderungsverlauf; „Termin erforderlich“ nach Absage oder Nichtwahrnehmung. |
 | Textvorlagen | `app/services/lettertemplates.py`, `lettertext.py` | Fassungen (Entwurf → freigegeben → ersetzt), Variablen mit Prüfung beim Speichern, HTML-Bereinigung, Bedingungen; AMR-5.1-Checkliste bei Angebotsvorsorge; Auswahl der spezifischsten Vorlage. Briefpapier: Upload mit Virenprüfung, Formatprüfung, Layout in mm. |
 | PDF | `app/services/pdfletter.py` | reportlab erzeugt den Brieftext (DIN 5008 Form B), pypdf legt ihn auf Seite 1 bzw. 2 des Briefpapiers. Keine externen Schriften. |
+| QR-Codes | `app/services/qrcodes.py` | Zufällige Kennung (128 Bit, Base32) je freigegebenem Schreiben, gespeichert nur als SHA-256. Inhalt des Codes: `‹öffentliche Adresse›/app/q/‹Kennung›` bzw. `VHR1:‹Kennung›` ohne Adresse; Vorschauen tragen den festen Inhalt `VAMIREO-HR-VORSCHAU`. Gültigkeit dynamisch (Termin bzw. Ausgabe + `qr_validity_days`), Sperre bei Storno, Ersatz, Rückkehr in den Entwurf und von Hand. Auflösung: erst Zuständigkeit (sonst 404), dann Gültigkeit (410). Der QR-Code wird mit reportlab gezeichnet (keine zusätzliche Abhängigkeit). |
+| Bescheinigungen | `app/services/certificates.py` | Upload (Virenprüfung vor Formatprüfung, PDF/JPEG/PNG, 10 MB), Status `vorhanden`, protokollierter Abruf nur mit `certificate.manage`, Fehlablage entfernen (Inhalt löschen). |
+| Mobile Quittierung | `app/api/internal/physician.py` | QR-Auflösung, Referenzsuche, Tagesliste eigener Termine; Bestätigung je Anlass (1–20 in einer Transaktion, alles oder nichts) über `completions.confirm(mobile=True)` mit Bezug zum Schreiben. |
 | Schreiben | `app/services/letters.py` | Vorschlagsliste, Entwürfe je Person und Art, Prüfung (A08), Freigabe mit Einfrieren von PDF/Betreff/Text (A11), E-Mail über die Outbox mit PDF-Anhang, Papierübergabe, Rückläufer (A09), Storno, Änderungsmitteilungen nach Terminänderung. Erst die Übermittlung dokumentiert das Angebot beim Fall (`offers`), ein Rückläufer storniert es wieder. |
 | Erinnerungen | `app/services/reminders.py` | Täglich 06:43 Uhr: eine zusammengefasste Benachrichtigung je zuständiger Person (Erinnerungsstufen, neu überfällige Fälle, fehlgeschlagene Zustellungen), montags zusätzlich eine E-Mail mit Zählwerten. Texte ohne Namen und Anlässe. |
 
@@ -88,12 +93,13 @@ Schale, sys-Bereich, Info und Handbuch aus der Vorlage. Fachseiten unter `fronte
 | `/beschaeftigte`, `/beschaeftigte/:id`, `/beschaeftigte/import` | Personen, Profilzuordnung, individuelle Fälle, CSV-Import | `employee.read` / `employee.import` |
 | `/katalog/…` | Maßnahmen, Tätigkeitsprofile, Betriebsarztdienste, Standorte | `catalog.read` |
 | `/betriebsarzt`, `/betriebsarzt/:id` | Fälle des eigenen Dienstes, Quittierung | `completion.confirm_physician` |
+| `/betriebsarzt/mobil`, `/betriebsarzt/schreiben/:referenz`, `/q/:kennung` | Mobile Quittierung: Kamera-Scanner, Referenzsuche, eigene Termine; Schreiben mit Auswahl je Anlass und Bescheinigungs-Upload. `/q/…` ist das Ziel des Links im QR-Code. | `completion.confirm_physician` |
 | `/planung` | Jahresvorschau je Monat und Bereich ohne Personenbezug | `planning.aggregate` |
 | `/schreiben`, `/schreiben/:id` | Vorschlagsliste, Arbeitslisten, Serienversand, Druck; Prüfung, Freigabe, Versand, Übergabe, Rückläufer, Storno | `letter.manage` |
 | `/termine`, `/termine/:id` | Termine, Belegung, Zuordnung, Änderungsverlauf | `appointment.read` |
 | `/textvorlagen`, `/textvorlagen/:id`, `/briefpapier` | Textvorlagen mit Fassungen und Freigabe; PDF-Briefpapier | `lettertemplate.manage` |
 
-Die Seiten des Bereichs „Termine und Schreiben“ werden erst beim Aufruf geladen (eigene JavaScript-Datei), damit das Hauptbundle klein bleibt.
+Die Seiten des Bereichs „Termine und Schreiben“ und der mobilen Quittierung (mit Scanner) werden erst beim Aufruf geladen (eigene JavaScript-Dateien), damit das Hauptbundle klein bleibt. Der Scanner wertet Kamerabilder nur im Arbeitsspeicher aus (alle 200 ms ein Bild, höchstens 960 px breit) und gibt die Kamera beim Verlassen der Seite sofort frei.
 
 Die sys-Gliederung folgt TA §5.1: Benutzer und Rechte · Organisation · Anbindungen · Vorlagen (anwendungseigen) · System · Info.
 
@@ -143,7 +149,7 @@ Die sys-Gliederung folgt TA §5.1: Benutzer und Rechte · Organisation · Anbind
 | Kennung | Abweichung | Begründung |
 |---|---|---|
 | TA-SSO01–SSO18 | Zentraler Anmeldedienst nicht angebunden | Der Dienst existiert noch nicht (TA-OE-11 offen). Lokale Anmeldung, LDAP und Windows-Anmeldung wie in der Vorlage. |
-| TA-X02 (Virenprüfung) | Teilweise: Bilder (Organisationslogo, Profilbilder) ohne Virenprüfung | Seit 0.2.0 werden Dokumente (PDF-Briefpapier) mit ClamAV geprüft (Abschnitt 3). Bilder werden wie in 0.1.0 nach Inhalt geprüft, höchstens 1 MB, kein SVG. |
+| TA-X02 (Virenprüfung) | Teilweise: Bilder der Grundausstattung (Organisationslogo, Profilbilder) ohne Virenprüfung | Dokumente (PDF-Briefpapier seit 0.2.0, Vorsorgebescheinigungen als PDF oder Foto seit 0.3.0) werden mit ClamAV geprüft (Abschnitt 3). Logo und Profilbilder werden wie in 0.1.0 nach Inhalt geprüft, höchstens 1 MB, kein SVG. |
 
 ## 10. Projektstruktur
 
@@ -154,10 +160,12 @@ backend/app/services/        Fachlogik (deadlines, cases, completions, catalog, 
 backend/app/models/health.py Fachmodell Arbeitsmedizin
 backend/app/models/letters.py Termine, Textvorlagen, Briefpapier, Schreiben
 frontend/src/pages/hr/letters/ Termine und Schreiben (verzögert geladen)
+frontend/src/pages/hr/mobile/  Mobile Quittierung mit Scanner (verzögert geladen)
 backend/migrations/          Alembic
 frontend/src/pages/hr/       Fachseiten
 frontend/src/pages/admin/    sys-Bereich (Vorlage)
-e2e/tests/                   Playwright-Tests (phase1, sys-grundausstattung, vorsorge, vorsorgeschreiben)
+e2e/tests/                   Playwright-Tests (phase1, sys-grundausstattung, vorsorge, vorsorgemobil, vorsorgeschreiben)
+e2e/support/                 Simulierte Kamera (Testbild mit Vorschau-QR-Code)
 deploy/                      Nginx, Test-AD
 scripts/                     Secrets, App-Symbole, Parallelbetrieb
 ```

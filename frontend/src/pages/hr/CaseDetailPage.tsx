@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
-import { api } from "../../api/client";
+import { API, api } from "../../api/client";
 import { useAction } from "../../api/hooks";
 import type { CaseDetail, Completion, Offer } from "../../api/types";
 import {
@@ -13,6 +13,7 @@ import {
   MEASURE_TYPES,
   PHASES,
   RESPONSES,
+  formatBytes,
   formatDate,
   formatDateTime,
   todayBerlin,
@@ -331,7 +332,9 @@ function Offers({ c }: { c: CaseDetail }) {
 
 function Completions({ c }: { c: CaseDetail }) {
   const canHr = c.permissions.includes("completion.confirm_hr");
+  const canFile = c.permissions.includes("certificate.manage");
   const [correcting, setCorrecting] = useState<Completion | null>(null);
+  const [removing, setRemoving] = useState<Completion | null>(null);
   const [adding, setAdding] = useState(false);
   const cert = useAction(
     ({ comp, status }: { comp: Completion; status: string }) =>
@@ -370,6 +373,7 @@ function Completions({ c }: { c: CaseDetail }) {
               <div className="small muted">
                 erfasst {formatDateTime(comp.created_at)}
                 {comp.recorded_by_name ? ` von ${comp.recorded_by_name}` : ""}
+                {comp.letter_reference ? ` · Schreiben ${comp.letter_reference}` : ""}
                 {comp.correction_reason ? ` · Berichtigung: ${comp.correction_reason}` : ""}
                 {comp.superseded_at ? ` · ersetzt am ${formatDateTime(comp.superseded_at)}` : ""}
               </div>
@@ -378,7 +382,7 @@ function Completions({ c }: { c: CaseDetail }) {
                   <Badge kind={CERTIFICATE[comp.certificate_status].kind}>
                     {CERTIFICATE[comp.certificate_status].label}
                   </Badge>
-                  {canHr && comp.certificate_status === "ausstehend" && (
+                  {canHr && comp.certificate_status === "ausstehend" && !comp.certificate && (
                     <button className="link-btn" onClick={() => cert.mutate({ comp, status: "vorhanden" })}>
                       Bescheinigung liegt vor
                     </button>
@@ -395,6 +399,9 @@ function Completions({ c }: { c: CaseDetail }) {
                   )}
                 </div>
               )}
+              {!comp.superseded_at && canFile && (
+                <CertificateFile caseId={c.id} comp={comp} onRemove={() => setRemoving(comp)} />
+              )}
             </li>
           ))}
         </ul>
@@ -403,7 +410,70 @@ function Completions({ c }: { c: CaseDetail }) {
       {correcting && (
         <CompletionDialog caseId={c.id} correcting={correcting} onClose={() => setCorrecting(null)} />
       )}
+      {removing && (
+        <ReasonDialog
+          title="Fehlablage entfernen"
+          path={`/cases/${c.id}/completions/${removing.id}/certificate/remove`}
+          hint="Zum Beispiel „ärztlicher Befund statt Bescheinigung“. Der Dateiinhalt wird gelöscht."
+          onClose={() => setRemoving(null)}
+        />
+      )}
     </section>
+  );
+}
+
+/** Hochgeladene arbeitgeberseitige Bescheinigung: ansehen (protokolliert), hochladen, Fehlablage entfernen. */
+function CertificateFile({
+  caseId,
+  comp,
+  onRemove,
+}: {
+  caseId: string;
+  comp: Completion;
+  onRemove: () => void;
+}) {
+  const upload = useAction((file: File) => {
+    const body = new FormData();
+    body.append("file", file);
+    return api.post(`/cases/${caseId}/completions/${comp.id}/certificate/file`, body);
+  }, INVALIDATE);
+  const f = comp.certificate;
+  return (
+    <div className="small">
+      <ErrorAlert error={upload.error} />
+      {f ? (
+        <div className="row">
+          <a
+            href={`${API}/cases/${caseId}/completions/${comp.id}/certificate/file`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Bescheinigung ansehen ({f.mime === "application/pdf" ? "PDF" : "Bild"}, {formatBytes(f.size)})
+          </a>
+          <span className="muted">
+            hochgeladen {formatDateTime(f.uploaded_at)} durch{" "}
+            {f.uploaded_via === "betriebsarzt" ? "Betriebsarzt" : "Personalabteilung"}
+          </span>
+          <button className="link-btn" onClick={onRemove}>
+            Als Fehlablage entfernen
+          </button>
+        </div>
+      ) : (
+        <label className="btn small file-btn">
+          {upload.isPending ? "Wird hochgeladen …" : "Bescheinigung hochladen (PDF, JPEG, PNG)"}
+          <input
+            type="file"
+            accept="application/pdf,image/jpeg,image/png"
+            disabled={upload.isPending}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) upload.mutate(file);
+              e.target.value = "";
+            }}
+          />
+        </label>
+      )}
+    </div>
   );
 }
 

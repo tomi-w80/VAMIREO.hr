@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.1.0 (Phase 1) |
+| Version | 0.3.0 (Phase 3) |
 | Stand | 14.12.2026 |
 | Status | Grundinstallation für Test- und Abnahmeumgebungen. **Nicht für den Produktivbetrieb freigegeben.** Backup-, Restore-, Update- und Deinstallationsskripte folgen in Phase 6. |
 
@@ -125,7 +125,7 @@ server {
     server_name hr.example.invalid;
     ssl_certificate     /etc/ssl/certs/hr.pem;
     ssl_certificate_key /etc/ssl/private/hr.key;
-    client_max_body_size 4m;   # CSV-Import bis 2 MB
+    client_max_body_size 12m;  # CSV-Import 2 MB, Briefpapier 5 MB, Bescheinigungen 10 MB
 
     location / {
         proxy_pass http://127.0.0.1:8480;
@@ -136,7 +136,9 @@ server {
 }
 ```
 
-Die Oberfläche ist unter `https://<host>/app/` erreichbar; `https://<host>/` leitet dorthin. Die öffentliche Adresse unter sys → Einstellungen als „Basis-URL der Anwendung“ eintragen (Links in E-Mails).
+Die Oberfläche ist unter `https://<host>/app/` erreichbar; `https://<host>/` leitet dorthin. Die öffentliche Adresse unter sys → Einstellungen als „Öffentliche Adresse der Anwendung“ eintragen (Links in E-Mails und im QR-Code der Schreiben).
+
+**Mobile Quittierung (ab 0.3.0):** Der QR-Scanner braucht die Kamera des Smartphones. Browser geben sie nur über `https://` frei. Der projekteigene Nginx erlaubt die Kamera ausschließlich für die eigene Adresse (`Permissions-Policy: camera=(self)`); der externe Proxy darf keinen eigenen `Permissions-Policy`-Header mit `camera=()` setzen. Damit Betriebsärzte die Anwendung mobil nutzen können, muss sie von deren Geräten aus erreichbar sein (WLAN oder VPN) – die Entscheidung dazu steht in `OFFENE_ENTSCHEIDUNGEN.md`.
 
 ## 4. Anbindung an das Active Directory
 

@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.1.0 (Phase 1) |
+| Version | 0.3.0 (Phase 3) |
 | Stand | 14.12.2026 |
 | Umfang | Bereich sys: Benutzer, Rollen, Organisation, Verzeichnisdienst und Windows-Anmeldung, E-Mail-Versand, E-Mail-Vorlagen, Einstellungen, Audit-Protokoll, Systeminformationen, Info. Einrichtung der Fachrollen für Personalabteilung, Bereichsleitungen, Betriebsärzte und Arbeitsschutz. |
 
@@ -62,9 +62,9 @@ Jede Person sieht nur die Seiten, für die sie das Recht hat. Die Gruppe **Info*
 | Rolle | Zweck |
 |---|---|
 | Orga-Administrator | Benutzer, Rechte, Organisation, Anbindungen, Einstellungen, Audit lesen – kein Zugriff auf Vorsorgedaten |
-| Personalabteilung | Stammdaten, Katalog, Fristen, Angebote, Quittierung auf Nachweisgrundlage, Vorsorgekartei, Dashboard, Jahresvorschau, E-Mail-Vorlagen |
+| Personalabteilung | Stammdaten, Katalog, Fristen, Angebote, Quittierung auf Nachweisgrundlage, Vorsorgekartei, hochgeladene Vorsorgebescheinigungen, Termine und Schreiben (einschließlich QR-Code sperren), Dashboard, Jahresvorschau, E-Mail-Vorlagen |
 | Bereichsleitung | Beschäftigte des eigenen Bereichs und nur der Handlungsstatus bei Pflichtvorsorge – keine Angebotsvorsorge, keine Ablehnungen, keine Bescheinigungen |
-| Betriebsarzt | Fälle des eigenen Betriebsarztdienstes quittieren und Folgedatum erfassen |
+| Betriebsarzt | Fälle des eigenen Betriebsarztdienstes quittieren und Folgedatum erfassen – am Arbeitsplatz oder mobil (QR-Code, Referenz, eigene Terminliste); Bescheinigung zur eigenen Quittierung hochladen, aber nicht abrufen |
 | Interner Arbeitsschutz | Katalog und Jahresvorschau ohne Personenbezug; niemals Quittierungsrechte |
 | Datenschutz | Katalog und Audit-Protokoll lesen und exportieren |
 
@@ -84,6 +84,7 @@ Für Rollen mit Zugriff auf Vorsorgedaten (Personalabteilung, Betriebsarzt) ist 
 1. Konto anlegen (lokal) oder die Person sich einmal mit dem AD-Konto anmelden lassen.
 2. Rolle **Betriebsarzt** zuweisen (Geltungsbereich „Global“, Begründung z. B. „Beauftragung Betriebsarztdienst …“).
 3. Die Personalabteilung ordnet das Konto unter **Katalog → Betriebsarztdienste** dem zuständigen Dienst zu und trägt das **Ende der Beauftragung** ein. Erst damit sieht das Konto Fälle – und nur die des Dienstes. Nach dem eingetragenen Datum endet der Zugriff automatisch; zusätzlich das Konto deaktivieren.
+4. Für die **mobile Quittierung** muss die Anwendung vom Smartphone oder Tablet aus erreichbar sein (WLAN bzw. VPN, siehe `INSTALLATION.md`). Die Kamera braucht eine verschlüsselte Verbindung (`https://`). Unter **sys → Einstellungen** sollte die öffentliche Adresse gesetzt sein, damit auch die Kamera-App des Telefons den QR-Code öffnen kann.
 
 ## 4. Organisation
 
@@ -178,7 +179,8 @@ Optional lässt sich in der `.env` mit `HR_KERBEROS_SERVICE_PRINCIPAL=HTTP/hr.fi
 | Maximale Sitzungsdauer | 10 h | 1–24 h |
 | Sperre lokaler Konten nach Fehlversuchen / Sperrdauer | 5 / 15 min | |
 | Anmeldeversuche je IP-Adresse (15 Minuten) | 20 | |
-| Öffentliche Adresse der Anwendung | leer | z. B. `https://hr.example.invalid`; Grundlage für Links in E-Mails. Ohne Adresse enthalten E-Mails keinen Link. |
+| Öffentliche Adresse der Anwendung | leer | z. B. `https://hr.example.invalid`; Grundlage für Links in E-Mails und im QR-Code der Schreiben. Ohne Adresse enthalten E-Mails keinen Link, und QR-Codes lassen sich nur mit dem Scanner in der Anwendung lesen. |
+| Gültigkeit der QR-Codes | 90 Tage | 7–730 Tage nach dem Termin (bzw. nach der Freigabe, falls später). Gilt sofort für alle Schreiben, auch bereits freigegebene. |
 | Name des Unternehmens | Lebenshilfe Harzkreis-Quedlinburg gGmbH | Kopfzeile, Platzhalter `{{unternehmen}}` |
 | VAMIREO-Anwendungen | leer | Name, Adresse (`http(s)://`) und Reihenfolge der Querverweise in der Seitennavigation; leer = keine Einträge. VAMIREO.hr funktioniert ohne die anderen Anwendungen. |
 | Wöchentliche Wiedervorlage per E-Mail | an | Montags an die Personalabteilung, nur Anzahlen (überfällig, demnächst fällig, Klärfälle) – keine Namen, keine Anlässe |
@@ -191,7 +193,7 @@ Optional lässt sich in der `.env` mit `HR_KERBEROS_SERVICE_PRINCIPAL=HTTP/hr.fi
 
 **sys → System → Audit-Protokoll** (Recht `audit.read`)
 
-- Erfasst u. a. Anmeldungen und Fehlversuche, Rollenvergaben und -entzüge, Benutzer-, Organisations-, LDAP- und Einstellungsänderungen, Katalogänderungen und Freigaben, Quittierungen und Berichtigungen sowie jedes Öffnen einer Fallakte (`case.viewed`).
+- Erfasst u. a. Anmeldungen und Fehlversuche, Rollenvergaben und -entzüge, Benutzer-, Organisations-, LDAP- und Einstellungsänderungen, Katalogänderungen und Freigaben, Quittierungen und Berichtigungen sowie jedes Öffnen einer Fallakte (`case.viewed`). Ab 0.3.0 zusätzlich: Ausgabe und Sperre von QR-Codes (`qr.issued`, `qr.revoked`), jeder aufgelöste QR-Code (`qr.resolved`) und jede Referenzsuche durch Betriebsärzte (`letter.looked_up`), Hochladen, Abrufen, Abweisen und Entfernen von Bescheinigungen (`certificate.uploaded`, `certificate.viewed`, `certificate.rejected`, `certificate.removed`).
 - Einträge enthalten Akteur, Zeitpunkt, Aktion und Objektverweis, aber keine Passwörter und keine Inhalte aus Personen- oder Vorsorgedaten.
 - Einträge sind durch eine Hash-Kette verknüpft. Die Datenbankrolle der Anwendung darf Einträge nur anlegen, nicht ändern oder löschen. Die Schaltfläche „Integrität prüfen“ prüft die Kette. Auf der Kommandozeile geht das mit `hr-cli verify-audit`.
 - **Filter:** Aktion, Objekt-ID und Zeitraum (von/bis, Ortszeit Deutschland).
@@ -264,9 +266,9 @@ VAMIREO.hr informiert alle Mitarbeitenden per E-Mail, sobald eine neue Version l
 
 ## 13. Virenprüfung (ClamAV)
 
-Hochgeladenes PDF-Briefpapier wird vor dem Speichern vom Dienst `clamav` geprüft (TA-X02). Später kommen weitere Uploads hinzu, etwa Bescheinigungen in Phase 3.
+Hochgeladenes PDF-Briefpapier und hochgeladene Vorsorgebescheinigungen (PDF, JPEG, PNG) werden vor dem Speichern vom Dienst `clamav` geprüft (TA-X02).
 
-- **Verhalten:** Wird ein Befund gefunden, wird der Upload abgewiesen („In der Datei wurde Schadsoftware gefunden“) und als `letterhead.rejected` mit dem Namen der Signatur im Audit-Protokoll festgehalten; die Datei wird nicht gespeichert. Ist der Scanner nicht erreichbar, wird der Upload mit „Die Virenprüfung ist gerade nicht erreichbar“ abgelehnt; die Datei wird **nicht** ungeprüft angenommen.
+- **Verhalten:** Wird ein Befund gefunden, wird der Upload abgewiesen („In der Datei wurde Schadsoftware gefunden“) und als `letterhead.rejected` bzw. `certificate.rejected` mit dem Namen der Signatur im Audit-Protokoll festgehalten; die Datei wird nicht gespeichert. Ist der Scanner nicht erreichbar, wird der Upload mit „Die Virenprüfung ist gerade nicht erreichbar“ abgelehnt; die Datei wird **nicht** ungeprüft angenommen.
 - **Signaturen:** `freshclam` im Container aktualisiert die Signaturen über das Netz `clamav_update`, das als einziges dieses Dienstes ins Internet darf. Ohne Internetzugang `HR_CLAMAV_NO_FRESHCLAMD=true` setzen und Signaturen anders bereitstellen (`OFFENE_ENTSCHEIDUNGEN.md`).
 - **Start:** Der erste Start lädt die Signaturen und braucht einige Minuten. Bis dahin lehnt VAMIREO.hr Uploads ab; alle anderen Funktionen laufen weiter.
 - **Benachrichtigung bei Versandfehlern:** Wer Schreiben versendet, bekommt einen endgültig fehlgeschlagenen Versand als Benachrichtigung (Glocke) und auf Wunsch zusätzlich per E-Mail (Benutzereinstellungen).

@@ -210,6 +210,10 @@ class Letterhead(Base):
     follow_top: Mapped[int] = mapped_column(Integer, nullable=False, default=25)
     follow_bottom: Mapped[int] = mapped_column(Integer, nullable=False, default=25)
     follow_page: Mapped[str] = mapped_column(String(10), nullable=False, default="seite2")
+    # QR-Code zur Quittierung (§8.2 einladung.qr_code): linke obere Ecke und Kantenlänge in mm
+    qr_left: Mapped[int] = mapped_column(Integer, nullable=False, default=165)
+    qr_top: Mapped[int] = mapped_column(Integer, nullable=False, default=50)
+    qr_size: Mapped[int] = mapped_column(Integer, nullable=False, default=25)
     active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = created_at()
@@ -309,3 +313,31 @@ class NotificationMailPreference(Base):
     type: Mapped[str] = mapped_column(String(50), nullable=False)
     enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     updated_at: Mapped[datetime] = updated_at()
+
+
+class LetterQrCode(Base):
+    """Nicht sprechende, widerrufbare QR-Referenz eines Schreibens (§7.2).
+
+    Gespeichert wird nur der SHA-256-Wert des Codes; der Code selbst steht ausschließlich im
+    eingefrorenen PDF. Höchstens ein gültiger Code je Schreiben; ein neu freigegebenes Schreiben
+    erhält einen neuen Code, der alte wird gesperrt.
+    """
+
+    __tablename__ = "letter_qr_codes"
+    __table_args__ = (
+        Index(
+            "uq_letter_qr_codes_active",
+            "letter_id",
+            unique=True,
+            postgresql_where=text("revoked_at IS NULL"),
+        ),
+    )
+    id: Mapped[uuid.UUID] = uuid_pk()
+    letter_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("letters.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    token_hash: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
+    issued_at: Mapped[datetime] = created_at()
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revoked_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    revoke_reason: Mapped[str | None] = mapped_column(String(300))

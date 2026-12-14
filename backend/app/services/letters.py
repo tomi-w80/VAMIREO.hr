@@ -43,7 +43,7 @@ from app.models import (
 )
 from app.models.letters import ACTIVE_ASSIGNMENT_STATUSES
 from app.services import appointments as appt
-from app.services import audit, lettertext, notifications, outbox, pdfletter
+from app.services import audit, lettertext, notifications, outbox, pdfletter, qrcodes
 from app.services import cases as case_svc
 from app.services.audit import Actor
 from app.services.settings import get_letter_settings, get_system_settings
@@ -151,6 +151,9 @@ def layout_of(lh: Letterhead | None) -> pdfletter.Layout:
         follow_top=lh.follow_top,
         follow_bottom=lh.follow_bottom,
         follow_page=lh.follow_page,
+        qr_left=lh.qr_left,
+        qr_top=lh.qr_top,
+        qr_size=lh.qr_size,
     )
 
 
@@ -284,6 +287,7 @@ class Rendering:
     body: str
     problems: list[str]
     warnings: list[str]
+    with_qr: bool = False
 
 
 def _valid_email(value: str | None) -> bool:
@@ -296,8 +300,12 @@ def _valid_email(value: str | None) -> bool:
     return True
 
 
-def render(db: Session, letter: Letter, *, preview: bool) -> Rendering:
-    """Erzeugt PDF, Betreff und Text. Prüft Pflichtvariablen, Adresse und Fallstatus (A08)."""
+def render(db: Session, letter: Letter, *, preview: bool, qr_value: str | None = None) -> Rendering:
+    """Erzeugt PDF, Betreff und Text. Prüft Pflichtvariablen, Adresse und Fallstatus (A08).
+
+    Enthält die Vorlage `{{einladung.qr_code}}`, kommt in die Vorschau ein Vorschau-Code und bei der
+    Freigabe der übergebene echte Code (§7.2, §8.1).
+    """
     ctx = load_context(db, letter)
     problems: list[str] = []
     warnings: list[str] = []
@@ -316,6 +324,11 @@ def render(db: Session, letter: Letter, *, preview: bool) -> Rendering:
         warnings.append("Keine vollständige Postanschrift – nur für die persönliche Übergabe geeignet.")
     version = ctx.version
     subject = body = html = ""
+    with_qr = bool(
+        version
+        and letter.kind in qrcodes.QR_KINDS
+        and lettertext.QR_VARIABLE in lettertext.used_variables(version.pdf_body)
+    )
     if version is None:
         problems.append(f"Für „{KIND_LABELS[letter.kind]}“ gibt es keine freigegebene Textvorlage.")
     else:
@@ -342,10 +355,11 @@ def render(db: Session, letter: Letter, *, preview: bool) -> Rendering:
         reference=letter.reference,
         subject_line=subject,
         watermark="VORSCHAU" if preview else None,
+        qr_value=(qrcodes.PREVIEW_PAYLOAD if preview else qr_value) if with_qr else None,
     )
     data = db.execute(select(Letterhead.data).where(Letterhead.id == letterhead.id)).scalar() if letterhead else None
     pdf = pdfletter.render(content, layout_of(letterhead), data)
-    return Rendering(pdf, subject, body, problems, warnings)
+    return Rendering(pdf, subject, body, problems, warnings, with_qr)
 
 
 def filename(letter: Letter) -> str:
@@ -481,6 +495,7 @@ def cancel(db: Session, actor: Actor, letter: Letter, reason: str) -> None:
             msg.status = "abgebrochen"
     letter.status, letter.cancelled_at, letter.cancel_reason = "storniert", utcnow(), reason.strip()[:300]
     db.flush()
+    qrcodes.revoke_for_letter(db, actor, letter, "Schreiben storniert")
     audit.record(db, "letter.cancelled", actor, object_type="letter", object_id=letter.id)
 
 
@@ -495,7 +510,8 @@ def release(db: Session, actor: Actor, letter: Letter) -> Rendering:
     if letter.letterhead_id is None:
         lh = choose_letterhead(db, ctx.employee)
         letter.letterhead_id = lh.id if lh else None
-    rendering = render(db, letter, preview=False)
+    token = qrcodes.new_token()
+    rendering = render(db, letter, preview=False, qr_value=qrcodes.payload(db, token))
     if rendering.problems:
         raise bad_request(
             "Das Schreiben kann nicht freigegeben werden: " + " ".join(rendering.problems),
@@ -509,6 +525,13 @@ def release(db: Session, actor: Actor, letter: Letter) -> Rendering:
     letter.pdf_data, letter.pdf_sha256 = rendering.pdf, hashlib.sha256(rendering.pdf).hexdigest()
     letter.status, letter.released_at, letter.released_by = "freigegeben", utcnow(), actor.user_id
     db.flush()
+    if rendering.with_qr:
+        qrcodes.issue(db, actor, letter, token)
+    if letter.supersedes_id:
+        # Änderungsmitteilung/Absage ersetzt die frühere Einladung: deren Code ist nicht mehr quittierbar (A29)
+        previous = db.get(Letter, letter.supersedes_id)
+        if previous is not None:
+            qrcodes.revoke_for_letter(db, actor, previous, f"ersetzt durch Schreiben {letter.reference}")
     audit.record(
         db,
         "letter.released",
@@ -695,6 +718,7 @@ def after_appointment_change(
             letter.status, letter.released_at, letter.released_by = "entwurf", None, None
             letter.pdf_data = letter.pdf_sha256 = letter.email_subject = letter.email_body = None
             letter.email_message_id = None
+            qrcodes.revoke_for_letter(db, actor, letter, "Termin geändert, Schreiben neu freizugeben")
             audit.record(
                 db, "letter.reopened", actor, object_type="letter", object_id=letter.id, details={"reason": kind}
             )

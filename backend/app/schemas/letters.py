@@ -137,6 +137,16 @@ class LetterListItem(BaseModel):
     failure_note: str | None
 
 
+class QrOut(BaseModel):
+    """Zustand des QR-Codes eines Schreibens. Der Code selbst ist nur im PDF enthalten."""
+
+    status: str  # gueltig | abgelaufen | gesperrt
+    valid_until: date
+    issued_at: datetime
+    revoked_at: datetime | None
+    revoke_reason: str | None
+
+
 class LetterOut(LetterListItem):
     version: int
     cases: list[LetterCaseOut]
@@ -153,6 +163,7 @@ class LetterOut(LetterListItem):
     handover_note: str | None
     cancel_reason: str | None
     has_pdf: bool
+    qr: QrOut | None = None
 
 
 class DraftsIn(BaseModel):
@@ -351,6 +362,9 @@ class LetterheadOut(ORM):
     follow_top: int
     follow_bottom: int
     follow_page: str
+    qr_left: int
+    qr_top: int
+    qr_size: int
     active: bool
     created_at: datetime
     version: int
@@ -372,6 +386,9 @@ class LetterheadUpdate(BaseModel):
     follow_top: int
     follow_bottom: int
     follow_page: Literal["seite2", "seite1", "keine"]
+    qr_left: int = 165
+    qr_top: int = 50
+    qr_size: int = 25
     active: bool
 
 

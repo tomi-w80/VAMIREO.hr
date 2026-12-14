@@ -19,7 +19,7 @@ from app.authz.principal import Principal
 from app.core.errors import bad_request, conflict, forbidden
 from app.core.time import berlin_today, utcnow
 from app.models import CareCase, Completion
-from app.services import audit, cases
+from app.services import audit, cases, certificates
 
 HR_PERMISSION = "completion.confirm_hr"
 
@@ -81,6 +81,22 @@ def confirm(
                 raise conflict("Die Übermittlung passt nicht zu diesem Fall.", code="idempotency_mismatch")
             return existing, False
     _validate(case, data, source)
+    # Erneuter Scan bzw. zweite Erfassung desselben Tages: keine doppelte Quittierung (§7.2 Nr. 5, A20)
+    same_day = db.execute(
+        select(Completion).where(
+            Completion.case_id == case.id,
+            Completion.performed_on == data.performed_on,
+            Completion.superseded_at.is_(None),
+        )
+    ).scalar_one_or_none()
+    if same_day is not None:
+        if (same_day.next_date_mode, same_day.next_date) == (data.next_date_mode, data.next_date):
+            return same_day, False
+        raise conflict(
+            "Für diesen Tag ist die Durchführung bereits mit anderen Angaben quittiert. "
+            "Bitte die vorhandene Quittierung berichtigen.",
+            code="already_confirmed",
+        )
     if source.startswith("betriebsarzt"):
         evidence = None
         certificate = "ausstehend"  # ärztliche Bestätigung ersetzt nicht die Vorsorgebescheinigung (A27)
@@ -100,6 +116,7 @@ def confirm(
         certificate_date=data.performed_on if certificate == "vorhanden" else None,
         recorded_by=principal.user.id,
         idempotency_key=data.idempotency_key,
+        letter_id=data.invitation_id,
     )
     db.add(comp)
     db.flush()
@@ -178,6 +195,11 @@ def set_certificate(
         raise forbidden()
     if comp.case_id != case.id or comp.superseded_at is not None:
         raise conflict("Diese Quittierung ist nicht mehr aktuell.", code="completion_superseded")
+    if status == "ausstehend" and certificates.active_of(db, comp.id) is not None:
+        raise conflict(
+            "Zu dieser Quittierung ist eine Bescheinigung hinterlegt. Bitte sie zuerst als Fehlablage entfernen.",
+            code="certificate_exists",
+        )
     if status != "ausstehend" and certificate_date is None:
         raise bad_request("Bitte das Datum der Bescheinigung angeben.", {"certificate_date": "Fehlt"})
     before = comp.certificate_status

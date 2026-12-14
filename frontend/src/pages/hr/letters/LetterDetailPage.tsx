@@ -33,7 +33,7 @@ export function LetterDetailPage() {
   const release = useAction(() => api.post<LetterDetail>(`/letters/${id}/release`), keys);
   const send = useAction(() => api.post<LetterDetail>(`/letters/${id}/send`), keys);
   const resend = useAction(() => api.post<LetterDetail>(`/letters/${id}/resend`), keys);
-  const [dialog, setDialog] = useState<"" | "edit" | "handover" | "bounce" | "cancel">("");
+  const [dialog, setDialog] = useState<"" | "edit" | "handover" | "bounce" | "cancel" | "qr">("");
   if (letter.isLoading) return <Loading />;
   if (!letter.data) return <ErrorAlert error={letter.error} />;
   const l = letter.data;
@@ -160,6 +160,21 @@ export function LetterDetailPage() {
                 <dd>{l.cancel_reason}</dd>
               </>
             )}
+            {l.qr && (
+              <>
+                <dt>QR-Code</dt>
+                <dd>
+                  <span className={`badge ${QR_STATUS[l.qr.status].kind}`}>
+                    {QR_STATUS[l.qr.status].label}
+                  </span>
+                  <div className="small">
+                    {l.qr.status === "gesperrt"
+                      ? `gesperrt ${formatDateTime(l.qr.revoked_at)}${l.qr.revoke_reason ? ` – ${l.qr.revoke_reason}` : ""}`
+                      : `gültig bis ${formatDate(l.qr.valid_until)}`}
+                  </div>
+                </dd>
+              </>
+            )}
           </dl>
           <div className="row">
             {l.status === "entwurf" ? (
@@ -234,6 +249,11 @@ export function LetterDetailPage() {
               Rückläufer erfassen
             </button>
           )}
+          {canSend && l.qr?.status === "gueltig" && (
+            <button className="btn" type="button" onClick={() => setDialog("qr")}>
+              QR-Code sperren
+            </button>
+          )}
           {["entwurf", "freigegeben", "versandfehler"].includes(l.status) && (
             <button className="btn danger" type="button" onClick={() => setDialog("cancel")}>
               Stornieren
@@ -255,6 +275,15 @@ export function LetterDetailPage() {
         hint="Zum Beispiel „Brief unzustellbar“ oder „Unzustellbarkeitsnachricht“. Keine Gesundheitsangaben."
         path={`/letters/${l.id}/bounce`}
         field="note"
+        onClose={() => setDialog("")}
+      />
+      <NoteDialog
+        open={dialog === "qr"}
+        title="QR-Code sperren"
+        label="Organisatorischer Grund"
+        hint="Zum Beispiel „Schreiben verloren“. Danach ist keine Quittierung über den Code mehr möglich; die Suche über die Referenz bleibt."
+        path={`/letters/${l.id}/qr/revoke`}
+        field="reason"
         onClose={() => setDialog("")}
       />
       <NoteDialog
@@ -402,6 +431,12 @@ function HandoverDialog({
     </Dialog>
   );
 }
+
+const QR_STATUS: Record<"gueltig" | "abgelaufen" | "gesperrt", { label: string; kind: string }> = {
+  gueltig: { label: "gültig", kind: "ok" },
+  abgelaufen: { label: "abgelaufen", kind: "warn" },
+  gesperrt: { label: "gesperrt", kind: "err" },
+};
 
 function NoteDialog({
   open,
