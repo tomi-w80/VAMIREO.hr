@@ -84,7 +84,7 @@ function TemplateForm({ t }: { t: Template }) {
     >
       <h2>{t.name}</h2>
       <p className="muted">
-        Empfänger: {t.audience === "extern" ? "Bewerberin bzw. Bewerber" : "intern"} · zuletzt geändert{" "}
+        Empfänger: {t.audience === "extern" ? "Beschäftigte" : "intern"} · zuletzt geändert{" "}
         {formatDateTime(t.updated_at)}
         {t.required_placeholders.length > 0 && (
           <> · Pflichtplatzhalter: {t.required_placeholders.map((p) => `{{${p}}}`).join(", ")}</>

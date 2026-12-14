@@ -46,23 +46,13 @@ class Settings(BaseSettings):
     session_cookie_secure: bool = True
     api_docs_enabled: bool = False
 
-    # Windows-Anmeldung (Kerberos, 0.5.5): Keytab des Dienstkontos als Docker-Secret. Leere Datei = nicht eingerichtet.
+    # Windows-Anmeldung (Kerberos): Keytab des Dienstkontos als Docker-Secret. Leere Datei = nicht eingerichtet.
     kerberos_keytab: Path = Path("/run/secrets/kerberos.keytab")
     # Optional: nur diesen Dienstprinzipal annehmen, z. B. HTTP/hr.example.de@EXAMPLE.DE
     kerberos_service_principal: str = ""
 
     # Maximale Dauer einer LDAP-Anfrage während einer Benutzeranfrage (Sekunden)
     ldap_request_timeout: int = Field(default=5, ge=1, le=30)
-
-    # Ablage von Dateien (z. B. Importe) (Docker-Volume, nicht öffentlich erreichbar)
-    documents_dir: Path = Path("/data/documents")
-    # Löschjournal außerhalb der Datenbank (DS-01, AT-31); eigenes Volume, nicht Teil der DB-Wiederherstellung
-    deletion_journal_dir: Path = Path("/data/journal")
-
-    # Virenscanner (clamd, INSTREAM-Protokoll) im internen Netz
-    clamav_host: str = "clamav"
-    clamav_port: int = 3310
-    clamav_timeout: int = Field(default=120, ge=5, le=600)
 
     @model_validator(mode="after")
     def _check(self) -> "Settings":

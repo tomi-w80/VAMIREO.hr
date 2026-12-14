@@ -1,7 +1,7 @@
 [project]
 name = "vamireo-hr"
-version = "0.5.5"
-description = "VAMIREO.hr – digitales Bewerbermanagement (Backend)"
+version = "0.1.0"
+description = "VAMIREO.hr – arbeitsmedizinische Vorsorge und Gesundheitsangebote (Backend)"
 requires-python = ">=3.12"
 dependencies = [
   "fastapi==0.166.0",

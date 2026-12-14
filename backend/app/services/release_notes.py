@@ -1,4 +1,4 @@
-"""Update-Mitteilungen per E-Mail an alle Mitarbeitenden (Wunsch des Auftraggebers, 0.3.1).
+"""Update-Mitteilungen per E-Mail an alle Mitarbeitenden (Wunsch des Auftraggebers).
 
 Läuft eine neue Version, legt der Hintergrunddienst genau einmal je Version und Person einen
 Versandauftrag in der Outbox an. Inhalt ist der Abschnitt der Version aus `CHANGELOG.md` (dieselbe

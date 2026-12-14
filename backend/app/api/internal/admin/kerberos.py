@@ -1,4 +1,4 @@
-"""Windows-Anmeldung (Kerberos/SPNEGO): Einstellungen und Prüfung der Keytab (0.5.5)."""
+"""Windows-Anmeldung (Kerberos/SPNEGO): Einstellungen und Prüfung der Keytab."""
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel

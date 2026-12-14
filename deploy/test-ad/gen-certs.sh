@@ -3,7 +3,7 @@
 #   ca.crt            – vertrauenswürdige Test-CA
 #   server.crt/.key   – Serverzertifikat für test-ad / localhost (kein 127.0.0.1!)
 #   foreign-ca.crt    – fremde CA für Negativtests (AT-56)
-#   imap.crt/.key     – Serverzertifikat für den IMAP-Testserver test-imap (E-Mail-Eingang, 0.5.2)
+#   imap.crt/.key     – Serverzertifikat für den IMAP-Testserver test-imap (E-Mail-Eingang)
 set -euo pipefail
 OUT="${1:-$(dirname "$0")/certs}"
 mkdir -p "$OUT"

@@ -129,7 +129,7 @@ export function Sidebar({ open }: { open: boolean }) {
       <nav aria-label="Anwendungen">
         <ul className="app-tabs">
           {links.map((l) => (
-            <AppTab key={l.key} href={l.url} icon={l.key} label={l.label} />
+            <AppTab key={l.key} href={l.url} icon="link" label={l.label} />
           ))}
           <AppTab to="/" icon="hr" label="hr" active={area === "hr"} />
           {sysStart && (

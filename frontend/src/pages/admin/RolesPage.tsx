@@ -19,8 +19,8 @@ export function RolesPage() {
         <div>
           <h1>Rollen und Rechte</h1>
           <p className="muted">
-            Rechte werden ausschließlich intern vergeben. Die Administratorrolle enthält keinen Zugriff auf
-            Bewerberdaten.
+            Rechte werden ausschließlich intern vergeben. Rollen mit Administrationsrechten enthalten keinen
+            Zugriff auf Beschäftigten- oder Vorsorgedaten und können keine Quittierungsrechte erhalten.
           </p>
         </div>
         <button className="btn primary" onClick={() => setSelected("new")}>

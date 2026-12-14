@@ -39,8 +39,8 @@ export function AuditPage() {
         <div>
           <h1>Audit-Protokoll</h1>
           <p className="muted">
-            Unveränderliches Protokoll aller sicherheits- und fachlich relevanten Aktionen. Inhalte von
-            Bewerbungen werden nicht protokolliert, nur Referenzen.
+            Unveränderliches Protokoll aller sicherheits- und fachlich relevanten Aktionen. Personen- und
+            Vorsorgedaten werden nicht protokolliert, nur Referenzen.
           </p>
         </div>
         <div className="row">

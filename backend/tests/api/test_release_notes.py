@@ -1,4 +1,4 @@
-"""Update-Mitteilungen per E-Mail an alle Mitarbeitenden (0.3.1).
+"""Update-Mitteilungen per E-Mail an alle Mitarbeitenden.
 
 Der Mailserver ist ein lokaler Testserver (aiosmtpd) – eine Simulation. Alle Daten sind fiktiv.
 """

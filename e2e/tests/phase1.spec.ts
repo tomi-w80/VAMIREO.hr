@@ -64,7 +64,7 @@ test("Falsche Anmeldedaten: neutrale Meldung", async ({ page }) => {
   await expect(page.getByRole("alert")).toContainText("Anmeldung fehlgeschlagen");
 });
 
-test("Administrator: Pflicht zur Zwei-Faktor-Anmeldung, danach Administration ohne Bewerberzugriff (AT-42)", async ({ page }) => {
+test("Administrator: Pflicht zur Zwei-Faktor-Anmeldung, danach Administration ohne Zugriff auf die Vorsorgekartei (A16)", async ({ page }) => {
   const problems = watchProblems(page);
   await login(page, ADMIN, ADMIN_PW);
   await expect(page.getByRole("heading", { name: "Zwei-Faktor-Anmeldung einrichten" })).toBeVisible();
@@ -80,11 +80,11 @@ test("Administrator: Pflicht zur Zwei-Faktor-Anmeldung, danach Administration oh
   writeFileSync(STATE_FILE, JSON.stringify({ secret: adminSecret, recovery: codes.slice(1) }));
   await page.getByRole("button", { name: /Codes gesichert/ }).click();
   await expect(page.getByRole("heading", { name: /Willkommen/ })).toBeVisible();
-  await expect(page.getByText("Administrationsrechte umfassen keinen Zugriff auf Bewerbungen")).toBeVisible();
-  // Fachlicher Bereich ohne Bewerbungen; Verwaltung liegt im Bereich „sys“ mit aufklappbaren Gruppen.
+  await expect(page.getByText("Administrationsrechte umfassen keinen Zugriff auf Beschäftigtendaten")).toBeVisible();
+  // Fachlicher Bereich ohne Vorsorge-Einträge; Verwaltung liegt im Bereich „sys“ mit aufklappbaren Gruppen.
   const nav = page.getByRole("navigation", { name: "Hauptnavigation" });
   await expect(nav.getByRole("link", { name: "Übersicht" })).toBeVisible();
-  await expect(nav.getByRole("button", { name: /Bewerbungen|Stellen/ })).toHaveCount(0);
+  await expect(nav.getByRole("button", { name: /Vorsorge|Katalog/ })).toHaveCount(0);
   await page.getByRole("navigation", { name: "Anwendungen" }).getByRole("link", { name: "sys" }).click();
   await expect(page.getByRole("heading", { name: "Benutzer", exact: true })).toBeVisible();
   const sys = page.getByRole("navigation", { name: "Systemverwaltung" });
@@ -96,8 +96,9 @@ test("Administrator: Pflicht zur Zwei-Faktor-Anmeldung, danach Administration oh
   await group.click();
   await expect(group).toHaveAttribute("aria-expanded", "true");
   await expect(sys.getByRole("link", { name: "Audit-Protokoll" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Bewerbung/ })).toHaveCount(0);
-  expect(await apiStatus(page, "/api/internal/v1/applications")).toBe(403);
+  await expect(page.getByRole("link", { name: /Vorsorgefälle|Beschäftigte/ })).toHaveCount(0);
+  expect(await apiStatus(page, "/api/internal/v1/employees")).toBe(403);
+  expect(await apiStatus(page, "/api/internal/v1/cases")).toBe(403);
   expect(problems).toEqual([]);
 });
 
@@ -119,13 +120,13 @@ test("Benutzer anlegen, Rolle mit Begründung zuweisen, Erstanmeldung mit Passwo
 
   await page.getByRole("button", { name: "Rolle zuweisen" }).click();
   const rd = page.getByRole("dialog", { name: "Rolle zuweisen" });
-  await rd.getByLabel("Rolle").selectOption({ label: "Geschäftsführung" });
+  await rd.getByLabel("Rolle").selectOption({ label: "Interner Arbeitsschutz" });
   await rd.getByLabel("Geltungsbereich").selectOption("global");
   await rd.getByRole("button", { name: "Zuweisen" }).click();
   await expect(rd.getByRole("alert")).toContainText("Begründung");
-  await rd.getByLabel("Begründung").fill("E2E-Test: Übersicht für die Geschäftsführung");
+  await rd.getByLabel("Begründung").fill("E2E-Test: Jahresvorschau für den Arbeitsschutz");
   await rd.getByRole("button", { name: "Zuweisen" }).click();
-  await expect(page.getByRole("cell", { name: "Geschäftsführung", exact: true })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "Interner Arbeitsschutz", exact: true })).toBeVisible();
 
   const ctx = await browser.newContext();
   const other = await ctx.newPage();
@@ -136,7 +137,7 @@ test("Benutzer anlegen, Rolle mit Begründung zuweisen, Erstanmeldung mit Passwo
   await other.getByLabel("Neues Passwort wiederholen").fill("Eigenes-Passwort-E2E-2026");
   await other.getByRole("button", { name: "Passwort ändern" }).click();
   await expect(other.getByRole("heading", { name: /Willkommen, Erna/ })).toBeVisible();
-  await expect(other.getByText("Geschäftsführung", { exact: true }).first()).toBeVisible();
+  await expect(other.getByText("Interner Arbeitsschutz", { exact: true }).first()).toBeVisible();
   await expect(other.getByRole("link", { name: "Benutzer", exact: true })).toHaveCount(0);
   // Seit 0.3.1 sieht jede Person „sys“ mit Software-Info und Handbuch, aber keine Verwaltungsseiten
   await expect(other.getByRole("navigation", { name: "Anwendungen" }).getByRole("link", { name: "sys" })).toHaveAttribute(
@@ -148,7 +149,7 @@ test("Benutzer anlegen, Rolle mit Begründung zuweisen, Erstanmeldung mit Passwo
   await page.getByRole("button", { name: "Entziehen" }).click();
   await page.getByRole("dialog", { name: "Bitte bestätigen" }).getByRole("button", { name: "Bestätigen" }).click();
   await expect(page.getByText("Keine Rollen zugewiesen – das Konto hat keine Rechte.")).toBeVisible();
-  expect(await apiStatus(other, "/api/internal/v1/applications")).toBe(403);
+  expect(await apiStatus(other, "/api/internal/v1/planning/preview")).toBe(403);
   await ctx.close();
 });
 

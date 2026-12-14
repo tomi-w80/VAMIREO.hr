@@ -39,8 +39,6 @@ os.environ.update(
         "HR_MASTER_KEY": base64.b64encode(secrets.token_bytes(32)).decode(),
         "HR_REDIS_URL": os.environ.get("HR_TEST_REDIS_URL", "redis://127.0.0.1:1/0"),
         "HR_LDAP_REQUEST_TIMEOUT": "3",
-        "HR_CLAMAV_HOST": os.environ.get("HR_TEST_CLAMAV_HOST", "127.0.0.1"),
-        "HR_CLAMAV_PORT": os.environ.get("HR_TEST_CLAMAV_PORT", "13310"),
     }
 )
 
@@ -229,16 +227,6 @@ def admin(db, client_factory):  # noqa: ANN001, ANN201
 
 
 # --------------------------------------------------------------------------- Vorsorge
-
-
-@pytest.fixture(autouse=True)
-def documents_dir(tmp_path, monkeypatch):  # noqa: ANN001, ANN201
-    """Jede Prüfung erhält eine eigene, leere Dateiablage."""
-    from app.core.config import get_settings
-
-    target = tmp_path / "documents"
-    monkeypatch.setattr(get_settings(), "documents_dir", target)
-    return target
 
 
 def set_settings(db, **values):  # noqa: ANN001, ANN003, ANN201

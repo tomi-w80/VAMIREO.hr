@@ -58,7 +58,7 @@ if [ ! -f /var/lib/samba/private/sam.ldb ]; then
   touch /var/lib/samba/.provisioned
 fi
 
-# Windows-Anmeldung (Kerberos, 0.5.5): Dienstkonto mit SPN und Keytab für die Anwendung.
+# Windows-Anmeldung (Kerberos): Dienstkonto mit SPN und Keytab für die Anwendung.
 # Idempotent, damit auch bereits provisionierte Testcontainer das Konto erhalten.
 SPN_HOST="${TEST_AD_HTTP_HOST:-hr.testad.vamireo.test}"
 if ! samba-tool user show svc-hr-http >/dev/null 2>&1; then

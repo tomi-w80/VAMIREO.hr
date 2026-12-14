@@ -1,4 +1,4 @@
-// App-Installation (PWA, 0.5.5): Service Worker registrieren und das Installationsangebot des Browsers merken.
+// App-Installation (PWA): Service Worker registrieren und das Installationsangebot des Browsers merken.
 import { useSyncExternalStore } from "react";
 
 interface InstallPromptEvent extends Event {

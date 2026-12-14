@@ -37,9 +37,6 @@ COPY backend/alembic.ini /app/alembic.ini
 COPY backend/migrations /app/migrations
 # Lesbar für den Laufzeitbenutzer, unabhängig von den Dateirechten im Checkout
 RUN chmod -R u=rwX,go=rX /app
-# Ablage der Bewerbungsunterlagen (benanntes Volume übernimmt Eigentümer und Rechte beim ersten Einhängen)
-RUN mkdir -p /data/documents /data/journal && chown hr:hr /data/documents /data/journal \
-    && chmod 0700 /data/documents /data/journal
 USER hr
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \

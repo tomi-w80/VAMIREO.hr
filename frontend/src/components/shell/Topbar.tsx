@@ -65,8 +65,8 @@ function Notifications() {
               {notes.data.slice(0, 8).map((n) => (
                 <li key={n.id} className={n.read_at ? "muted" : "unread"}>
                   {!n.read_at && <span className="sr-only">Neu: </span>}
-                  {n.application_id ? (
-                    <Link to={`/bewerbungen/${n.application_id}`} onClick={close}>
+                  {n.link ? (
+                    <Link to={n.link} onClick={close}>
                       {n.text}
                     </Link>
                   ) : (

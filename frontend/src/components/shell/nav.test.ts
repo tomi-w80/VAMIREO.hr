@@ -1,17 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { isActive } from "./nav";
+import { isActive, visibleEntries, WORK_NAV } from "./nav";
 
 describe("isActive", () => {
-  const list = { to: "/bewerbungen", label: "Alle", match: (p: string) => p.startsWith("/bewerbungen/") };
-  const board = { to: "/bewerbungen?view=tafel", label: "Tafel" };
-  it("unterscheidet Liste und Tafel", () => {
-    expect(isActive(list, "/bewerbungen")).toBe(true);
-    expect(isActive(list, "/bewerbungen?status=in_pruefung")).toBe(true);
-    expect(isActive(board, "/bewerbungen")).toBe(false);
-    expect(isActive(board, "/bewerbungen?view=tafel")).toBe(true);
-    expect(isActive(list, "/bewerbungen?view=tafel")).toBe(false);
+  const list = { to: "/faelle", label: "Vorsorgefälle", match: (p: string) => p.startsWith("/faelle/") };
+  it("erkennt Liste und Detailseiten", () => {
+    expect(isActive(list, "/faelle")).toBe(true);
+    expect(isActive(list, "/faelle?worklist=ueberfaellig")).toBe(true);
+    expect(isActive(list, "/faelle/abc")).toBe(true);
+    expect(isActive(list, "/beschaeftigte")).toBe(false);
   });
-  it("berücksichtigt Detailseiten", () => {
-    expect(isActive(list, "/bewerbungen/abc")).toBe(true);
+});
+
+describe("visibleEntries", () => {
+  it("zeigt ohne fachliche Rechte nur die Übersicht", () => {
+    const entries = visibleEntries(WORK_NAV, () => false);
+    expect(entries.map((e) => e.label)).toEqual(["Übersicht"]);
+  });
+  it("zeigt Betriebsärztinnen und Betriebsärzten nur ihren Bereich", () => {
+    const entries = visibleEntries(
+      WORK_NAV,
+      (p) => p === "completion.confirm_physician" || p === "catalog.read",
+    );
+    expect(entries.map((e) => e.label)).toEqual(["Übersicht", "Katalog", "Betriebsarzt"]);
   });
 });

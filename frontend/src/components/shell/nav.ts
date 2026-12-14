@@ -20,48 +20,49 @@ export type NavEntry = NavLeaf | NavGroup;
 
 export const isGroup = (e: NavEntry): e is NavGroup => "items" in e;
 
-/** Fachlicher Bereich „hr“. */
+/** Fachlicher Bereich „hr“ (Arbeitsmedizinische Vorsorge). Einträge erscheinen nur mit passendem Recht. */
 export const WORK_NAV: NavEntry[] = [
   { to: "/", label: "Übersicht", icon: "home" },
   {
-    id: "bewerbungen",
-    label: "Bewerbungen",
-    icon: "applications",
+    id: "vorsorge",
+    label: "Vorsorge",
+    icon: "care",
     items: [
       {
-        to: "/bewerbungen",
-        label: "Alle Bewerbungen",
-        perm: "application.list_summary",
-        match: (p) => p.startsWith("/bewerbungen/") && p !== "/bewerbungen/erfassen",
+        to: "/faelle",
+        label: "Vorsorgefälle",
+        perm: "case.read",
+        match: (p) => p.startsWith("/faelle/"),
       },
-      { to: "/bewerbungen?view=tafel", label: "Tafel", perm: "application.list_summary" },
-      { to: "/kalender", label: "Kalender", perm: "application.list_summary" },
+      { to: "/bereichsstatus", label: "Status meines Bereichs", perm: "case.read_status" },
       {
-        to: "/e-mail-eingang",
-        label: "E-Mail-Eingang",
-        perm: "application.mail_intake",
-        match: (p) => p.startsWith("/e-mail-eingang/"),
+        to: "/beschaeftigte",
+        label: "Beschäftigte",
+        perm: "employee.read",
+        match: (p) => p.startsWith("/beschaeftigte/") && p !== "/beschaeftigte/import",
       },
-      { to: "/bewerbungen/erfassen", label: "Bewerbung erfassen", perm: "application.create_manual" },
-      { to: "/pool", label: "Bewerberpool", perm: "pool.read" },
+      { to: "/beschaeftigte/import", label: "Import", perm: "employee.import" },
     ],
   },
   {
-    id: "stellen",
-    label: "Stellen",
-    icon: "jobs",
+    id: "katalog",
+    label: "Katalog",
+    icon: "catalog",
     items: [
-      {
-        to: "/stellen",
-        label: "Alle Stellen",
-        perm: "job.read",
-        match: (p) => /^\/stellen\/(?!neu$)/.test(p),
-      },
-      { to: "/stellen/neu", label: "Neue Stelle", perm: "job.manage" },
+      { to: "/katalog/massnahmen", label: "Maßnahmen", perm: "catalog.read" },
+      { to: "/katalog/profile", label: "Tätigkeitsprofile", perm: "catalog.read" },
+      { to: "/katalog/dienste", label: "Betriebsarztdienste", perm: "catalog.read" },
+      { to: "/katalog/standorte", label: "Standorte", perm: "catalog.read" },
     ],
   },
-  { to: "/auswertungen", label: "Auswertungen", icon: "stats", perm: "stats.read" },
-  { to: "/loeschuebersicht", label: "Löschübersicht", icon: "shield", perm: "retention.read" },
+  {
+    to: "/betriebsarzt",
+    label: "Betriebsarzt",
+    icon: "doctor",
+    perm: "completion.confirm_physician",
+    match: (p) => p.startsWith("/betriebsarzt/"),
+  },
+  { to: "/planung", label: "Jahresvorschau", icon: "calendar", perm: "planning.aggregate" },
 ];
 
 /** Systembereich „sys“: Verwaltung und Konfiguration (keine fachlichen Rechte, CLAUDE.md Regel 5). */
@@ -83,34 +84,13 @@ export const SYS_NAV: NavGroup[] = [
     ],
   },
   {
-    id: "eingang",
-    label: "Bewerbungseingang",
-    icon: "intake",
-    items: [
-      { to: "/admin/formularfelder", label: "Formularfelder", perm: "config.form.manage" },
-      { to: "/admin/datenschutz", label: "Datenschutz und Impressum", perm: "config.privacy_notices.manage" },
-      { to: "/admin/vorlagen", label: "E-Mail-Vorlagen", perm: "config.templates.manage" },
-      { to: "/admin/fristen", label: "Fristen und Eskalation", perm: "config.escalation.manage" },
-    ],
-  },
-  {
-    id: "datenschutz",
-    label: "Datenschutz",
-    icon: "shield",
-    items: [
-      { to: "/admin/aufbewahrung", label: "Aufbewahrung und Löschung", perm: "config.retention.manage" },
-      { to: "/admin/beteiligung", label: "Beteiligung und Freigaben", perm: "config.approvals.manage" },
-    ],
-  },
-  {
     id: "system",
     label: "System",
     icon: "system",
     items: [
       { to: "/admin/einstellungen", label: "Einstellungen", perm: "system.settings.manage" },
       { to: "/admin/e-mail", label: "E-Mail-Versand", perm: "system.smtp.manage" },
-      { to: "/admin/e-mail-eingang", label: "E-Mail-Eingang (Postfach)", perm: "system.mail_intake.manage" },
-      { to: "/admin/feiertage", label: "Feiertage", perm: "system.holidays.manage" },
+      { to: "/admin/vorlagen", label: "E-Mail-Vorlagen", perm: "config.templates.manage" },
       { to: "/admin/protokoll", label: "Audit-Protokoll", perm: "audit.read" },
       { to: "/admin/system", label: "Systeminformationen", perm: "system.info.read" },
     ],
@@ -140,9 +120,7 @@ export function visibleEntries(entries: NavEntry[], can: (perm: string) => boole
 
 /** `path` enthält ggf. die Suchparameter; Einträge mit Parametern gelten nur bei genau diesen. */
 export function isActive(item: NavItem, path: string): boolean {
-  const [pathname = "", search = ""] = path.split("?");
+  const [pathname = ""] = path.split("?");
   if (item.to.includes("?")) return path === item.to;
-  const view = new URLSearchParams(search).get("view");
-  if (pathname === "/bewerbungen" && view === "tafel") return false;
   return pathname === item.to || (item.match?.(pathname) ?? false);
 }

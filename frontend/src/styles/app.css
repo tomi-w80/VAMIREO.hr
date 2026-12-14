@@ -95,18 +95,20 @@ textarea:focus {
   object-fit: contain;
 }
 
-/* Layout im VAMIREO-Design: dunkle Kopfzeile, petrolfarbene Seitennavigation (unabhängig vom Farbschema). */
+/* Layout im VAMIREO-Design: dunkle Kopfzeile, eigene Navigationsfarbe „Pflaume“ für VAMIREO.hr
+   (unabhängig vom Farbschema; recruiting = Petrol, VAMIREO = Lebenshilfe-Blau). Kontraste siehe
+   docs/ARCHITEKTUR.md, Abschnitt Erscheinungsbild: Text ≥ 8,8:1, Akzent ≥ 5,8:1. */
 .shell {
   --shell-head: #1e252e;
   --shell-line: #005ea1;
-  --shell-nav: #124249;
-  --shell-nav-hover: #1b5058;
-  --shell-nav-active: #335d63;
-  --shell-tab-active: #165961;
-  --shell-sep: #386066;
-  --shell-accent: #5ee5df;
+  --shell-nav: #3b2455;
+  --shell-nav-hover: #4a2f68;
+  --shell-nav-active: #5a3d7a;
+  --shell-tab-active: #51346f;
+  --shell-sep: #62497f;
+  --shell-accent: #f0c2ff;
   --shell-text: #ffffff;
-  --shell-muted: #c3d6d8;
+  --shell-muted: #dccbec;
   --shell-org: #cfe3fa;
   --topbar-h: 66px;
   min-height: 100vh;
@@ -1541,7 +1543,7 @@ mark {
   font-size: 11px;
 }
 
-/* sys → Einstellungen → Karriereportal (0.5.1) */
+/* sys → Einstellungen → Karriereportal */
 .portal-logo-preview {
   display: block;
   max-width: 260px;
@@ -1551,10 +1553,61 @@ mark {
   border: 1px solid var(--border);
 }
 
-/* E-Mail-Eingang (0.5.2): Nachrichtentext unverändert mit Zeilenumbrüchen, ohne HTML */
+/* E-Mail-Eingang: Nachrichtentext unverändert mit Zeilenumbrüchen, ohne HTML */
 .mail-body {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font-family: inherit;
   line-height: 1.5;
+}
+
+/* --------------------------------------------------------------------------- Vorsorge */
+.light {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+.light::before {
+  content: "";
+  width: 0.8em;
+  height: 0.8em;
+  border-radius: 50%;
+  border: 1px solid rgb(0 0 0 / 25%);
+  background: var(--light-color, #9aa5b1);
+}
+.light.gruen {
+  --light-color: #1f9d55;
+}
+.light.gelb {
+  --light-color: #e0a800;
+}
+.light.rot {
+  --light-color: #c62828;
+}
+.light.grau {
+  --light-color: #8a96a3;
+}
+.timeline {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.timeline li {
+  padding: var(--space-2) 0 var(--space-2) var(--space-4);
+  border-left: 2px solid var(--border);
+}
+.timeline li.superseded {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+.plan-table td.num,
+.plan-table th.num {
+  text-align: right;
+}
+.worklists {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
 }

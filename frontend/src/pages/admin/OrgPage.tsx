@@ -231,10 +231,7 @@ function UnitForm({
       />
       <fieldset>
         <legend>Anschrift und Kontakt</legend>
-        <p className="hint muted">
-          Bei Gesellschaften erscheinen diese Angaben im Kopf des Karriereportals (siehe sys → Einstellungen →
-          Karriereportal).
-        </p>
+        <p className="hint muted">Bei Gesellschaften: Anschrift für spätere Briefvorlagen.</p>
         <div className="grid grid-2">
           {CONTACT_FIELDS.map(([k, label, type]) => (
             <Field

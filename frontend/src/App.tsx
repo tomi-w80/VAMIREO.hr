@@ -14,26 +14,19 @@ import { SettingsPage } from "./pages/admin/SettingsPage";
 import { SystemPage } from "./pages/admin/SystemPage";
 import { UserDetailPage } from "./pages/admin/UserDetailPage";
 import { UsersPage } from "./pages/admin/UsersPage";
-import { FormFieldsPage } from "./pages/admin/FormFieldsPage";
-import { PrivacyNoticesPage } from "./pages/admin/PrivacyNoticesPage";
 import { SmtpPage } from "./pages/admin/SmtpPage";
-import { MailIntakeConfigPage } from "./pages/admin/MailIntakePage";
 import { TemplatesPage } from "./pages/admin/TemplatesPage";
-import { HolidaysPage } from "./pages/admin/HolidaysPage";
-import { TaskRulesPage } from "./pages/admin/TaskRulesPage";
-import { ApplicationDetailPage } from "./pages/work/ApplicationDetailPage";
-import { CalendarPage } from "./pages/work/CalendarPage";
-import { ApplicationsPage } from "./pages/work/ApplicationsPage";
-import { JobDetailPage } from "./pages/work/JobDetailPage";
-import { JobEditPage } from "./pages/work/JobEditPage";
-import { JobsPage } from "./pages/work/JobsPage";
-import { ManualIntakePage } from "./pages/work/ManualIntakePage";
-import { MailDetailPage, MailInboxPage } from "./pages/work/MailInboxPage";
-import { PoolPage } from "./pages/work/PoolPage";
-import { RetentionPage } from "./pages/work/RetentionPage";
-import { StatsPage } from "./pages/work/StatsPage";
-import { ApprovalRulesPage } from "./pages/admin/ApprovalRulesPage";
-import { RetentionRulesPage } from "./pages/admin/RetentionRulesPage";
+import { AreaStatusPage } from "./pages/hr/AreaStatusPage";
+import { CaseDetailPage } from "./pages/hr/CaseDetailPage";
+import { CasesPage } from "./pages/hr/CasesPage";
+import { EmployeeDetailPage } from "./pages/hr/EmployeeDetailPage";
+import { EmployeesPage } from "./pages/hr/EmployeesPage";
+import { ImportPage } from "./pages/hr/ImportPage";
+import { PhysicianCasePage, PhysicianPage } from "./pages/hr/PhysicianPage";
+import { PlanningPage } from "./pages/hr/PlanningPage";
+import { MeasuresPage } from "./pages/hr/catalog/MeasuresPage";
+import { ProfilesPage } from "./pages/hr/catalog/ProfilesPage";
+import { LocationsPage, ProvidersPage } from "./pages/hr/catalog/ProvidersPage";
 
 // Software-Info und Handbuch enthalten umfangreiche Texte und werden erst bei Bedarf geladen.
 const SoftwareInfoPage = lazy(() => import("./pages/info/SoftwareInfoPage"));
@@ -142,98 +135,106 @@ export function App() {
           }
         />
         <Route
-          path="kalender"
+          path="faelle"
           element={
-            <Guard perm="application.list_summary">
-              <CalendarPage />
+            <Guard perm="case.read">
+              <CasesPage />
             </Guard>
           }
         />
         <Route
-          path="admin/feiertage"
+          path="faelle/:id"
           element={
-            <Guard perm="system.holidays.manage">
-              <HolidaysPage />
+            <Guard perm="case.read">
+              <CaseDetailPage />
             </Guard>
           }
         />
         <Route
-          path="admin/fristen"
+          path="bereichsstatus"
           element={
-            <Guard perm="config.escalation.manage">
-              <TaskRulesPage />
+            <Guard perm="case.read_status">
+              <AreaStatusPage />
             </Guard>
           }
         />
         <Route
-          path="bewerbungen"
+          path="beschaeftigte"
           element={
-            <Guard perm="application.list_summary">
-              <ApplicationsPage />
+            <Guard perm="employee.read">
+              <EmployeesPage />
             </Guard>
           }
         />
         <Route
-          path="e-mail-eingang"
+          path="beschaeftigte/import"
           element={
-            <Guard perm="application.mail_intake">
-              <MailInboxPage />
+            <Guard perm="employee.import">
+              <ImportPage />
             </Guard>
           }
         />
         <Route
-          path="e-mail-eingang/:id"
+          path="beschaeftigte/:id"
           element={
-            <Guard perm="application.mail_intake">
-              <MailDetailPage />
+            <Guard perm="employee.read">
+              <EmployeeDetailPage />
             </Guard>
           }
         />
         <Route
-          path="bewerbungen/erfassen"
+          path="katalog/massnahmen"
           element={
-            <Guard perm="application.create_manual">
-              <ManualIntakePage />
+            <Guard perm="catalog.read">
+              <MeasuresPage />
             </Guard>
           }
         />
         <Route
-          path="bewerbungen/:id"
+          path="katalog/profile"
           element={
-            <Guard perm="application.read">
-              <ApplicationDetailPage />
+            <Guard perm="catalog.read">
+              <ProfilesPage />
             </Guard>
           }
         />
         <Route
-          path="stellen"
+          path="katalog/dienste"
           element={
-            <Guard perm="job.read">
-              <JobsPage />
+            <Guard perm="catalog.read">
+              <ProvidersPage />
             </Guard>
           }
         />
         <Route
-          path="stellen/neu"
+          path="katalog/standorte"
           element={
-            <Guard perm="job.manage">
-              <JobEditPage />
+            <Guard perm="catalog.read">
+              <LocationsPage />
             </Guard>
           }
         />
         <Route
-          path="stellen/:id"
+          path="betriebsarzt"
           element={
-            <Guard perm="job.read">
-              <JobDetailPage />
+            <Guard perm="completion.confirm_physician">
+              <PhysicianPage />
             </Guard>
           }
         />
         <Route
-          path="stellen/:id/bearbeiten"
+          path="betriebsarzt/:id"
           element={
-            <Guard perm="job.manage">
-              <JobEditPage />
+            <Guard perm="completion.confirm_physician">
+              <PhysicianCasePage />
+            </Guard>
+          }
+        />
+        <Route
+          path="planung"
+          element={
+            <Guard perm="planning.aggregate">
+              <PlanningPage />
             </Guard>
           }
         />
@@ -246,74 +247,10 @@ export function App() {
           }
         />
         <Route
-          path="admin/e-mail-eingang"
-          element={
-            <Guard perm="system.mail_intake.manage">
-              <MailIntakeConfigPage />
-            </Guard>
-          }
-        />
-        <Route
           path="admin/vorlagen"
           element={
             <Guard perm="config.templates.manage">
               <TemplatesPage />
-            </Guard>
-          }
-        />
-        <Route
-          path="admin/formularfelder"
-          element={
-            <Guard perm="config.form.manage">
-              <FormFieldsPage />
-            </Guard>
-          }
-        />
-        <Route
-          path="admin/datenschutz"
-          element={
-            <Guard perm="config.privacy_notices.manage">
-              <PrivacyNoticesPage />
-            </Guard>
-          }
-        />
-        <Route
-          path="pool"
-          element={
-            <Guard perm="pool.read">
-              <PoolPage />
-            </Guard>
-          }
-        />
-        <Route
-          path="auswertungen"
-          element={
-            <Guard perm="stats.read">
-              <StatsPage />
-            </Guard>
-          }
-        />
-        <Route
-          path="loeschuebersicht"
-          element={
-            <Guard perm="retention.read">
-              <RetentionPage />
-            </Guard>
-          }
-        />
-        <Route
-          path="admin/aufbewahrung"
-          element={
-            <Guard perm="config.retention.manage">
-              <RetentionRulesPage />
-            </Guard>
-          }
-        />
-        <Route
-          path="admin/beteiligung"
-          element={
-            <Guard perm="config.approvals.manage">
-              <ApprovalRulesPage />
             </Guard>
           }
         />

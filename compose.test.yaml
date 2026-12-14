@@ -1,7 +1,6 @@
 # CI und E2E: vollständiger Stack (compose.yaml) plus Test-AD.
 #   docker compose -f compose.yaml -f compose.test.yaml up -d
-# Hinweis: LDAP-Ergebnisse gegen das Test-AD, E-Mails über Mailpit und der Abruf vom IMAP-Testserver
-# gelten als Simulation (Pflichtenheft §30.1).
+# Hinweis: LDAP-Ergebnisse gegen das Test-AD und E-Mails über Mailpit gelten als Simulation.
 services:
   backend:
     environment:
@@ -11,10 +10,6 @@ services:
     environment:
       HR_ENVIRONMENT: test
     networks: [internal, egress, testad]
-  clamav:
-    environment:
-      # Tests ohne Signatur-Download: die im Image enthaltenen Signaturen genügen (EICAR-Prüfung)
-      CLAMAV_NO_FRESHCLAMD: "true"
   # Mailpit: simulierter Mailserver, nimmt alle E-Mails an und stellt nichts zu (nur Test).
   mailpit:
     image: axllent/mailpit:latest
@@ -28,13 +23,6 @@ services:
     volumes: [./deploy/test-ad/certs:/certs:ro]
     networks: [testad]
     ports: ["127.0.0.1:16636:636", "127.0.0.1:16088:88"]
-  # IMAP-Testserver: simuliertes Bewerbungspostfach mit zwei fiktiven Nachrichten (E-Mail-Eingang, 0.5.2)
-  test-imap:
-    build: { context: deploy/test-imap }
-    image: vamireo-hr-test-imap
-    hostname: test-imap
-    volumes: [./deploy/test-ad/certs:/certs:ro]
-    networks: [testad]
 
 networks:
   testad:

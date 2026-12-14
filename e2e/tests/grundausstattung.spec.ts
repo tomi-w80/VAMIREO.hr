@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-// Version 0.5.5: Grundausstattung nach „Technische Anforderungen VAMIREO“ – App-Installation
+// Grundausstattung nach „Technische Anforderungen VAMIREO“ (aus VAMIREO.recruiting übernommen) – App-Installation
 // (Manifest, Service Worker, Offline-Seite), Handbuch durchsuchbar und druckbar, Logos unter
 // sys → Organisation, Windows-Anmeldung ohne Einrichtung unsichtbar. Läuft nach den übrigen
 // Tests gegen denselben Stack. Alle Daten sind fiktiv.
@@ -95,7 +95,7 @@ test("App-Installation: Manifest, Symbole, Service Worker und Offline-Seite", as
   const sw = await request.get("/app/sw.js");
   expect(sw.status()).toBe(200);
   expect(sw.headers()["cache-control"]).toContain("no-cache");
-  // Der Service Worker fasst die API nie an (keine Bewerberdaten im Gerätespeicher).
+  // Der Service Worker fasst die API nie an (keine Beschäftigten- oder Vorsorgedaten im Gerätespeicher).
   expect(await sw.text()).toContain('startsWith("/api/")) return;');
 
   const problems = watchProblems(page);
@@ -112,7 +112,7 @@ test("App-Installation: Manifest, Symbole, Service Worker und Offline-Seite", as
 
   // Offline: Navigation zeigt die Offline-Seite statt eines Browserfehlers.
   await page.context().setOffline(true);
-  await page.goto("/app/stellen").catch(() => undefined);
+  await page.goto("/app/faelle").catch(() => undefined);
   await expect(
     page.getByRole("heading", { name: /keine Verbindung/i }),
   ).toBeVisible();
@@ -143,7 +143,7 @@ test("Windows-Anmeldung ist ohne Einrichtung nicht sichtbar und nicht erreichbar
   ).toHaveCount(0);
 });
 
-test("Handbuch: Suche über beide Handbücher, Sprung zum Abschnitt, Druckansicht; Logos unter Organisation", async ({
+test("Handbuch: Suche über beide Handbücher, Sprung zum Abschnitt, Druckansicht; Logo unter Organisation", async ({
   page,
 }) => {
   const problems = watchProblems(page);
@@ -195,20 +195,15 @@ test("Handbuch: Suche über beide Handbücher, Sprung zum Abschnitt, Druckansich
   ).toBeVisible();
   await page.emulateMedia({ media: "screen" });
 
-  // Logos (Anwendung und Karriereportal) liegen unter sys → Organisation.
+  // Logo der Anwendung liegt unter sys → Organisation; ein Karriereportal gibt es nicht.
   await page.goto("/app/admin/organisation");
   await expect(
     page.getByRole("heading", { name: "Organisation", level: 1 }),
   ).toBeVisible();
-  await expect(page.locator("#portal-logo-file")).toBeAttached();
   await expect(
     page.getByRole("heading", { name: "Logo der Anwendung" }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "Logo des Karriereportals" }),
-  ).toBeVisible();
-  await axe(page, "Organisation mit Logos");
-  await page.goto("/app/admin/einstellungen");
   await expect(page.locator("#portal-logo-file")).toHaveCount(0);
+  await axe(page, "Organisation mit Logo");
   expect(problems).toEqual([]);
 });

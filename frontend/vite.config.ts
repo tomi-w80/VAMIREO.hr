@@ -14,8 +14,6 @@ export default defineConfig({
   build: {
     sourcemap: false,
     assetsInlineLimit: 0,
-    // Zwei Einstiege: interne Anwendung (/app) und öffentliches Karriereportal (/karriere)
-    rollupOptions: { input: { app: "index.html", portal: "portal.html" } },
   },
   test: { environment: "jsdom" },
 });

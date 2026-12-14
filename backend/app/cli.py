@@ -3,7 +3,6 @@
 hr-cli create-admin --username admin --first-name … --last-name …   (Passwort über Eingabe/STDIN)
 hr-cli verify-audit
 hr-cli seed-demo         (nur development/test; ausschließlich fiktive Daten)
-hr-cli reapply-deletions (nach einer Wiederherstellung: Löschjournal erneut anwenden, AT-31)
 hr-cli run-retention     (Löschroutine sofort ausführen)
 hr-cli purge-audit-log   (Audit-Einträge älter als die Aufbewahrungsfrist entfernen; Eigentümerrolle)
 """

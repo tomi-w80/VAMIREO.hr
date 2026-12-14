@@ -1,4 +1,4 @@
-"""Einstellungen und Ablauf der Windows-Anmeldung (Kerberos/SPNEGO, 0.5.5)."""
+"""Einstellungen und Ablauf der Windows-Anmeldung (Kerberos/SPNEGO)."""
 
 from __future__ import annotations
 

@@ -216,7 +216,9 @@ export function UserDetailPage() {
               Hinzufügen
             </button>
           </div>
-          <p className="muted">Wer diese Person im Zeitraum vertritt, sieht deren zugewiesene Bewerbungen.</p>
+          <p className="muted">
+            Stellvertretungen werden vermerkt; fachliche Rechte vergeben Sie über Rollen.
+          </p>
           {u.deputies.length === 0 ? (
             <p className="muted">Keine Stellvertretung eingetragen.</p>
           ) : (
@@ -379,8 +381,8 @@ function AssignRoleDialog(props: { open: boolean; onClose: () => void; userId: s
           label="Geltungsbereich"
           value={form.scope_type}
           onChange={(v) => setForm({ ...form, scope_type: v })}
-          hint="Systemrechte (Administration) gelten unabhängig vom Geltungsbereich. „Beteiligung“: Zugriff nur, solange eine Beteiligungsanfrage an diese Rolle offen ist."
-          options={["org_unit", "assigned", "participation", "global"].map((s) => ({
+          hint="Systemrechte (Administration) gelten unabhängig vom Geltungsbereich. Betriebsärzte sehen unabhängig davon nur Fälle ihrer Dienste."
+          options={["org_unit", "global"].map((s) => ({
             value: s,
             label: SCOPE_LABELS[s] ?? s,
           }))}
@@ -409,7 +411,7 @@ function AssignRoleDialog(props: { open: boolean; onClose: () => void; userId: s
           label="Begründung"
           value={form.reason}
           onChange={(e) => setForm({ ...form, reason: e.target.value })}
-          hint="Pflicht bei Rollen mit Zugriff auf Bewerberdaten."
+          hint="Pflicht bei Rollen mit Zugriff auf Beschäftigten- oder Vorsorgedaten."
           error={fieldError(assign.error, "reason")}
         />
         <div className="row end">
