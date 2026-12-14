@@ -43,7 +43,7 @@ from app.schemas.health import (
     ReasonIn,
     StepOut,
 )
-from app.services import audit, completions
+from app.services import appointments, audit, completions
 from app.services import cases as svc
 from app.services.completions import CompletionInput
 
@@ -64,6 +64,7 @@ WORKLISTS = (
     "bescheinigung_fehlt",
     "konflikte",
     "nachgehend",
+    "termin_erforderlich",
     "beendet",
 )
 
@@ -130,6 +131,8 @@ def worklist_filter(name: str, today: date, days: int) -> ColumnElement[bool]:
         "bescheinigung_fehlt": and_(_cert_missing),
         "konflikte": and_(open_, CareCase.conflict.is_not(None), CareCase.conflict_confirmed_at.is_(None)),
         "nachgehend": CareCase.status == "nachgehend",
+        # A17: Termin abgesagt oder nicht wahrgenommen, kein neuer Termin – Fälligkeit bleibt unverändert
+        "termin_erforderlich": and_(open_, appointments.needs_new_appointment_condition()),
         "beendet": CareCase.status == "beendet",
     }[name]
 
@@ -251,6 +254,12 @@ def area_status(principal: Principal = Depends(_status), db: Session = Depends(g
         .where(case_condition(principal, "case.read_status"), CareCase.status == "aktiv")
         .order_by(CareCase.due_date.asc().nulls_first())
     ).all()
+    latest = appointments.latest_for_cases(db, [r[0].id for r in rows])
+    planned = {
+        cid: a.day
+        for cid, (ac, a) in latest.items()
+        if ac.status in ("geplant", "verschoben") and a.day >= berlin_today()
+    }
     return [
         CaseStatusItem(
             id=c.id,
@@ -260,6 +269,7 @@ def area_status(principal: Principal = Depends(_status), db: Session = Depends(g
             due_date=c.due_date,
             light=c.light,
             action_required=c.light in ("rot", "gelb", "grau"),
+            appointment_day=planned.get(c.id),
         )
         for c, e, m, u, _loc, _prov in rows
     ]

@@ -5,16 +5,19 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, EmailStr, Field, model_validator
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.authn.deps import require_system
 from app.authz.principal import Principal
 from app.core.crypto import encrypt_secret
-from app.core.errors import conflict
+from app.core.errors import conflict, not_found
 from app.db.session import get_db
-from app.services import audit, smtp
+from app.models import EmailMessage
+from app.schemas.letters import MailLogItem
+from app.services import audit, outbox, smtp
 from app.services.ldap_config import validate_ca_pem
-from app.workers.trigger import RELEASE, trigger
+from app.workers.trigger import MAIL, RELEASE, trigger
 
 router = APIRouter(prefix="/admin/smtp", tags=["Administration: E-Mail"])
 _smtp = require_system("system.smtp.manage")
@@ -160,3 +163,69 @@ def test_send(body: TestIn, actor: Principal = Depends(_smtp), db: Session = Dep
     )
     db.commit()
     return result
+
+
+def _mask(address: str) -> str:
+    local, _, domain = address.partition("@")
+    return (local[:1] + "***@" + domain) if domain else "***"
+
+
+@router.get("/log", response_model=list[MailLogItem])
+def mail_log(
+    status: str | None = None, _: Principal = Depends(_smtp), db: Session = Depends(get_db)
+) -> list[MailLogItem]:
+    """Versandprotokoll (TA-M06). Schreiben an Beschäftigte erscheinen ohne Empfänger und Betreff:
+    Administratoren erhalten dadurch keinen Einblick in Vorsorgeanlässe (CLAUDE.md Regel 5)."""
+    stmt = select(EmailMessage).order_by(EmailMessage.created_at.desc()).limit(500)
+    if status:
+        stmt = stmt.where(EmailMessage.status == status)
+    out = []
+    for m in db.execute(stmt).scalars():
+        letter = m.related_type == "letter"
+        out.append(
+            MailLogItem(
+                id=m.id,
+                created_at=m.created_at,
+                status=m.status,
+                audience=m.audience,
+                to_masked="Beschäftigte Person (Schreiben)" if letter else _mask(m.to_address),
+                subject="Schreiben der Personalabteilung" if letter else m.subject,
+                template_key=m.template_key or "",
+                attempts=m.attempts,
+                last_error=m.last_error,
+                sent_at=m.handed_over_at,
+                related_type=m.related_type,
+                # Schreiben werden fachlich von der Personalabteilung erneut versendet (A09)
+                can_retry=m.status == "fehlgeschlagen" and not letter,
+            )
+        )
+    return out
+
+
+@router.post("/log/{message_id}/retry", response_model=MailLogItem)
+def retry_message(
+    message_id: uuid.UUID, actor: Principal = Depends(_smtp), db: Session = Depends(get_db)
+) -> MailLogItem:
+    msg = db.get(EmailMessage, message_id)
+    if msg is None:
+        raise not_found()
+    if msg.status != "fehlgeschlagen" or msg.related_type == "letter":
+        raise conflict("Diese Nachricht kann hier nicht erneut gesendet werden.", code="not_retryable")
+    outbox.requeue(db, msg)
+    audit.record(db, "mail.requeued", actor.actor, object_type="email_message", object_id=msg.id)
+    db.commit()
+    trigger(MAIL)
+    return MailLogItem(
+        id=msg.id,
+        created_at=msg.created_at,
+        status=msg.status,
+        audience=msg.audience,
+        to_masked=_mask(msg.to_address),
+        subject=msg.subject,
+        template_key=msg.template_key or "",
+        attempts=msg.attempts,
+        last_error=msg.last_error,
+        sent_at=msg.handed_over_at,
+        related_type=msg.related_type,
+        can_retry=False,
+    )

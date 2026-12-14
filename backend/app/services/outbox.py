@@ -182,8 +182,17 @@ def dispatch_due(db: Session) -> dict[str, int]:
             msg.lease_until = None
             msg.last_error = None
             counts["sent"] += 1
+        _notify_related(db, msg)
         db.commit()
     return counts
+
+
+def _notify_related(db: Session, msg: EmailMessage) -> None:
+    """Gibt das Versandergebnis an den fachlichen Vorgang weiter (z. B. Schreiben → versandt/Versandfehler)."""
+    if msg.related_type == "letter" and msg.status in ("an_smtp_uebergeben", "fehlgeschlagen"):
+        from app.services import letters
+
+        letters.on_mail_result(db, msg)
 
 
 def requeue(db: Session, msg: EmailMessage) -> None:

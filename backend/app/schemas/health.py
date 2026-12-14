@@ -370,6 +370,8 @@ class CaseStatusItem(BaseModel):
     due_date: date | None
     light: str | None
     action_required: bool
+    # Geplanter Termin (Organisationsinformation für die Freistellung, §7)
+    appointment_day: date | None = None
 
 
 class IndividualCaseIn(BaseModel):

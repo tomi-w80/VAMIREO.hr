@@ -60,6 +60,14 @@ class SystemSettings(BaseModel):
     # Öffentliche Basisadresse für Links in E-Mails, z. B. https://hr.example.de (TA-M08)
     app_base_url: str = Field(default="", max_length=200)
     organization_name: str = Field(default="Lebenshilfe Harzkreis-Quedlinburg gGmbH", min_length=1, max_length=200)
+    # Stammdaten der Organisation (TA-O01): Kopfzeile, Absender in Schreiben und E-Mails
+    organization_short_name: str = Field(default="", max_length=60)
+    organization_street: str = Field(default="", max_length=200)
+    organization_postal_code: str = Field(default="", max_length=20)
+    organization_city: str = Field(default="", max_length=100)
+    organization_phone: str = Field(default="", max_length=60)
+    organization_email: str = Field(default="", max_length=200)
+    organization_website: str = Field(default="", max_length=200)
     # Update-Mitteilung per E-Mail an alle Mitarbeitenden bei jeder neuen Version (TA-M07)
     release_mail_enabled: bool = True
     # Querverweise zu anderen VAMIREO-Anwendungen als Liste (TA-Q02)
@@ -111,6 +119,36 @@ def save_system_settings(db: Session, new: SystemSettings, user_id: uuid.UUID | 
     row = db.get(Setting, _KEY)
     if row is None:
         row = Setting(key=_KEY, value=new.model_dump(mode="json"), updated_by=user_id)
+        db.add(row)
+    else:
+        row.value = new.model_dump(mode="json")
+        row.updated_by = user_id
+    db.flush()
+    return row
+
+
+class LetterSettings(BaseModel):
+    """Fachliche Einstellungen für Schreiben (Pflichtenheft §8): Absender und Rückmeldung."""
+
+    sender_name: str = Field(default="Personalabteilung", min_length=1, max_length=200)
+    sender_contact: str = Field(default="", max_length=300)
+    response_contact: str = Field(default="", max_length=300)
+    response_days: int = Field(default=14, ge=1, le=90)
+
+
+_LETTER_KEY = "letters"
+
+
+def get_letter_settings(db: Session) -> LetterSettings:
+    row = db.get(Setting, _LETTER_KEY)
+    data: dict[str, Any] = row.value if row and isinstance(row.value, dict) else {}
+    return LetterSettings.model_validate(data)
+
+
+def save_letter_settings(db: Session, new: LetterSettings, user_id: uuid.UUID | None) -> Setting:
+    row = db.get(Setting, _LETTER_KEY)
+    if row is None:
+        row = Setting(key=_LETTER_KEY, value=new.model_dump(mode="json"), updated_by=user_id)
         db.add(row)
     else:
         row.value = new.model_dump(mode="json")

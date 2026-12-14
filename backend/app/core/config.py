@@ -51,6 +51,11 @@ class Settings(BaseSettings):
     # Optional: nur diesen Dienstprinzipal annehmen, z. B. HTTP/hr.example.de@EXAMPLE.DE
     kerberos_service_principal: str = ""
 
+    # Virenscanner (clamd, INSTREAM-Protokoll) im internen Netz – prüft hochgeladenes Briefpapier (TA-X02)
+    clamav_host: str = "clamav"
+    clamav_port: int = 3310
+    clamav_timeout: int = Field(default=120, ge=5, le=600)
+
     # Maximale Dauer einer LDAP-Anfrage während einer Benutzeranfrage (Sekunden)
     ldap_request_timeout: int = Field(default=5, ge=1, le=30)
 

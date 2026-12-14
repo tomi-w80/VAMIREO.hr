@@ -88,3 +88,21 @@ def test_record_endpoints_use_object_permissions():
 def test_openapi_not_public(client):
     for url in ("/openapi.json", "/docs", "/redoc", "/api/internal/v1/openapi.json"):
         assert client.get(url).status_code in (401, 404), url
+
+
+def test_phase2_endpoints_use_matching_permissions():
+    """Schreiben prüfen objektbezogen (Geltungsbereich der Person), Termine und Vorlagen über Systemrechte."""
+    expected = {
+        "/api/internal/v1/letters": ("object:letter.",),
+        "/api/internal/v1/appointments": ("system:appointment.",),
+        "/api/internal/v1/lettertemplates": ("system:lettertemplate.",),
+        "/api/internal/v1/letterheads": ("system:lettertemplate.",),
+    }
+    checked = 0
+    for method, path, route in _routes():
+        for prefix, allowed in expected.items():
+            if path == prefix or path.startswith(prefix + "/"):
+                checked += 1
+                markers = _markers(route.dependant)
+                assert any(m.startswith(allowed) for m in markers), f"{method} {path}: {markers}"
+    assert checked > 30

@@ -39,6 +39,11 @@ os.environ.update(
         "HR_MASTER_KEY": base64.b64encode(secrets.token_bytes(32)).decode(),
         "HR_REDIS_URL": os.environ.get("HR_TEST_REDIS_URL", "redis://127.0.0.1:1/0"),
         "HR_LDAP_REQUEST_TIMEOUT": "3",
+        # Virenprüfung (TA-X02): lokaler ClamAV-Container; ohne ihn werden die Tests übersprungen,
+        # außer HR_TEST_REQUIRE_CLAMAV=1 (CI)
+        "HR_CLAMAV_HOST": os.environ.get("HR_TEST_CLAMAV_HOST", "127.0.0.1"),
+        "HR_CLAMAV_PORT": os.environ.get("HR_TEST_CLAMAV_PORT", "3310"),
+        "HR_CLAMAV_TIMEOUT": "30",
     }
 )
 

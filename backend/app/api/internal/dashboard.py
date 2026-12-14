@@ -17,7 +17,7 @@ from app.authz.policy import case_condition, employee_condition
 from app.authz.principal import Principal
 from app.core.time import berlin_today
 from app.db.session import get_db
-from app.models import CareCase, Employee, EmployeeProfile, Measure, OrgUnit
+from app.models import CareCase, Employee, EmployeeProfile, Letter, Measure, OrgUnit
 from app.services import employees as emp_svc
 
 from .cases import worklist_filter
@@ -38,6 +38,8 @@ class DashboardOut(BaseModel):
     kpis: list[Kpi]
     lights: dict[str, int]
     employee_clarifications: int
+    letters_drafts: int | None = None
+    letters_failed: int | None = None
 
 
 _KPIS = (
@@ -49,6 +51,7 @@ _KPIS = (
     ("bescheinigung_fehlt", "Bescheinigung ausstehend"),
     ("konflikte", "Regelkonflikte"),
     ("nachgehend", "Nachgehende Vorsorge"),
+    ("termin_erforderlich", "Neuer Termin erforderlich"),
 )
 
 
@@ -80,8 +83,25 @@ def dashboard(
         .where(employee_condition(principal, "employee.read"), Employee.status != "ausgeschieden")
     ).scalars()
     clar = sum(1 for e in emps if emp_svc.clarifications(db, e, today))
+    drafts = failed = None
+    if principal.holds("letter.manage"):
+        letter_scope = employee_condition(principal, "letter.manage")
+        counts = dict(
+            db.execute(
+                select(Letter.status, func.count(Letter.id))
+                .join(Employee, Employee.id == Letter.employee_id)
+                .where(letter_scope, Letter.status.in_(("entwurf", "versandfehler")))
+                .group_by(Letter.status)
+            ).all()
+        )
+        drafts, failed = counts.get("entwurf", 0), counts.get("versandfehler", 0)
     return DashboardOut(
-        days=days, kpis=kpis, lights={k or "ohne": v for k, v in lights.items()}, employee_clarifications=clar
+        days=days,
+        kpis=kpis,
+        lights={k or "ohne": v for k, v in lights.items()},
+        employee_clarifications=clar,
+        letters_drafts=drafts,
+        letters_failed=failed,
     )
 
 

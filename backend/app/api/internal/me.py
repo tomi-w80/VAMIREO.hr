@@ -10,9 +10,11 @@ from sqlalchemy.orm import Session
 
 from app.authn.deps import authenticated
 from app.authz.principal import Principal
+from app.core.errors import bad_request
 from app.core.time import utcnow
 from app.db.session import get_db
 from app.models import Location, Notification, OrgUnit
+from app.services import notifications as notes
 
 router = APIRouter(tags=["Arbeitsbereich"])
 _user = authenticated()
@@ -73,3 +75,32 @@ def org_units(_: Principal = Depends(_user), db: Session = Depends(get_db)) -> l
 def locations(_: Principal = Depends(_user), db: Session = Depends(get_db)) -> list[LocationOption]:
     rows = db.execute(select(Location).where(Location.active.is_(True)).order_by(Location.name)).scalars()
     return [LocationOption(id=loc.id, name=loc.name) for loc in rows]
+
+
+class MailPreferenceOut(BaseModel):
+    type: str
+    label: str
+    enabled: bool
+
+
+class MailPreferenceIn(BaseModel):
+    type: str
+    enabled: bool
+
+
+@router.get("/notification-mail", response_model=list[MailPreferenceOut])
+def mail_preferences(principal: Principal = Depends(_user), db: Session = Depends(get_db)) -> list[MailPreferenceOut]:
+    """Benachrichtigungen zusätzlich per E-Mail, je Art (TA-M08)."""
+    prefs = notes.mail_preferences(db, principal.user.id)
+    return [MailPreferenceOut(type=t, label=notes.MAILABLE_TYPES[t], enabled=v) for t, v in prefs.items()]
+
+
+@router.put("/notification-mail", response_model=list[MailPreferenceOut])
+def set_mail_preference(
+    body: MailPreferenceIn, principal: Principal = Depends(_user), db: Session = Depends(get_db)
+) -> list[MailPreferenceOut]:
+    if body.type not in notes.MAILABLE_TYPES:
+        raise bad_request("Für diese Art gibt es keine E-Mail-Benachrichtigung.")
+    notes.set_mail_preference(db, principal.user.id, body.type, body.enabled)
+    db.commit()
+    return mail_preferences(principal, db)

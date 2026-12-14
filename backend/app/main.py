@@ -4,7 +4,18 @@ from fastapi import APIRouter, Depends, FastAPI, Request, Response
 from fastapi.openapi.utils import get_openapi
 
 from app.api import health
-from app.api.internal import auth, cases, catalog, dashboard, employees, me, physician
+from app.api.internal import (
+    appointments,
+    auth,
+    cases,
+    catalog,
+    dashboard,
+    employees,
+    letters,
+    lettertemplates,
+    me,
+    physician,
+)
 from app.api.internal.admin import (
     audit,
     kerberos,
@@ -48,6 +59,9 @@ def create_app() -> FastAPI:
         cases,
         catalog,
         physician,
+        appointments,
+        letters,
+        lettertemplates,
         users,
         roles,
         org,
@@ -60,6 +74,7 @@ def create_app() -> FastAPI:
         system,
     ):
         internal.include_router(module.router)
+    internal.include_router(lettertemplates.heads)
 
     if s.api_docs_enabled:
 

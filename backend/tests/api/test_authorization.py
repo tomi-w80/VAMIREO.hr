@@ -69,6 +69,7 @@ def test_area_lead_sees_only_own_unit_and_only_status(db, client, org, world):
         "due_date",
         "light",
         "action_required",
+        "appointment_day",  # geplanter Termin (Freistellung), keine Ablehnungen oder Nachweise
     }
 
 

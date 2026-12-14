@@ -14,6 +14,9 @@ x-backend: &backend
     HR_DB_APP_USER: hr_app
     HR_DB_OWNER_USER: hr_owner
     HR_REDIS_URL: redis://redis:6379/0
+    # Virenprüfung hochgeladener Dateien (TA-X02); bei Ausfall werden Uploads abgelehnt, nichts sonst
+    HR_CLAMAV_HOST: clamav
+    HR_CLAMAV_PORT: "3310"
     HR_SESSION_COOKIE_SECURE: ${HR_SESSION_COOKIE_SECURE:-true}
     HR_API_DOCS_ENABLED: ${HR_API_DOCS_ENABLED:-false}
     TZ: Europe/Berlin
@@ -152,6 +155,26 @@ services:
     deploy: { resources: { limits: { cpus: "0.5", memory: "256M" } } }
     logging: *logging
 
+  clamav:
+    image: ${HR_IMAGE_CLAMAV:-clamav/clamav:1.4}
+    restart: unless-stopped
+    environment:
+      # false: Signaturen werden über das Netz clamav_update aktualisiert (freshclam)
+      CLAMAV_NO_FRESHCLAMD: ${HR_CLAMAV_NO_FRESHCLAMD:-false}
+      CLAMAV_NO_MILTERD: "true"
+      TZ: Europe/Berlin
+    volumes: [clamav_db:/var/lib/clamav]
+    networks: [internal, clamav_update]
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 60s
+      timeout: 15s
+      retries: 3
+      start_period: 300s
+    security_opt: [no-new-privileges:true]
+    deploy: { resources: { limits: { cpus: "${HR_CLAMAV_CPUS:-1.0}", memory: "${HR_CLAMAV_MEMORY:-2G}" } } }
+    logging: *logging
+
 networks:
   edge:
     name: ${COMPOSE_PROJECT_NAME:-vamireo-hr}_edge
@@ -160,12 +183,17 @@ networks:
     internal: true
   egress:
     name: ${COMPOSE_PROJECT_NAME:-vamireo-hr}_egress
+  # nur für die Signaturaktualisierung des Virenscanners
+  clamav_update:
+    name: ${COMPOSE_PROJECT_NAME:-vamireo-hr}_clamav_update
 
 volumes:
   db_data:
     name: ${COMPOSE_PROJECT_NAME:-vamireo-hr}_db_data
   redis_data:
     name: ${COMPOSE_PROJECT_NAME:-vamireo-hr}_redis_data
+  clamav_db:
+    name: ${COMPOSE_PROJECT_NAME:-vamireo-hr}_clamav_db
 
 secrets:
   master_key:

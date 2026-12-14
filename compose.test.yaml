@@ -10,6 +10,10 @@ services:
     environment:
       HR_ENVIRONMENT: test
     networks: [internal, egress, testad]
+  # Signaturen aus dem Image, ohne Download (reproduzierbar, EICAR wird erkannt)
+  clamav:
+    environment:
+      CLAMAV_NO_FRESHCLAMD: "true"
   # Mailpit: simulierter Mailserver, nimmt alle E-Mails an und stellt nichts zu (nur Test).
   mailpit:
     image: axllent/mailpit:latest

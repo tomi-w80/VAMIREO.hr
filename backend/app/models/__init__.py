@@ -26,12 +26,26 @@ from app.models.identity import (
     UserRoleAssignment,
     UserSession,
 )
+from app.models.letters import (
+    Appointment,
+    AppointmentCase,
+    AppointmentChange,
+    Letter,
+    LetterCase,
+    Letterhead,
+    LetterTemplate,
+    LetterTemplateVersion,
+    NotificationMailPreference,
+)
 from app.models.mail import EmailMessage, EmailTemplate, SmtpConfig
 from app.models.notifications import Notification
 from app.models.org import OrgUnit, OrgUnitMember
 
 __all__ = [
     "ActivityProfile",
+    "Appointment",
+    "AppointmentCase",
+    "AppointmentChange",
     "AuditEntry",
     "BrandingAsset",
     "CareCase",
@@ -44,10 +58,16 @@ __all__ = [
     "ImportRun",
     "KerberosReplay",
     "LdapConfig",
+    "Letter",
+    "LetterCase",
+    "LetterTemplate",
+    "LetterTemplateVersion",
+    "Letterhead",
     "Location",
     "LoginAttempt",
     "Measure",
     "Notification",
+    "NotificationMailPreference",
     "Offer",
     "OrgUnit",
     "OrgUnitMember",
