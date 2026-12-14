@@ -28,6 +28,7 @@ server {
 
     location = /healthz { access_log off; default_type text/plain; return 200 "ok\n"; }
     location = / { return 302 /app/; }
+    location = /app { return 302 /app/; }
 
     location = /api/internal/v1/auth/login {
         limit_req zone=hr_login burst=10 nodelay;

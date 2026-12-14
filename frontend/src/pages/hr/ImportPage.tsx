@@ -124,7 +124,7 @@ export function ImportPage() {
                 .join(" · ")}
             </p>
           )}
-          <div className="table-wrap">
+          <div className="table-wrap" role="region" aria-label="Importvorschau" tabIndex={0}>
             <table>
               <thead>
                 <tr>

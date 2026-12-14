@@ -235,7 +235,7 @@ function Offers({ c }: { c: CaseDetail }) {
       {c.offers.length === 0 ? (
         <p className="muted">Noch nichts dokumentiert.</p>
       ) : (
-        <div className="table-wrap">
+        <div className="table-wrap" role="region" aria-label="Angebote und Veranlassungen" tabIndex={0}>
           <table>
             <thead>
               <tr>

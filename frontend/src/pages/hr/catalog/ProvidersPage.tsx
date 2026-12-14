@@ -265,7 +265,7 @@ export function LocationsPage() {
         {locations.isLoading ? (
           <Loading />
         ) : (
-          <div className="table-wrap">
+          <div className="table-wrap" role="region" aria-label="Standorte" tabIndex={0}>
             <table>
               <thead>
                 <tr>

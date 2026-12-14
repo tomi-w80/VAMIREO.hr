@@ -67,6 +67,7 @@ export const WORK_NAV: NavEntry[] = [
 
 /** Systembereich „sys“: Verwaltung und Konfiguration (keine fachlichen Rechte, CLAUDE.md Regel 5). */
 export const SYS_NAV: NavGroup[] = [
+  // Pflichtgliederung nach „Technische Anforderungen VAMIREO“ §5.1 – Reihenfolge und Bezeichnungen fest.
   {
     id: "zugang",
     label: "Benutzer und Rechte",
@@ -79,9 +80,29 @@ export const SYS_NAV: NavGroup[] = [
         match: (p) => p.startsWith("/admin/benutzer/"),
       },
       { to: "/admin/rollen", label: "Rollen und Rechte", perm: "system.roles.manage" },
-      { to: "/admin/organisation", label: "Organisation", perm: "system.org.manage" },
-      { to: "/admin/ldap", label: "LDAP / Active Directory", perm: "system.ldap.manage" },
     ],
+  },
+  {
+    id: "organisation",
+    label: "Organisation",
+    icon: "hr",
+    items: [{ to: "/admin/organisation", label: "Organisation", perm: "system.org.manage" }],
+  },
+  {
+    id: "anbindungen",
+    label: "Anbindungen",
+    icon: "link",
+    items: [
+      { to: "/admin/ldap", label: "Verzeichnisdienst (LDAP)", perm: "system.ldap.manage" },
+      { to: "/admin/e-mail", label: "E-Mail-Versand", perm: "system.smtp.manage" },
+    ],
+  },
+  {
+    // Anwendungseigene Verwaltung zwischen „Anbindungen“ und „System“ (§5.1)
+    id: "vorlagen",
+    label: "Vorlagen",
+    icon: "intake",
+    items: [{ to: "/admin/vorlagen", label: "E-Mail-Vorlagen", perm: "config.templates.manage" }],
   },
   {
     id: "system",
@@ -89,8 +110,6 @@ export const SYS_NAV: NavGroup[] = [
     icon: "system",
     items: [
       { to: "/admin/einstellungen", label: "Einstellungen", perm: "system.settings.manage" },
-      { to: "/admin/e-mail", label: "E-Mail-Versand", perm: "system.smtp.manage" },
-      { to: "/admin/vorlagen", label: "E-Mail-Vorlagen", perm: "config.templates.manage" },
       { to: "/admin/protokoll", label: "Audit-Protokoll", perm: "audit.read" },
       { to: "/admin/system", label: "Systeminformationen", perm: "system.info.read" },
     ],

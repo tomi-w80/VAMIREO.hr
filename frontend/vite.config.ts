@@ -15,5 +15,6 @@ export default defineConfig({
     sourcemap: false,
     assetsInlineLimit: 0,
   },
-  test: { environment: "jsdom" },
+  // CSS nur für den Kontrasttest der Navigationsfarbe (TA-F02) als Text einlesen
+  test: { environment: "jsdom", css: { include: [/app\.css/] } },
 });

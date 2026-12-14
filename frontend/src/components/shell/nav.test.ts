@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isActive, visibleEntries, WORK_NAV } from "./nav";
+import { isActive, SYS_NAV, visibleEntries, WORK_NAV } from "./nav";
 
 describe("isActive", () => {
   const list = { to: "/faelle", label: "Vorsorgefälle", match: (p: string) => p.startsWith("/faelle/") };
@@ -22,5 +22,18 @@ describe("visibleEntries", () => {
       (p) => p === "completion.confirm_physician" || p === "catalog.read",
     );
     expect(entries.map((e) => e.label)).toEqual(["Übersicht", "Katalog", "Betriebsarzt"]);
+  });
+});
+
+describe("SYS_NAV", () => {
+  it("folgt der Pflichtgliederung (Technische Anforderungen VAMIREO §5.1)", () => {
+    expect(SYS_NAV.map((g) => g.label)).toEqual([
+      "Benutzer und Rechte",
+      "Organisation",
+      "Anbindungen",
+      "Vorlagen",
+      "System",
+      "Info",
+    ]);
   });
 });

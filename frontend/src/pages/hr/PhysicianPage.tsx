@@ -38,7 +38,7 @@ export function PhysicianPage() {
         {list.isLoading ? (
           <Loading />
         ) : (
-          <div className="table-wrap">
+          <div className="table-wrap" role="region" aria-label="Offene Fälle" tabIndex={0}>
             <table>
               <thead>
                 <tr>

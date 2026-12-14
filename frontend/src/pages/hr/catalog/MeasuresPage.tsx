@@ -48,7 +48,7 @@ export function MeasuresPage() {
         {measures.isLoading ? (
           <Loading />
         ) : (
-          <div className="table-wrap">
+          <div className="table-wrap" role="region" aria-label="Maßnahmen" tabIndex={0}>
             <table>
               <thead>
                 <tr>

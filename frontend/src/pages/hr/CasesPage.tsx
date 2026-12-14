@@ -141,7 +141,13 @@ export function CasesPage() {
         {cases.isLoading ? (
           <Loading />
         ) : (
-          <div className="table-wrap" style={{ marginTop: 12 }}>
+          <div
+            className="table-wrap"
+            role="region"
+            aria-label="Vorsorgefälle"
+            tabIndex={0}
+            style={{ marginTop: 12 }}
+          >
             <table>
               <thead>
                 <tr>

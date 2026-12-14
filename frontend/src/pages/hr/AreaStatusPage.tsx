@@ -27,7 +27,7 @@ export function AreaStatusPage() {
         {q.isLoading ? (
           <Loading />
         ) : (
-          <div className="table-wrap">
+          <div className="table-wrap" role="region" aria-label="Handlungsstatus" tabIndex={0}>
             <table>
               <thead>
                 <tr>

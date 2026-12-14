@@ -55,7 +55,7 @@ def test_one_case_per_reason_and_profile_measures_create_cases(hr, org, world):
     assert len(cases) == 1
 
 
-@pytest.mark.at("A02")
+@pytest.mark.at("A01")
 def test_conflicting_rules_use_strictest_and_need_confirmation(hr, org, world):
     c = hr.client
     other = create_profile(c, "Strengeres Profil", [world.measure["id"]], second_months_override=6)
@@ -69,7 +69,7 @@ def test_conflicting_rules_use_strictest_and_need_confirmation(hr, org, world):
     assert detail["conflict_confirmed_at"] and detail["light"] != "grau"
 
 
-@pytest.mark.at("A03")
+@pytest.mark.at("A15")
 def test_individual_case_requires_reason(hr, org, world):
     c = hr.client
     wish = create_measure(c, "W-01", "wunsch", world.provider["id"])
@@ -95,7 +95,7 @@ def test_offer_for_mandatory_care_is_not_participation(hr, world):
     assert r.status_code == 400
 
 
-@pytest.mark.at("A05")
+@pytest.mark.at("A03")
 def test_declined_offer_counts_for_offer_care(hr, org):
     c = hr.client
     m = create_measure(c, "A-02", "angebot", repeat_months=36)
@@ -117,7 +117,6 @@ def test_declined_offer_counts_for_offer_care(hr, org):
     assert r.status_code in (400, 422)
 
 
-@pytest.mark.at("A06")
 def test_open_response_worklist(hr, world):
     c = hr.client
     day = berlin_today().isoformat()
@@ -141,7 +140,7 @@ def test_unknown_history_becomes_clarification(hr, org, world):
     assert detail["history"] == "geklaert" and detail["light"] == "rot"
 
 
-@pytest.mark.at("A15")
+@pytest.mark.at("A23")
 def test_hr_confirmation_requires_evidence(hr, world):
     c = hr.client
     url = f"{CASES}/{world.case_kita['id']}/completions"
@@ -154,7 +153,8 @@ def test_hr_confirmation_requires_evidence(hr, world):
     assert detail["phase"] == "zweite"
 
 
-@pytest.mark.at("A17")
+@pytest.mark.at("A05")
+@pytest.mark.at("A27")
 def test_physician_next_date_earlier_wins(db, client, hr, world):
     phys = _physician(db, client, world, hr)
     today = berlin_today()
@@ -171,7 +171,7 @@ def test_physician_next_date_earlier_wins(db, client, hr, world):
 
 
 @pytest.mark.at("A20")
-@pytest.mark.at("A21")
+@pytest.mark.at("A23")
 def test_physician_confirmation_is_idempotent_and_corrections_keep_history(db, client, hr, world):
     phys = _physician(db, client, world, hr)
     url = f"{API}/physician/cases/{world.case_kita['id']}/completions"
@@ -234,7 +234,6 @@ def test_physician_cannot_record_future_or_mobile_hr(db, client, hr, world):
     assert r.status_code == 400
 
 
-@pytest.mark.at("A27")
 def test_case_output_contains_no_medical_content(hr, world):
     detail = _detail(hr.client, world.case_kita["id"])
     forbidden = {"diagnosis", "diagnose", "befund", "impfstatus", "decline_reason", "ablehnungsgrund", "notes"}
@@ -347,3 +346,37 @@ def test_demo_seed_is_fictitious_and_idempotent(db):
     assert emails and all(e.endswith("@example.invalid") for e in emails)
     assert db.execute(select(CareCase)).first() is not None
     assert seed(db) == ["Demodaten sind bereits vorhanden – nichts geändert."]
+
+
+@pytest.mark.at("A06")
+def test_profile_change_creates_new_cases_ends_old_and_keeps_evidence(hr, org, world):
+    c = hr.client
+    start = berlin_today() - timedelta(days=30)
+    emp = create_employee(c, "90012", org["metall"].id, start)
+    assign(c, emp["id"], world.profile["id"], start)
+    (old_case,) = cases_of(c, emp["id"])
+    # Nachweis für die bisherige Maßnahme erfassen, Historie damit geklärt
+    ok(
+        c.post(
+            f"{CASES}/{old_case['id']}/completions",
+            json={
+                "performed_on": start.isoformat(),
+                "next_date_mode": "keine_angabe",
+                "evidence_basis": "vorsorgebescheinigung",
+            },
+        ),
+        201,
+    )
+    ok(c.post(f"{CASES}/{old_case['id']}/resolve-history"))
+    # Wechsel in eine Tätigkeit mit neuer Gefährdung: bisherige endete gestern, neue beginnt heute
+    new_measure = create_measure(c, "P-02", "pflicht", world.provider["id"])
+    new_profile = create_profile(c, "Neue Tätigkeit", [new_measure["id"]])
+    (old_link,) = ok(c.get(f"{EMPS}/{emp['id']}"))["profiles"]
+    last_day = berlin_today() - timedelta(days=1)
+    ok(c.post(f"{EMPS}/{emp['id']}/profiles/{old_link['id']}/end", json={"valid_until": last_day.isoformat()}))
+    assign(c, emp["id"], new_profile["id"], berlin_today())
+    open_cases = ok(c.get(CASES, params={"employee_id": emp["id"], "worklist": "alle"}))
+    assert [x["measure_id"] for x in open_cases] == [new_measure["id"]]
+    old = _detail(c, old_case["id"])
+    assert old["status"] == "beendet"
+    assert len(old["completions"]) == 1 and old["completions"][0]["superseded_at"] is None

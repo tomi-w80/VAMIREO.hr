@@ -113,7 +113,7 @@ function EmployeeView({ e }: { e: Employee }) {
         {e.profiles.length === 0 ? (
           <p className="muted">Kein Tätigkeitsprofil zugeordnet.</p>
         ) : (
-          <div className="table-wrap">
+          <div className="table-wrap" role="region" aria-label="Tätigkeitsprofile" tabIndex={0}>
             <table>
               <thead>
                 <tr>
@@ -185,7 +185,7 @@ function EmployeeCases({ id, canCreate }: { id: string; canCreate: boolean }) {
       ) : rows.length === 0 ? (
         <p className="muted">Keine Vorsorgefälle.</p>
       ) : (
-        <div className="table-wrap">
+        <div className="table-wrap" role="region" aria-label="Vorsorgefälle der Person" tabIndex={0}>
           <table>
             <thead>
               <tr>

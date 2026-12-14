@@ -77,11 +77,14 @@ test("App-Installation: Manifest, Symbole, Service Worker und Offline-Seite", as
     start_url: string;
     scope: string;
     display: string;
+    theme_color: string;
     icons: { src: string; sizes: string; purpose?: string }[];
   };
   expect(data.start_url).toBe("/app/");
   expect(data.scope).toBe("/app/");
   expect(data.display).toBe("standalone");
+  // Themenfarbe = Navigationsfarbe Pflaume (TA-W01, Architektur §7)
+  expect(data.theme_color).toBe("#3b2455");
   expect(data.icons.map((i) => i.sizes)).toEqual(
     expect.arrayContaining(["192x192", "512x512"]),
   );

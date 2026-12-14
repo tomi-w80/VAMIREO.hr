@@ -62,7 +62,7 @@ export function PlanningPage() {
               Bereits überfällig: {q.data.overdue_total} · ohne berechenbare Fälligkeit (Klärfälle):{" "}
               {q.data.undated}
             </p>
-            <div className="table-wrap">
+            <div className="table-wrap" role="region" aria-label="Jahresvorschau je Monat" tabIndex={0}>
               <table className="plan-table">
                 <caption className="sr-only">Anstehende Maßnahmen je Monat</caption>
                 <thead>
