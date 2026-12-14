@@ -2,10 +2,10 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.3.0 (Phase 3) |
+| Version | 0.4.0 (Phase 4) |
 | Stand | 14.12.2026 |
 | Zielgruppe | Personalabteilung, Bereichsleitungen, Betriebsärztinnen und Betriebsärzte, interner Arbeitsschutz |
-| Umfang | Anmeldung und Oberfläche, Vorsorgefälle mit Fristen und Arbeitslisten, Angebote und Veranlassungen, Quittierung durch Personalabteilung und Betriebsarzt, Beschäftigte und CSV-Import, Katalog, Status für Bereichsleitungen, Jahresvorschau, Termine, Textvorlagen, PDF-Briefpapier, Schreiben mit Einzel- und Serienversand, Papierübergabe, Rückläufer, Terminänderungen, QR-Code in Schreiben, mobile Quittierung (Scan, Referenzsuche, Terminliste), Upload der Vorsorgebescheinigung |
+| Umfang | Anmeldung und Oberfläche, Vorsorgefälle mit Fristen und Arbeitslisten, Angebote und Veranlassungen, Quittierung durch Personalabteilung und Betriebsarzt, Beschäftigte und CSV-Import, Katalog, Status für Bereichsleitungen, Jahresvorschau, Jahresplanung mit Abstimmung und Freigabe, Termine, Textvorlagen, PDF-Briefpapier, Schreiben mit Einzel- und Serienversand, Papierübergabe, Rückläufer, Terminänderungen, QR-Code in Schreiben, mobile Quittierung (Scan, Referenzsuche, Terminliste), Upload der Vorsorgebescheinigung |
 
 Administrative Einstellungen beschreibt `ADMINISTRATION.md`. Beide Handbücher sind in der Anwendung unter **sys → Info → Handbuch** abrufbar und werden mit jeder Version fortgeschrieben.
 
@@ -34,7 +34,7 @@ Menüs der Kopfzeile schließen mit der Escape-Taste oder einem Klick daneben.
 **Seitennavigation**
 
 - Oben der **Anwendungsumschalter**: „hr“ ist der fachliche Bereich, „sys“ die Verwaltung. In „sys“ sehen alle die Gruppe **Info** mit Software-Info und Handbuch (siehe 1.3); Verwaltungsseiten nur mit dem jeweiligen Recht. Hat die Administration weitere VAMIREO-Anwendungen hinterlegt, erscheinen sie als Links.
-- Darunter die Menüpunkte, je nach Recht: **Übersicht**, die Gruppen **Vorsorge** (Vorsorgefälle, Status meines Bereichs, Beschäftigte, Import) und **Katalog** (Maßnahmen, Tätigkeitsprofile, Betriebsarztdienste, Standorte), **Termine und Schreiben** (Schreiben, Termine, Textvorlagen, Briefpapier), **Betriebsarzt** und **Jahresvorschau**. Gruppen lassen sich per Klick auf- und zuklappen; die Gruppe der aktuellen Seite ist aufgeklappt. Der aktuelle Eintrag ist farbig hinterlegt und links markiert.
+- Darunter die Menüpunkte, je nach Recht: **Übersicht**, die Gruppen **Vorsorge** (Vorsorgefälle, Status meines Bereichs, Beschäftigte, Import) und **Katalog** (Maßnahmen, Tätigkeitsprofile, Betriebsarztdienste, Standorte), **Termine und Schreiben** (Schreiben, Termine, Textvorlagen, Briefpapier), **Betriebsarzt** und **Planung** (Jahresplanung, Jahresvorschau). Gruppen lassen sich per Klick auf- und zuklappen; die Gruppe der aktuellen Seite ist aufgeklappt. Der aktuelle Eintrag ist farbig hinterlegt und links markiert.
 - Auf schmalen Bildschirmen (Smartphone) ist die Navigation eingeklappt und öffnet sich über die Schaltfläche „Navigation“ links in der Kopfzeile.
 
 ### 1.2 Benutzereinstellungen
@@ -209,9 +209,87 @@ Ist die Kamera-App des Telefons verwendet worden, öffnet der Link im QR-Code di
 
 **Vorsorge → Status meines Bereichs** zeigt offene **Pflichtvorsorge** in den Ihnen zugewiesenen Organisationseinheiten: Name, Einheit, Maßnahme, Fälligkeit, Ampel, den nächsten geplanten Termin (nur das Datum) und ob Handlungsbedarf besteht. Angebotsvorsorge, Ablehnungen, Bescheinigungen und medizinische Angaben sehen Sie bewusst nicht. Unter **Beschäftigte** sehen Sie die Stammdaten Ihres Bereichs.
 
-## 9. Jahresvorschau
+## 9. Jahresvorschau und Jahresplanung
 
-**Jahresvorschau** zeigt die anstehenden Maßnahmen je Monat und Bereich als **Zählwerte** – ohne Namen, Ablehnungen oder Vorsorgehistorie. Sie dient der Planung von Untersuchungstagen und ist auch für den internen Arbeitsschutz freigegeben. Gesetzliche Fälligkeiten bleiben unabhängig davon bestehen. Die bearbeitbare, abgestimmte Jahresplanung mit Terminen folgt in einer späteren Version.
+### 9.1 Jahresvorschau
+
+**Planung → Jahresvorschau** zeigt die anstehenden Maßnahmen je Monat und Bereich als **Zählwerte** – ohne Namen, Ablehnungen oder Vorsorgehistorie. Sie dient der Planung von Untersuchungstagen und ist auch für den internen Arbeitsschutz freigegeben. Gesetzliche Fälligkeiten bleiben unabhängig davon bestehen. Über **Zur Jahresplanung** gelangen Sie direkt in die bearbeitbare Planung.
+
+### 9.2 Jahresplanung – Überblick
+
+**Planung → Jahresplanung** enthält einen Plan je Kalenderjahr. Ein Plan besteht aus **Planeinträgen** – keine Personen, keine medizinischen Angaben:
+
+- **Praxistag:** ein Tag (optional mit Uhrzeit, Ort, Kapazität), an dem ein Betriebsarztdienst Vorsorge anbietet.
+- **Zeitfenster:** ein Zeitraum, in dem Vorsorge stattfinden soll, ohne festen Tag.
+- **Ersatztermin:** ein weiterer Tag, der einen bestehenden Praxistag ersetzt oder ergänzt (z. B. für Verhinderte).
+
+Jeder Eintrag kann auf einen **Standort**, einen **Bereich** und eine **Maßnahme** eingeschränkt werden; ohne Angabe gilt er für alle.
+
+Der Plan hat einen **Status** und einen **Stand** (Versionsnummer):
+
+| Status | Bedeutung |
+|---|---|
+| Entwurf | Die Personalabteilung bereitet den Plan vor. |
+| In Abstimmung | Betriebsarzt und Arbeitsschutz werden beteiligt; mindestens eine Zustimmung fehlt. |
+| Abgestimmt | Beide Beteiligten haben dem aktuellen Stand zugestimmt; die Freigabe ist möglich. |
+| Freigegeben | Die Personalabteilung hat den aktuellen Stand betrieblich freigegeben. |
+| Geändert | Ein freigegebener Plan wurde danach geändert; der geänderte Stand ist noch nicht wieder freigegeben. |
+
+Wurde einem Stand zugestimmt oder wurde er freigegeben, eröffnet die nächste Änderung automatisch einen **neuen Stand**. So bleibt nachvollziehbar, worauf sich jede Zustimmung bezieht.
+
+### 9.3 Planen (Personalabteilung)
+
+- **Jahresplan anlegen:** Kalenderjahr wählen. Je Jahr gibt es einen Plan.
+- **Eintrag anlegen:** Art, Dienst, Datum bzw. Zeitraum, optional Uhrzeit, Ort, Standort, Bereich, Maßnahme, Kapazität und ein organisatorischer Hinweis. Für Praxistage kann eine **Serie** angelegt werden (wöchentlich, alle zwei Wochen oder monatlich, 2 bis 52 Termine innerhalb des Planjahres).
+- **Ändern** und **Entfällt** (mit Grund) – entfallene Einträge bleiben sichtbar („Entfallene Einträge zeigen“).
+- **Aufteilen:** Ein Zeitfenster wird an einem Tag geteilt; bei einem Praxistag entsteht ein weiterer Tag, auf den ein Teil der Kapazität übergeht.
+- **Zusammenfassen:** Weitere Einträge derselben Art und desselben Dienstes gehen im gewählten Eintrag auf; die Kapazitäten werden addiert. Einträge mit Termin können nicht zusammengefasst werden.
+- **Ersatztermin:** legt einen Ersatztermin zum gewählten Praxistag an.
+- **Ansicht:** Liste, nach Monaten oder nach Quartalen.
+
+### 9.4 Fälligkeit, Planung und Durchführung
+
+Mit dem Recht „Aggregierte Planungsübersicht“ sehen Sie unter dem Plan je Monat getrennt:
+
+- **Fällig** – Vorsorgefälle mit Fälligkeit im Monat,
+- **Rechtzeitig abgedeckt** – davon mit Termin oder passendem Planeintrag vor der Fälligkeit; **davon terminiert** – mit Termin,
+- **Nicht abgedeckt**, **Praxistage**, **Plankapazität** und **Durchgeführt** (Quittierungen im Monat).
+
+Ein Planeintrag deckt einen Fall ab, wenn Dienst, Standort, Bereich und Maßnahme passen und der Eintrag zwischen Beginn des Vorlaufs der Maßnahme (frühestens heute) und der Fälligkeit liegt. Die Kapazität der Praxistage wird in der Reihenfolge der Fälligkeiten verteilt; in der Spalte Kapazität sehen Sie die voraussichtliche Auslastung („3 / 10“).
+
+Unter **Konflikte und Lücken** stehen – nur als Anzahl – Fälle ohne passenden Planeintrag, Fälle, für die die Kapazität nicht reicht, Termine nach der Fälligkeit und Fälle ohne zugeordneten Dienst. **Einplanen** öffnet einen vorbefüllten Eintrag (Zeitfenster bis zur frühesten Fälligkeit), den Sie anpassen können. Überfällige Fälle werden gesondert gezählt: Planen Sie sie direkt unter **Termine** ein.
+
+**Die Fälligkeiten selbst ändern sich durch den Plan nie.** Das System zeigt Lücken und Konflikte, es entscheidet nichts.
+
+### 9.5 Abstimmung und Freigabe
+
+1. **Abstimmung beginnen** (Personalabteilung) – der Plan geht in „In Abstimmung“.
+2. **Betriebsarzt** und **Arbeitsschutz** erklären mit ihrem eigenen Konto **Abstimmung erklären**: „Zugestimmt“ oder „Organisatorische Rückmeldung“ (dann mit kurzer Beschreibung), jeweils mit Datum.
+3. Findet die Abstimmung außerhalb von VAMIREO.hr statt (Besprechung, E-Mail, Telefon), erfasst die Personalabteilung sie mit **Externe Abstimmung erfassen**: beteiligte Person, Art der Abstimmung, Datum.
+4. **Freigeben** ist erst möglich, wenn beide Beteiligten dem Stand seit der letzten wesentlichen Änderung zugestimmt haben. Die Gründe, warum die Freigabe noch nicht möglich ist, stehen unter „Abstimmung“. Wer selbst mit dem eigenen Konto als Beteiligte zugestimmt hat, kann nicht freigeben (Vier-Augen-Prinzip).
+
+Sichtbar bleiben jederzeit: Beteiligte, Datum und Weg der Abstimmung, Stand, Freigabe mit Datum und Person sowie die **Änderungshistorie**.
+
+### 9.6 Änderungen nach der Freigabe
+
+Ein freigegebener Plan bleibt jederzeit änderbar; er steht dann auf „Geändert“.
+
+- Bei jeder Änderung können Sie angeben, ob sie **wesentlich** ist. Ohne Angabe gilt der Vorschlag des Systems: neue und entfallene Einträge, Aufteilen, Zusammenfassen sowie Änderungen an Art, Datum, Dienst, Standort, Bereich oder Maßnahme gelten als wesentlich; Uhrzeit, Ort, Kapazität und Hinweis nicht.
+- Nach einer **wesentlichen** Änderung ist vor der nächsten Freigabe eine erneute Zustimmung beider Beteiligten nötig. Nach einer unwesentlichen Änderung kann sofort erneut freigegeben werden.
+- **Dringende Einzelmaßnahmen werden nicht verzögert:** Einträge eines einmal freigegebenen Plans sind sofort nutzbar, auch wenn der geänderte Stand noch nicht wieder freigegeben ist. Termine für einzelne Personen legen Sie zudem jederzeit direkt unter **Termine** an.
+- **Unterjährige Neueinstellungen** und Profilwechsel erscheinen sofort in der Auswertung als Lücke und können ohne Warten auf den nächsten Jahresplan eingeplant werden.
+
+### 9.7 Termine aus dem Plan
+
+Nach der ersten Freigabe legt **Termin anlegen** zu einem Praxistag oder Ersatztermin einen Termin unter **Termine** an (Recht „Termine anlegen“ erforderlich). Ort ist der Ort des Eintrags, sonst der Standort. Personen ordnen Sie dort wie gewohnt zu.
+
+Ändern Sie danach Datum, Uhrzeit, Ort oder Dienst des Eintrags, wird der Termin mitgeändert. Sind Personen zugeordnet, ist ein Grund Pflicht; zu bereits übermittelten Schreiben entstehen **Änderungsmitteilungen als Entwurf** – es gibt keine stillschweigende Umbuchung. **Entfällt** sagt den Termin ab; zu übermittelten Schreiben entstehen Absagen als Entwurf. Eine Person wird nie automatisch auf einen anderen Termin umgebucht: Sagen Sie die alte Zuordnung ab und ordnen Sie die Person dem Ersatztermin zu.
+
+### 9.8 Vorschläge (Betriebsarzt, Arbeitsschutz, Bereichsleitung)
+
+Mit **Vorschlag einreichen** (oder **Vorschlag** an einem Eintrag) schlagen Sie einen neuen Eintrag, eine Änderung oder einen Entfall vor – mit organisatorischer Begründung, ohne Personen oder medizinische Inhalte. Die **Bereichsleitung** reicht Vorschläge nur für den eigenen Bereich ein und sieht nur ihre eigenen Vorschläge.
+
+Die Personalabteilung **entscheidet**: übernehmen und den Plan automatisch anpassen, als übernommen markieren (wenn sie den Plan selbst angepasst hat) oder nicht übernehmen (mit Begründung). Jede Entscheidung steht in der Änderungshistorie.
 
 ## 10. Termine und Schreiben
 
@@ -297,4 +375,5 @@ In der Ansicht eines freigegebenen Schreibens zeigt **QR-Code** den Zustand:
 - Jede fachliche Änderung und jedes Öffnen einer Fallakte wird protokolliert, ebenso das Abrufen eines freigegebenen Schreibens.
 - Schreiben enthalten keine Diagnosen oder Befunde. Gründe bei Storno, Rückläufer und Terminänderung sind rein organisatorisch.
 - Der QR-Code enthält keine personenbezogenen Daten, keine Anlässe und keine Zugangsberechtigung. Wer ihn scannt, sieht nur nach Anmeldung und nur als zuständiger Betriebsarzt etwas.
+- Die Jahresplanung enthält keine Personen. Abstimmungen, Rückmeldungen und Vorschläge sind rein organisatorisch.
 - Hochgeladen wird nur die arbeitgeberseitige Vorsorgebescheinigung. Versehentlich hochgeladene Befunde sofort als **Fehlablage entfernen** (4.3) – der Inhalt wird dabei gelöscht.

@@ -4,7 +4,7 @@
 |---|---|
 | Dokumentstatus | fortgeschrieben mit jeder Phase |
 | Stand | 14.12.2026 |
-| Aktueller Projektstatus | **Phase 3 – Mobile Quittierung und Bescheinigungen: umgesetzt als Version 0.3.0** (QR-Code je Schreiben als zufällige, nicht sprechende und sperrbare Kennung mit einstellbarer Gültigkeit; Kamera-Scanner in der Web-App, Referenzsuche und eigene Terminliste für Betriebsärzte; Quittierung je Anlass mit Schutz gegen Doppelabschluss; Upload der arbeitgeberseitigen Vorsorgebescheinigung mit Virenprüfung und Entfernen von Fehlablagen; aufbauend auf Phase 1 und 2). Automatisierte Tests bestanden, einschließlich LDAP und Kerberos gegen das Test-AD; Test-AD, SMTP-Testserver und die Kamera im Browser-Test sind **Simulationen** (siehe `TESTREPORT.md`). Nicht geprüft: Scan mit echten Smartphones und gedruckten Schreiben. Pflichtenheft v1.1 ist ein Entwurf zur fachlichen Freigabe; die mitgelieferten Textvorlagen sind Entwürfe. Nächste Phase: 4 – Anpassbare Jahresplanung. Die Anwendung ist **nicht produktionsbereit**. |
+| Aktueller Projektstatus | **Phase 4 – Anpassbare Jahresplanung: umgesetzt als Version 0.4.0** (Jahresplan je Kalenderjahr mit Praxistagen, Serien, Zeitfenstern und Ersatzterminen; Aufteilen und Zusammenfassen; Planstände mit Status Entwurf, in Abstimmung, abgestimmt, freigegeben, geändert; dokumentierte Abstimmung mit Betriebsarzt und Arbeitsschutz über eigenes Konto oder durch HR erfasst; Freigabe nur nach beiden Zustimmungen seit der letzten wesentlichen Änderung; Vorschläge von Betriebsarzt, Arbeitsschutz und Bereichsleitung; Änderungshistorie; aggregierte Auswertung von Fälligkeit, Planung und Durchführung mit Lücken und Konflikten; Termine aus dem Plan mit kontrollierter Änderungsmitteilung; aufbauend auf Phase 1 bis 3). Automatisierte Tests bestanden, einschließlich LDAP und Kerberos gegen das Test-AD; Test-AD, SMTP-Testserver und die Kamera im Browser-Test sind **Simulationen** (siehe `TESTREPORT.md`). Nicht geprüft: Scan mit echten Smartphones und gedruckten Schreiben. Pflichtenheft v1.1 ist ein Entwurf zur fachlichen Freigabe; die mitgelieferten Textvorlagen sind Entwürfe. Nächste Phase: 5 – Berichte, Exporte, Löschkonzept. Die Anwendung ist **nicht produktionsbereit**. |
 
 ## 1. Vorgehen
 
@@ -21,8 +21,8 @@
 | 1 | 0.1.0 | Grundausstattung; Stammdaten, Katalog, Fälle, Fristen, Angebote dokumentieren, Quittierung am Bildschirm, Dashboard, Bereichsstatus, Jahresvorschau (nur lesend, aggregiert), Erinnerungen, CSV-Import | A01–A06, A10, A14–A16, A17 (Fristseite), A20–A23, A27, A28 (Vorschau) | **umgesetzt** |
 | 2 | 0.2.0 | Termine (Ort, Dienst, Kapazität, Bündelung mehrerer Anlässe, Überschneidungen), Textvorlagen mit Variablen und Freigabe, PDF-Briefpapier, personalisierte PDFs, Einzel- und Serienversand nach Freigabe, Papierübergabe, Versandnachweis, Rückläufer als Klärfall, Änderungsmitteilungen und Absagen | A07, A08, A09, A11, A13, A17 (Termin), A25 | **umgesetzt** |
 | 3 | 0.3.0 | Mobile Quittierung: QR-Code je Einladung (nicht sprechende, widerrufbare Referenz), Kamera-Scanner in der App, Gültigkeitsdauer, gesperrte Codes; Upload der arbeitgeberseitigen Vorsorgebescheinigung mit Virenprüfung | A18 (mobil), A19 (QR), A20 (Scan), A21 (Einladung), A29 | **umgesetzt** |
-| 4 | 0.4.0 | Anpassbare Jahresplanung: Planstände, Vorschläge von Betriebsarzt, Arbeitsschutz und Bereichsleitung, dokumentierte Abstimmung, Freigabe, Änderungshistorie, Praxistage und Ersatztermine | A24, A25, A26 | geplant |
-| 5 | 0.5.0 | Berichte und Exporte (CSV/XLSX/PDF), Auszug der Vorsorgekartei beim Ausscheiden, Export für Behörden, Lösch- und Aufbewahrungskonzept, Betroffenenrechte, anlassbezogenes Lesen für Datenschutz | A12, A28 (Export) | geplant |
+| 4 | 0.4.0 | Anpassbare Jahresplanung: Planstände, Vorschläge von Betriebsarzt, Arbeitsschutz und Bereichsleitung, dokumentierte Abstimmung, Freigabe, Änderungshistorie, Praxistage und Ersatztermine | A24, A25 (Planseite), A26 | **umgesetzt** |
+| 5 | 0.5.0 | Berichte und Exporte (CSV/XLSX/PDF, auch Jahresplan), Auszug der Vorsorgekartei beim Ausscheiden, Export für Behörden, Lösch- und Aufbewahrungskonzept, Betroffenenrechte, anlassbezogenes Lesen für Datenschutz | A12, A28 (Export) | geplant |
 | 6 | 0.6.0 | Qualitätssicherung und Abnahme in der Umgebung des Auftraggebers (reales AD, SMTP, Geräte), Last- und Wiederherstellungstests | alle | geplant |
 
 „Später (KANN)“ laut Pflichtenheft §12, nicht Bestandteil des Erstauftrags ohne Freigabe: Mitarbeiterportal mit Rückmeldung, Kalenderintegration, HR-Stammdatenschnittstelle, weitere HR-Module.
@@ -88,6 +88,18 @@ Aus dem Abgleich mit den Technischen Anforderungen (Anforderungsmatrix §3) noch
 
 Nicht in 0.3.0: Test mit echten Smartphones und gedruckten Schreiben (Phase 6), Auszug bzw. Export der Bescheinigungen (Phase 5), Aufbewahrungsfristen (OE-05).
 
-## 6. Voraussetzungen vor Produktivbetrieb
+## 6. Phase 4 – Aufgaben (Version 0.4.0)
+
+| ID | Aufgabe | Ergebnis | Status |
+|---|---|---|---|
+| P4-01 | Datenmodell Jahresplan, Planeinträge, Vorschläge, Abstimmungen, Änderungshistorie; Rechte `plan.*` und Ergänzung der Standardrollen | `app/models/planning.py`, Migration `0004`, `app/authz/permissions.py` | erledigt |
+| P4-02 | Planstände und abgeleiteter Status; wesentliche Änderung mit Vorschlag des Systems und Entscheidung der Personalabteilung; Freigabe nur nach beiden Zustimmungen, Vier-Augen-Prinzip | `app/services/planning.py` | erledigt |
+| P4-03 | Praxistage, Serien, Zeitfenster, Ersatztermine, Aufteilen, Zusammenfassen, Entfall; Termine aus dem Plan über den Termindienst (Änderungsmitteilung, Absage) | `app/services/planning.py`, `app/api/internal/planning.py` | erledigt |
+| P4-04 | Vorschläge von Betriebsarzt, Arbeitsschutz, Bereichsleitung (Geltungsbereich), Entscheidung durch HR | ebd. | erledigt |
+| P4-05 | Aggregierte Auswertung: Fälligkeit, Abdeckung, Termine, Kapazität, Durchführung je Monat; Lücken, Kapazitätsengpässe, Termine nach Fälligkeit, Überschneidungen; Zeitfenster-Vorschlag | `planning.analyse` | erledigt |
+| P4-06 | Oberfläche Jahresplanung mit Listen-, Monats- und Quartalsansicht, Abstimmung, Vorschlägen, Historie; Navigation „Planung“ | `frontend/src/pages/hr/plan/` | erledigt |
+| P4-07 | Tests A24–A26, Rechte und Geltungsbereiche, Browser-Test mit axe, Dokumentation | `backend/tests/api/test_planning.py`, `e2e/tests/vorsorgeplanung.spec.ts`, `docs/` | erledigt |
+
+## 7. Voraussetzungen vor Produktivbetrieb
 
 Siehe `OFFENE_ENTSCHEIDUNGEN.md` und Pflichtenheft §12: tatsächliche Tätigkeitsprofile und Gefährdungsbeurteilungen, Vorsorgekatalog und Fristen mit Betriebsarzt und Arbeitsschutz, konkrete Rechte, Versandweg und Briefpapier, Prüfung und Freigabe der Textvorlagen, Aufbewahrungs- und Löschfristen, Importquelle und führende Personal-ID, Zugang externer Betriebsärzte, mobile Bereitstellung, Datenschutz-Folgenabschätzung.

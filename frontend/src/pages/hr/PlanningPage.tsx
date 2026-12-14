@@ -1,12 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { api } from "../../api/client";
+import { useAuth } from "../../auth/AuthContext";
 import type { PlanningData } from "../../api/types";
 import { monthLabel } from "../../components/format";
 import { ErrorAlert, Loading, SelectField } from "../../components/ui";
 
 /** Jahresvorschau (§7.1): nur aggregierte Zahlen je Monat und Bereich, keine Namen. */
 export function PlanningPage() {
+  const { can } = useAuth();
   const thisYear = new Date().getFullYear();
   const [year, setYear] = useState("");
   const [byMeasure, setByMeasure] = useState(false);
@@ -36,6 +39,11 @@ export function PlanningPage() {
             Personen werden hier nicht angezeigt.
           </p>
         </div>
+        {can("plan.read") && (
+          <Link className="btn primary" to="/jahresplanung">
+            Zur Jahresplanung
+          </Link>
+        )}
       </div>
       <div className="card">
         <div className="filter-bar">

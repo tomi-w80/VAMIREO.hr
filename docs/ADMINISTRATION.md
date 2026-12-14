@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.3.0 (Phase 3) |
+| Version | 0.4.0 (Phase 4) |
 | Stand | 14.12.2026 |
 | Umfang | Bereich sys: Benutzer, Rollen, Organisation, Verzeichnisdienst und Windows-Anmeldung, E-Mail-Versand, E-Mail-Vorlagen, Einstellungen, Audit-Protokoll, Systeminformationen, Info. Einrichtung der Fachrollen für Personalabteilung, Bereichsleitungen, Betriebsärzte und Arbeitsschutz. |
 
@@ -62,11 +62,13 @@ Jede Person sieht nur die Seiten, für die sie das Recht hat. Die Gruppe **Info*
 | Rolle | Zweck |
 |---|---|
 | Orga-Administrator | Benutzer, Rechte, Organisation, Anbindungen, Einstellungen, Audit lesen – kein Zugriff auf Vorsorgedaten |
-| Personalabteilung | Stammdaten, Katalog, Fristen, Angebote, Quittierung auf Nachweisgrundlage, Vorsorgekartei, hochgeladene Vorsorgebescheinigungen, Termine und Schreiben (einschließlich QR-Code sperren), Dashboard, Jahresvorschau, E-Mail-Vorlagen |
-| Bereichsleitung | Beschäftigte des eigenen Bereichs und nur der Handlungsstatus bei Pflichtvorsorge – keine Angebotsvorsorge, keine Ablehnungen, keine Bescheinigungen |
-| Betriebsarzt | Fälle des eigenen Betriebsarztdienstes quittieren und Folgedatum erfassen – am Arbeitsplatz oder mobil (QR-Code, Referenz, eigene Terminliste); Bescheinigung zur eigenen Quittierung hochladen, aber nicht abrufen |
-| Interner Arbeitsschutz | Katalog und Jahresvorschau ohne Personenbezug; niemals Quittierungsrechte |
-| Datenschutz | Katalog und Audit-Protokoll lesen und exportieren |
+| Personalabteilung | Stammdaten, Katalog, Fristen, Angebote, Quittierung auf Nachweisgrundlage, Vorsorgekartei, hochgeladene Vorsorgebescheinigungen, Termine und Schreiben (einschließlich QR-Code sperren), Dashboard, Jahresvorschau, Jahresplanung bearbeiten und freigeben, E-Mail-Vorlagen |
+| Bereichsleitung | Beschäftigte des eigenen Bereichs und nur der Handlungsstatus bei Pflichtvorsorge – keine Angebotsvorsorge, keine Ablehnungen, keine Bescheinigungen; Jahresplanung lesen und Vorschläge für den eigenen Bereich |
+| Betriebsarzt | Fälle des eigenen Betriebsarztdienstes quittieren und Folgedatum erfassen – am Arbeitsplatz oder mobil (QR-Code, Referenz, eigene Terminliste); Bescheinigung zur eigenen Quittierung hochladen, aber nicht abrufen; Jahresvorschau, Jahresplanung lesen, Vorschläge einreichen und als Betriebsarzt zustimmen |
+| Interner Arbeitsschutz | Katalog und Jahresvorschau ohne Personenbezug; Jahresplanung lesen, Vorschläge einreichen und als Arbeitsschutz zustimmen; niemals Quittierungsrechte |
+| Datenschutz | Katalog und Audit-Protokoll lesen und exportieren; Jahresplanung lesen (prüfbezogen) |
+
+**Seit 0.4.0 (Jahresplanung):** Das Update ergänzt die Standardrollen um die Rechte `plan.*` wie oben beschrieben; der Betriebsarzt erhält zusätzlich die aggregierte Planungsübersicht (nur Anzahlen). Die Ergänzung gilt für die Standardrollen auch dann, wenn Sie sie angepasst haben; vorhandene Rechte werden dabei nicht entfernt. Selbst angelegte Rollen werden nicht verändert – vergeben Sie die Rechte dort bei Bedarf selbst. Für Vorschläge der Bereichsleitung gilt der Geltungsbereich der Zuweisung (eigene Organisationseinheit). Die Rechte „Abstimmung als Betriebsarzt“ und „Abstimmung als Arbeitsschutz“ sollten nur Personen erhalten, die diese Funktion tatsächlich ausüben; wer selbst zustimmt, kann denselben Stand nicht freigeben.
 
 Einzelrechte und Tabelle nach Pflichtenheft §4: `ROLLEN_RECHTE.md`. Eigene Rollen lassen sich aus den Einzelrechten zusammenstellen.
 

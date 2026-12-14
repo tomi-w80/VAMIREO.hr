@@ -42,9 +42,11 @@ from app.models.letters import (
 from app.models.mail import EmailMessage, EmailTemplate, SmtpConfig
 from app.models.notifications import Notification
 from app.models.org import OrgUnit, OrgUnitMember
+from app.models.planning import AnnualPlan, PlanChange, PlanItem, PlanProposal, PlanReview
 
 __all__ = [
     "ActivityProfile",
+    "AnnualPlan",
     "Appointment",
     "AppointmentCase",
     "AppointmentChange",
@@ -75,6 +77,10 @@ __all__ = [
     "Offer",
     "OrgUnit",
     "OrgUnitMember",
+    "PlanChange",
+    "PlanItem",
+    "PlanProposal",
+    "PlanReview",
     "Permission",
     "ProfileMeasure",
     "Provider",

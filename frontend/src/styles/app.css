@@ -1680,3 +1680,30 @@ mark {
 .var-list code {
   user-select: all;
 }
+
+/* --------------------------------------------------------------------------- Jahresplanung (Phase 4) */
+.card.inset {
+  box-shadow: none;
+  border: 1px solid var(--border);
+  margin: 0;
+}
+.card.inset h3 {
+  margin-top: 0;
+}
+tr.group-row th {
+  background: var(--surface-2, var(--bg));
+  text-align: left;
+  font-weight: 600;
+}
+.plain-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.plain-list > li {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+}
+.block {
+  display: block;
+}

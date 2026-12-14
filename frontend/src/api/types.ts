@@ -781,3 +781,165 @@ export interface MailLogItem {
   related_type: string | null;
   can_retry: boolean;
 }
+
+// --------------------------------------------------------------------------- Jahresplanung (Phase 4)
+
+export type PlanStatus = "entwurf" | "in_abstimmung" | "abgestimmt" | "freigegeben" | "geaendert";
+export type PlanItemKind = "praxistag" | "zeitfenster" | "ersatztermin";
+export type PlanParty = "betriebsarzt" | "arbeitsschutz";
+
+export interface PlanListItem {
+  id: string;
+  year: number;
+  title: string;
+  status: PlanStatus;
+  revision: number;
+  released_revision: number | null;
+  released_at: string | null;
+  items: number;
+}
+
+export interface PlanItem {
+  id: string;
+  kind: PlanItemKind;
+  status: "aktiv" | "entfallen";
+  provider_id: string;
+  provider_name: string;
+  location_id: string | null;
+  location_name: string | null;
+  org_unit_id: string | null;
+  org_unit_name: string | null;
+  measure_id: string | null;
+  measure_label: string | null;
+  day_from: string;
+  day_to: string;
+  start_time: string | null;
+  end_time: string | null;
+  place: string | null;
+  capacity: number | null;
+  note: string | null;
+  series_id: string | null;
+  replaces_item_id: string | null;
+  appointment_id: string | null;
+  appointment_status: string | null;
+  version: number;
+}
+
+export interface PlanReview {
+  id: string;
+  revision: number;
+  party: PlanParty;
+  result: "zugestimmt" | "rueckmeldung";
+  channel: "konto" | "extern";
+  participant: string | null;
+  method: string | null;
+  reviewed_on: string;
+  comment: string | null;
+  recorded_by: string | null;
+  created_at: string;
+  current: boolean;
+}
+
+export interface PlanProposal {
+  id: string;
+  revision: number;
+  party: "betriebsarzt" | "arbeitsschutz" | "bereichsleitung";
+  kind: "neu" | "aenderung" | "entfall";
+  item_id: string | null;
+  org_unit_id: string | null;
+  org_unit_name: string | null;
+  proposed: Record<string, string | number | null>;
+  comment: string;
+  status: "offen" | "uebernommen" | "abgelehnt";
+  author: string | null;
+  created_at: string;
+  decided_by: string | null;
+  decided_at: string | null;
+  decision_note: string | null;
+  own: boolean;
+}
+
+export interface PlanChange {
+  id: string;
+  revision: number;
+  action: string;
+  item_id: string | null;
+  substantial: boolean;
+  summary: string;
+  before: Record<string, unknown> | null;
+  after: Record<string, unknown> | null;
+  reason: string | null;
+  actor: string | null;
+  created_at: string;
+}
+
+export interface PlanDetail {
+  id: string;
+  year: number;
+  title: string;
+  status: PlanStatus;
+  revision: number;
+  substantial_revision: number;
+  review_started_at: string | null;
+  released_revision: number | null;
+  released_at: string | null;
+  released_by: string | null;
+  approvals: { party: PlanParty; review: PlanReview | null }[];
+  release_blockers: string[];
+  items: PlanItem[];
+  reviews: PlanReview[];
+  proposals: PlanProposal[];
+  changes: PlanChange[];
+  can: {
+    manage: boolean;
+    release: boolean;
+    propose: boolean;
+    review_physician: boolean;
+    review_safety: boolean;
+    analysis: boolean;
+    appointments: boolean;
+  };
+  version: number;
+}
+
+export interface PlanChangeResult {
+  items: string[];
+  notices: string[];
+}
+
+export interface PlanMonth {
+  month: string;
+  due: number;
+  covered: number;
+  scheduled: number;
+  uncovered: number;
+  capacity: number;
+  items: number;
+  items_without_capacity: number;
+  performed: number;
+}
+
+export interface PlanGap {
+  month: string;
+  reason: "nicht_geplant" | "kapazitaet" | "termin_nach_faelligkeit" | "ohne_dienst";
+  count: number;
+  earliest_due: string;
+  provider_id: string | null;
+  provider_name: string | null;
+  location_id: string | null;
+  location_name: string | null;
+  measure_id: string;
+  measure_label: string;
+  suggested_from: string | null;
+  suggested_to: string | null;
+}
+
+export interface PlanAnalysis {
+  year: number;
+  today: string;
+  months: PlanMonth[];
+  gaps: PlanGap[];
+  overdue: number;
+  load: Record<string, number>;
+  overlaps: [string, string][];
+}

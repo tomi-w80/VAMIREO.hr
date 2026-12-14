@@ -154,3 +154,51 @@ export const ASSIGNMENT_STATUS: Record<string, string> = {
   wahrgenommen: "Wahrgenommen",
 };
 export const formatTime = (v: string | null | undefined) => (v ? `${v.slice(0, 5)} Uhr` : "");
+
+// --------------------------------------------------------------------------- Jahresplanung
+export const PLAN_STATUS: Record<string, { label: string; kind: Kind }> = {
+  entwurf: { label: "Entwurf", kind: "" },
+  in_abstimmung: { label: "In Abstimmung", kind: "warn" },
+  abgestimmt: { label: "Abgestimmt", kind: "ok" },
+  freigegeben: { label: "Freigegeben", kind: "ok" },
+  geaendert: { label: "Geändert", kind: "warn" },
+};
+export const PLAN_ITEM_KINDS: Record<string, string> = {
+  praxistag: "Praxistag",
+  zeitfenster: "Zeitfenster",
+  ersatztermin: "Ersatztermin",
+};
+export const PLAN_PARTIES: Record<string, string> = {
+  betriebsarzt: "Betriebsarzt",
+  arbeitsschutz: "Arbeitsschutz",
+  bereichsleitung: "Bereichsleitung",
+};
+export const PROPOSAL_KINDS: Record<string, string> = {
+  neu: "Neuer Eintrag",
+  aenderung: "Änderung",
+  entfall: "Entfall",
+};
+export const PROPOSAL_STATUS: Record<string, { label: string; kind: Kind }> = {
+  offen: { label: "Offen", kind: "warn" },
+  uebernommen: { label: "Übernommen", kind: "ok" },
+  abgelehnt: { label: "Nicht übernommen", kind: "" },
+};
+export const PLAN_GAP_REASONS: Record<string, string> = {
+  nicht_geplant: "Kein passender Planeintrag vor der Fälligkeit",
+  kapazitaet: "Kapazität der passenden Planeinträge reicht nicht",
+  termin_nach_faelligkeit: "Termin liegt nach der Fälligkeit",
+  ohne_dienst: "Kein Betriebsarztdienst zugeordnet",
+};
+export const PLAN_ACTIONS: Record<string, string> = {
+  angelegt: "Plan angelegt",
+  eintrag_angelegt: "Eintrag angelegt",
+  eintrag_geaendert: "Eintrag geändert",
+  eintrag_entfallen: "Eintrag entfallen",
+  eintrag_aufgeteilt: "Eintrag aufgeteilt",
+  eintraege_zusammengefasst: "Einträge zusammengefasst",
+  termin_angelegt: "Termin angelegt",
+  abstimmung_begonnen: "Abstimmung begonnen",
+  abstimmung: "Abstimmung",
+  freigegeben: "Freigabe",
+  vorschlag_entschieden: "Vorschlag entschieden",
+};

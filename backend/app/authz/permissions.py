@@ -79,6 +79,26 @@ CATALOG: tuple[PermissionDef, ...] = (
     _p("lettertemplate.release", "Vorlagen", "Textvorlagen fachlich freigeben", _SYS),
     _p("dashboard.read", "Übersicht", "Dashboard und Arbeitslisten der Personalabteilung"),
     _p("planning.aggregate", "Planung", "Aggregierte, organisatorische Planungsübersicht ohne Personenbezug", _SYS),
+    _p("plan.read", "Jahresplanung", "Jahresplan, Planeinträge, Abstimmungen und Änderungshistorie lesen", _SYS),
+    _p(
+        "plan.manage",
+        "Jahresplanung",
+        "Jahresplan bearbeiten, Vorschläge entscheiden, externe Abstimmung erfassen",
+        _SYS,
+    ),
+    _p(
+        "plan.release",
+        "Jahresplanung",
+        "Jahresplan betrieblich freigeben (nach Abstimmung mit beiden Beteiligten)",
+        _SYS,
+    ),
+    _p(
+        "plan.propose",
+        "Jahresplanung",
+        "Organisatorische Vorschläge zur Jahresplanung einreichen (Geltungsbereich: eigener Bereich)",
+    ),
+    _p("plan.review_physician", "Jahresplanung", "Abstimmung zur Jahresplanung als Betriebsarzt erklären", _SYS),
+    _p("plan.review_safety", "Jahresplanung", "Abstimmung zur Jahresplanung als Arbeitsschutz erklären", _SYS),
     _p("audit.read", "Protokoll", "Audit-Log lesen (Referenzen, keine Inhalte)", _SYS),
     _p("audit.export", "Protokoll", "Audit-Log exportieren", _SYS),
 )
@@ -154,6 +174,9 @@ DEFAULT_ROLES: tuple[RoleDef, ...] = (
                 "lettertemplate.release",
                 "dashboard.read",
                 "planning.aggregate",
+                "plan.read",
+                "plan.manage",
+                "plan.release",
             }
         ),
     ),
@@ -161,25 +184,34 @@ DEFAULT_ROLES: tuple[RoleDef, ...] = (
         "bereichsleitung",
         "Bereichsleitung",
         "Eigener Bereich: Beschäftigte und notwendiger Handlungsstatus bei Pflichtvorsorge, ohne Ablehnungen.",
-        frozenset({"catalog.read", "employee.read", "case.read_status"}),
+        frozenset({"catalog.read", "employee.read", "case.read_status", "plan.read", "plan.propose"}),
     ),
     RoleDef(
         "betriebsarzt",
         "Betriebsarzt",
         "Zugewiesene Vorsorgefälle des eigenen Dienstes: Durchführung quittieren und Folgedatum erfassen.",
-        frozenset({"catalog.read", "completion.confirm_physician"}),
+        frozenset(
+            {
+                "catalog.read",
+                "completion.confirm_physician",
+                "planning.aggregate",
+                "plan.read",
+                "plan.propose",
+                "plan.review_physician",
+            }
+        ),
     ),
     RoleDef(
         "arbeitsschutz",
         "Interner Arbeitsschutz",
         "Datensparsame Planungsrolle: Katalog und aggregierte Planung; niemals Quittierungsrechte.",
-        frozenset({"catalog.read", "planning.aggregate"}),
+        frozenset({"catalog.read", "planning.aggregate", "plan.read", "plan.propose", "plan.review_safety"}),
     ),
     RoleDef(
         "datenschutz",
         "Datenschutz",
         "Prüfbezogenes Lesen des Katalogs und der Protokolle; kein pauschaler Vollzugriff.",
-        frozenset({"catalog.read", "audit.read", "audit.export"}),
+        frozenset({"catalog.read", "audit.read", "audit.export", "plan.read"}),
     ),
 )
 

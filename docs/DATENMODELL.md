@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Stand | 14.12.2026 (Version 0.3.0, Migrationen `20261214_0001_phase1_basis`, `20261214_0002_phase2_schreiben`, `20261214_0003_phase3_qr_bescheinigungen`) |
+| Stand | 14.12.2026 (Version 0.4.0, Migrationen `20261214_0001_phase1_basis`, `20261214_0002_phase2_schreiben`, `20261214_0003_phase3_qr_bescheinigungen`, `20261214_0004_phase4_jahresplanung`) |
 | Quelle | `backend/app/models/` – bei Abweichungen gilt der Code |
 
 Alle Zeitpunkte als `timestamptz` (UTC), fachliche Daten (Fristen, Durchführungsdatum) als `date` in `Europe/Berlin`. Primärschlüssel sind UUIDs. Tabellen mit `version` nutzen optimistisches Sperren: Wer einen veralteten Stand speichert, erhält 409 und muss neu laden.
@@ -64,6 +64,18 @@ locations ─┼── employees ── employee_profiles ── activity_profil
 
 Grundausstattung: Schreiben nutzen die vorhandenen Felder von `email_messages` für den PDF-Anhang (`attachment_*`) und den fachlichen Bezug (`related_type = "letter"`, `related_id`). Die Organisationsdaten (Name, Anschrift, Kontakt) stehen in den Systemeinstellungen.
 
+### 2.4 Jahresplanung (Phase 4)
+
+| Tabelle | Inhalt | Wichtige Regeln |
+|---|---|---|
+| `annual_plans` | Jahresplan je Kalenderjahr (eindeutig): Bezeichnung, Status `entwurf`/`in_abstimmung`/`abgestimmt`/`freigegeben`/`geaendert`, Stand (`revision`), eingefrorener Stand (`frozen_revision`), Stand der letzten wesentlichen Änderung (`substantial_revision`), Beginn der Abstimmung, freigegebener Stand mit Zeitpunkt und Person, `version` | Status wird aus den Daten abgeleitet, nie frei gesetzt. Ist der aktuelle Stand eingefroren (Zustimmung oder Freigabe), eröffnet die nächste Änderung einen neuen Stand. |
+| `plan_items` | Planeintrag: Art `praxistag`/`zeitfenster`/`ersatztermin`, Status `aktiv`/`entfallen`, Dienst, optional Standort, Organisationseinheit, Maßnahme, Zeitraum (`day_from`/`day_to`), Uhrzeit, Ort, Kapazität, organisatorischer Hinweis, Serien-ID, ersetzter Eintrag, zugehöriger Termin (eindeutig), `version` | Keine Personen. Nur Zeitfenster dürfen mehrere Tage umfassen; Ersatztermine verweisen immer auf den ersetzten Eintrag. Entfallene Einträge bleiben erhalten. |
+| `plan_proposals` | Vorschlag: Beteiligte (`betriebsarzt`/`arbeitsschutz`/`bereichsleitung`), Art `neu`/`aenderung`/`entfall`, betroffener Eintrag, Organisationseinheit, vorgeschlagene Angaben (JSON, feste Felder), Begründung, Stand, Status `offen`/`uebernommen`/`abgelehnt`, Entscheidung mit Person, Zeitpunkt und Anmerkung | Organisatorische Inhalte; Felder der vorgeschlagenen Angaben sind serverseitig festgelegt. |
+| `plan_reviews` | Abstimmung: Stand, Beteiligte (`betriebsarzt`/`arbeitsschutz`), Ergebnis `zugestimmt`/`rueckmeldung`, Weg `konto`/`extern`, bei extern beteiligte Person und Art, Datum, Anmerkung, erfasst von | Wird nie geändert. Maßgeblich ist je Beteiligtem die jüngste Erklärung ab dem Stand der letzten wesentlichen Änderung. |
+| `plan_changes` | Änderungshistorie: Stand, Vorgang, Eintrag, wesentlich ja/nein, Beschreibung, vorher/nachher (geänderte Felder), Grund, Person, Zeitpunkt | Wird nie geändert. |
+
+Der Plan verändert keine Vorsorgefälle. Termine entstehen nur ausdrücklich über `appointments`; Änderungen eines Eintrags mit Termin laufen über den Termindienst (Änderungsmitteilung, Absage).
+
 ## 3. Datenflüsse
 
 1. **Profil freigeben / Person zuordnen / Maßnahme ändern** → Fallabgleich für alle betroffenen Personen (`app/services/cases.py`): neue Fälle anlegen, Konflikte markieren, wegfallende Fälle beenden, Fristen neu berechnen. Vor Freigabe oder Deaktivierung zeigt die Auswirkungsprüfung, wie viele Personen und Fälle betroffen sind.
@@ -74,6 +86,7 @@ Grundausstattung: Schreiben nutzen die vorhandenen Felder von `email_messages` f
 6. **Schreiben** → Vorschlagsliste (fällige Fälle ohne offenes Schreiben) → Entwurf je Person und Art → Prüfung → Freigabe (PDF eingefroren) → E-Mail über die Outbox oder dokumentierte Übergabe. Erst die Übermittlung legt den Angebotsnachweis an (Weg `email`, `papier` oder `persoenlich`) und löst die Neuberechnung aus. Endgültiger Versandfehler → Status `versandfehler`, Benachrichtigung; Rückläufer → Angebotsnachweis storniert, Neuberechnung.
 7. **Terminänderung/-absage** → Entwürfe zeigen den neuen Stand, freigegebene Schreiben gehen zurück in den Entwurf (QR-Code gesperrt), zu übermittelten Schreiben entsteht je Person eine Änderungsmitteilung bzw. Absage als Entwurf; deren Freigabe sperrt den QR-Code des ersetzten Schreibens.
 8. **Mobile Quittierung** → QR-Code bzw. Referenz → Server prüft Anmeldung, Betriebsarztrecht und Zuständigkeit des Dienstes je Anlass (sonst 404 wie unbekannt), beim QR-Code zusätzlich Gültigkeit (410) → Betriebsarzt wählt Anlässe einzeln aus → Quittierung je Anlass mit Herkunft `betriebsarzt_mobil` und Bezug zum Schreiben, alles oder nichts in einer Transaktion → Neuberechnung. Optional Bescheinigung hochladen → Virenprüfung → Status `vorhanden`.
+9. **Jahresplanung** → Einträge anlegen/ändern (Änderungshistorie, ggf. neuer Stand) → Abstimmung beginnen → Zustimmungen je Beteiligtem (eigenes Konto oder extern durch HR erfasst) → Freigabe durch HR, wenn beide dem Stand seit der letzten wesentlichen Änderung zugestimmt haben → „Termin anlegen“ erzeugt einen Termin; Änderung bzw. Entfall eines Eintrags mit Termin ändert bzw. sagt den Termin ab (Änderungsmitteilungen/Absagen als Entwurf). Die Auswertung liest Fälligkeiten, Terminzuordnungen und Quittierungen nur lesend und gibt Anzahlen aus.
 
 ## 4. Löschung und Aufbewahrung
 

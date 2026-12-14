@@ -5,6 +5,34 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [Unveröffentlicht]
 
+## [0.4.0] – 2026-12-14
+
+Phase 4 des Pflichtenhefts: **Anpassbare Jahresplanung**. **Nicht produktionsbereit.** Exporte (auch des Jahresplans) und Löschkonzept folgen in Phase 5; der Test in der Umgebung des Auftraggebers steht aus.
+
+### Hinzugefügt
+
+- **Jahresplanung** unter „Planung → Jahresplanung“, ein Plan je Kalenderjahr:
+  - Praxistage (auch als Serie: wöchentlich, alle zwei Wochen oder monatlich), Zeitfenster und Ersatztermine, jeweils mit Dienst und optional Standort, Bereich, Maßnahme und Kapazität.
+  - Einträge ändern, entfallen lassen, aufteilen und zusammenfassen; Ansicht als Liste, nach Monaten oder nach Quartalen.
+  - Planstatus Entwurf, in Abstimmung, abgestimmt, freigegeben und geändert, mit Stand (Versionsnummer) und vollständiger Änderungshistorie.
+- **Abstimmung und Freigabe:** Betriebsarzt und Arbeitsschutz stimmen mit dem eigenen Konto zu oder geben eine organisatorische Rückmeldung; alternativ erfasst die Personalabteilung eine externe Abstimmung (Person, Art, Datum). Die Freigabe ist erst nach Zustimmung beider Beteiligten möglich.
+- **Änderungen nach der Freigabe:** Jede Änderung kann als wesentlich oder unwesentlich eingestuft werden; ohne Angabe gilt ein Vorschlag des Systems. Nach wesentlichen Änderungen ist vor der nächsten Freigabe eine erneute Zustimmung nötig. Einträge eines freigegebenen Plans bleiben sofort nutzbar.
+- **Vorschläge** von Betriebsarzt, Arbeitsschutz und Bereichsleitung (nur für den eigenen Bereich); die Personalabteilung übernimmt sie in den Plan, markiert sie als übernommen oder lehnt sie mit Begründung ab.
+- **Auswertung** je Monat, getrennt nach Fälligkeit, rechtzeitiger Abdeckung, Terminen, Plankapazität und Durchführung, dazu Lücken, Kapazitätsengpässe, Termine nach der Fälligkeit und Überschneidungen – nur als Anzahlen. „Einplanen“ übernimmt eine Lücke als vorbefülltes Zeitfenster.
+- **Termine aus dem Plan:** Nach der ersten Freigabe legt „Termin anlegen“ zu einem Praxistag einen Termin an. Spätere Änderungen am Eintrag ändern den Termin mit; zu bereits übermittelten Schreiben entstehen Änderungsmitteilungen bzw. Absagen als Entwurf.
+- Die Jahresvorschau verweist direkt auf die Jahresplanung.
+
+### Geändert
+
+- Die Navigation fasst Jahresplanung und Jahresvorschau in der Gruppe „Planung“ zusammen.
+- Standardrollen erhalten beim Update zusätzliche Rechte (vorhandene Rechte bleiben unverändert, selbst angelegte Rollen werden nicht verändert): Personalabteilung bearbeitet und gibt frei; Betriebsarzt und Arbeitsschutz lesen, schlagen vor und stimmen ab; Bereichsleitung liest und schlägt für den eigenen Bereich vor; Datenschutz liest. Der Betriebsarzt erhält zusätzlich die aggregierte Planungsübersicht (nur Anzahlen).
+
+### Sicherheit
+
+- Sechs neue Rechte `plan.*`. Abstimmen kann nur, wer das Abstimmungsrecht der jeweiligen Rolle hat; externe Abstimmungen erfasst nur die Personalabteilung. Wer selbst zugestimmt hat, kann denselben Stand nicht freigeben.
+- Die Auswertung gibt keine Namen oder Personalnummern aus und ist nur mit der aggregierten Planungsübersicht abrufbar.
+- Neue Einträge im Audit-Protokoll für alle Vorgänge an Jahresplänen (`plan.*`).
+
 ## [0.3.0] – 2026-12-14
 
 Phase 3 des Pflichtenhefts: **Mobile Quittierung per QR-Code und Vorsorgebescheinigungen**. **Nicht produktionsbereit.** Freigegebene Jahresplanung, Exporte und Löschkonzept folgen in den Phasen 4 und 5; der Test mit echten Smartphones und gedruckten Schreiben steht aus.

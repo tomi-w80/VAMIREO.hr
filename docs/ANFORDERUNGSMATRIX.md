@@ -4,7 +4,7 @@
 |---|---|
 | Dokumentstatus | fortgeschrieben mit jeder Phase |
 | Stand | 14.12.2026 |
-| Implementierungsstand | Version 0.3.0 (Phase 3). Ergebnisse und Simulationskennzeichnung: `TESTREPORT.md`. **Nicht produktionsbereit.** |
+| Implementierungsstand | Version 0.4.0 (Phase 4). Ergebnisse und Simulationskennzeichnung: `TESTREPORT.md`. **Nicht produktionsbereit.** |
 | Grundlagen | Pflichtenheft v1.1 (fachlich), Technische Anforderungen VAMIREO 1.3 (Repository VAMIREO.sys, technisch) |
 
 ## Lesehilfe
@@ -29,7 +29,8 @@
 | §7 | Änderungsmitteilungen und Absagen nach Terminänderung | P2-06 | getestet |
 | §7 | Angebote und Veranlassungen dokumentieren, Rückmeldung, Storno | P1-08 | getestet |
 | §7 | Erinnerungen 90/60/30 Tage, Überfälligkeit, Wochenübersicht | P1-13 | umgesetzt |
-| §7.1 | Anpassbare, freigegebene Jahresplanung | Phase 4 | offen (Jahresvorschau ohne Personenbezug vorhanden, P1-12, getestet) |
+| §7.1 | Anpassbare, freigegebene Jahresplanung: Planstände, Praxistage, Serien, Zeitfenster, Ersatztermine, Aufteilen/Zusammenfassen, Abstimmung mit Betriebsarzt und Arbeitsschutz, Freigabe, Änderungshistorie, Vorschläge, Fälligkeit/Plan/Durchführung getrennt, Konflikte; Jahresvorschau | P4-01 bis P4-07, P1-12 | getestet; Abdeckungsregel fachlich zu bestätigen (OE-24) |
+| §7.1 | Export des Jahresplans (PDF/CSV/XLSX) | Phase 5 | offen |
 | §7.2 | Mobile Quittierung per QR-Code | Phase 3 | getestet (API; Browser mit simulierter Kamera); Scan mit echten Smartphones offen (Phase 6) |
 | §8.1 | PDF-Briefpapier je Organisationseinheit/Standort, Layout, Virenprüfung | P2-03 | getestet |
 | §8.2 | Textvorlagen mit Variablen, Fassungen, Freigabe, AMR-5.1-Checkliste | P2-02 | getestet |
@@ -68,9 +69,9 @@
 | A21 | Drei Anlässe, zwei durchgeführt | getestet |
 | A22 | Andere Rollen können nicht quittieren | getestet (Oberfläche, API; der Import enthält keine Quittierung) |
 | A23 | HR-Nachweis und Berichtigung mit Verlauf | getestet |
-| A24 | Abgestimmte und freigegebene Jahresplanung | offen (Phase 4) |
-| A25 | Termin hinter gesetzlicher Fälligkeit | getestet für Einzeltermine; Jahresplanung Phase 4 |
-| A26 | Neueinstellung nach Freigabe der Planung | offen (Phase 4) |
+| A24 | Abgestimmte und freigegebene Jahresplanung | getestet (API und Browser) |
+| A25 | Termin hinter gesetzlicher Fälligkeit | getestet (Einzeltermine und Jahresplanung) |
+| A26 | Neueinstellung nach Freigabe der Planung | getestet |
 | A27 | Quittierung ohne Bescheinigung | getestet |
 | A28 | Export Jahresplan für Arbeitsschutz | offen (Phase 5) |
 | A29 | QR-Code ersetzt oder widerrufen | getestet |

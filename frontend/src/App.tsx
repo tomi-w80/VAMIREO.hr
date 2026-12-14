@@ -31,6 +31,13 @@ import { LocationsPage, ProvidersPage } from "./pages/hr/catalog/ProvidersPage";
 // Software-Info und Handbuch enthalten umfangreiche Texte und werden erst bei Bedarf geladen.
 const SoftwareInfoPage = lazy(() => import("./pages/info/SoftwareInfoPage"));
 const HandbookPage = lazy(() => import("./pages/info/HandbookPage"));
+// Jahresplanung (Phase 4) als eigenes Bundle
+const AnnualPlansPage = lazy(() =>
+  import("./pages/hr/plan/AnnualPlansPage").then((m) => ({ default: m.AnnualPlansPage })),
+);
+const AnnualPlanPage = lazy(() =>
+  import("./pages/hr/plan/AnnualPlanPage").then((m) => ({ default: m.AnnualPlanPage })),
+);
 // Termine und Schreiben (Phase 2) als eigenes Bundle
 const LettersPage = lazy(() =>
   import("./pages/hr/letters/LettersPage").then((m) => ({ default: m.LettersPage })),
@@ -368,6 +375,26 @@ export function App() {
           element={
             <Guard perm="planning.aggregate">
               <PlanningPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="jahresplanung"
+          element={
+            <Guard perm="plan.read">
+              <Suspense fallback={<Loading />}>
+                <AnnualPlansPage />
+              </Suspense>
+            </Guard>
+          }
+        />
+        <Route
+          path="jahresplanung/:id"
+          element={
+            <Guard perm="plan.read">
+              <Suspense fallback={<Loading />}>
+                <AnnualPlanPage />
+              </Suspense>
             </Guard>
           }
         />

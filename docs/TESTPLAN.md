@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.3.0 (Phase 3) |
+| Version | 0.4.0 (Phase 4) |
 | Stand | 14.12.2026 |
 | Bezug | Pflichtenheft v1.1 §11 (Abnahmekriterien A01–A29), Technische Anforderungen VAMIREO 1.3 §13 |
 | Ergebnisse | `TESTREPORT.md` |
@@ -107,8 +107,9 @@ Vor jedem neuen Lauf muss der Stack mit frischer Datenbank starten, weil der Adm
 | A21 | Einladung mit drei Anlässen, nur zwei durchgeführt: zwei einzeln quittiert, dritter offen, getrennte Fristen | `test_mobile.py::test_a21_three_occasions_two_done` | A | 3 |
 | A22 | Andere Rollen dürfen nicht quittieren | `test_authorization.py::test_only_hr_and_physician_may_confirm`, `::test_admin_role_cannot_receive_completion_rights`, E2E `vorsorge.spec.ts` | A, E | 1 |
 | A23 | HR mit Nachweis, Berichtigung mit Verlauf | `test_cases.py::test_hr_confirmation_requires_evidence`, `::test_physician_confirmation_is_idempotent_and_corrections_keep_history`, `::test_physician_cannot_correct_hr_entries_and_no_medical_fields` | A | 1 |
-| A24, A26 | Jahresplanung, Neueinstellung nach Freigabe | – | – | 4 |
-| A25 | Termin hinter gesetzlicher Fälligkeit: Fälligkeit unverändert, Hinweis, Alternative möglich | `test_letters.py::test_a25_appointment_after_due_date_warns_and_alternative` (Jahresplanung: Phase 4) | A | 2 |
+| A24 | Beteiligte, Stand, Datum, Freigabe und Planhistorie sichtbar | `test_planning.py::test_a24_status_participants_release_and_history`, `::test_substantial_change_needs_new_agreement`, `::test_feedback_blocks_release_and_four_eyes`, E2E `vorsorgeplanung.spec.ts` | A, E | 4 |
+| A26 | Unterjährige Neueinstellung nach Planfreigabe rechtzeitig einplanbar | `test_planning.py::test_a26_new_hire_planned_without_waiting` | A | 4 |
+| A25 | Termin hinter gesetzlicher Fälligkeit: Fälligkeit unverändert, Hinweis, Alternative möglich | `test_letters.py::test_a25_appointment_after_due_date_warns_and_alternative`; Jahresplanung: `test_planning.py::test_a25_moved_practice_day_conflict_and_timely_alternative` | A | 2, 4 |
 | A27 | Quittierung ohne Bescheinigung | `test_cases.py::test_physician_next_date_earlier_wins`, E2E `vorsorge.spec.ts` | A, E | 1 |
 | A28 | Export Jahresplan | – | – | 5 |
 | A29 | QR-Code ersetzt oder widerrufen: alter Code nicht quittierbar, autorisierte Suche möglich | `test_mobile.py::test_a29_revoked_code_not_usable_but_search_works`, `::test_a29_cancel_and_expiry_block_code`, E2E `vorsorgemobil.spec.ts` | A, E | 3 |
@@ -172,6 +173,18 @@ Vor jedem neuen Lauf muss der Stack mit frischer Datenbank starten, weil der Adm
 | Erkennung von Link, App-Format und fremden Inhalten; Normalisierung der Referenz | `qr.test.ts` |
 | Barrierefreiheit der mobilen Ansichten (Smartphone-Format, hell und dunkel) | axe in `vorsorgemobil.spec.ts` |
 
+### 6.3 Ergänzende Tests Phase 4
+
+| Prüfung | Testfall |
+|---|---|
+| Rollen und Geltungsbereiche: nur HR bearbeitet und gibt frei; Abstimmung nur für die eigene Rolle; externe Abstimmung nur HR; Auswertung nur mit Planungsübersicht; Vorschläge der Bereichsleitung nur für den eigenen Bereich, nur eigene sichtbar | `test_planning.py::test_roles_and_scopes` |
+| Vorschläge übernehmen (mit Planänderung) und mit Begründung ablehnen; keine zweite Entscheidung | `test_planning.py::test_proposals_taken_over_or_declined` |
+| Kapazitätsengpass und Überschneidung werden angezeigt | `test_planning.py::test_capacity_gap_and_overlap` |
+| Serien nur im Planjahr, Ersatztermin nur mit ersetztem Eintrag, Aufteilen, Zusammenfassen | `test_planning.py::test_series_split_merge_and_validation` |
+| Termine erst nach der ersten Freigabe, nur mit Terminrecht; Entfall sagt den Termin ab | `test_planning.py::test_appointments_only_after_first_release_and_drop_cancels` |
+| Auswertung ohne Namen oder Personalnummern | `test_planning.py::test_a25_moved_practice_day_conflict_and_timely_alternative` |
+| Barrierefreiheit der Jahresplanung (Entwurf, Betriebsarzt, freigegeben, dunkel) | axe in `vorsorgeplanung.spec.ts` |
+
 ## 7. Nicht automatisiert / ausstehend
 
 - Nachweis gegen das Active Directory und den Mailserver des Auftraggebers (R).
@@ -184,3 +197,4 @@ Vor jedem neuen Lauf muss der Stack mit frischer Datenbank starten, weil der Adm
 - Lasttests: nicht geplant, bis der Auftraggeber Mengengerüste nennt.
 - Scan gedruckter Schreiben mit echten Smartphones (Android, iOS) und Kamera-Apps; Lesbarkeit des QR-Codes auf dem Briefpapier des Auftraggebers (manuell, Phase 6).
 - Bescheinigungsfotos echter Geräte (Größe, Ausrichtung) (manuell).
+- Jahresplanung mit realem Mengengerüst (Anzahl Fälle, Standorte, Praxistage) und fachliche Prüfung der Abdeckungsregel durch Personalabteilung und Betriebsarzt (manuell, OE-24).

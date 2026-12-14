@@ -88,7 +88,20 @@ export const WORK_NAV: NavEntry[] = [
     perm: "completion.confirm_physician",
     match: (p) => p.startsWith("/betriebsarzt/") || p.startsWith("/q/"),
   },
-  { to: "/planung", label: "Jahresvorschau", icon: "calendar", perm: "planning.aggregate" },
+  {
+    id: "planung",
+    label: "Planung",
+    icon: "calendar",
+    items: [
+      {
+        to: "/jahresplanung",
+        label: "Jahresplanung",
+        perm: "plan.read",
+        match: (p) => p.startsWith("/jahresplanung/"),
+      },
+      { to: "/planung", label: "Jahresvorschau", perm: "planning.aggregate" },
+    ],
+  },
 ];
 
 /** Systembereich „sys“: Verwaltung und Konfiguration (keine fachlichen Rechte, CLAUDE.md Regel 5). */

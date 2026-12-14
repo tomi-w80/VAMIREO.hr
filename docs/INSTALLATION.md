@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.3.0 (Phase 3) |
+| Version | 0.4.0 (Phase 4) |
 | Stand | 14.12.2026 |
 | Status | Grundinstallation für Test- und Abnahmeumgebungen. **Nicht für den Produktivbetrieb freigegeben.** Backup-, Restore-, Update- und Deinstallationsskripte folgen in Phase 6. |
 

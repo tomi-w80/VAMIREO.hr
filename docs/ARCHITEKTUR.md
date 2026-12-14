@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Stand | 14.12.2026 (Version 0.3.0) |
+| Stand | 14.12.2026 (Version 0.4.0) |
 | Grundlage | `PFLICHTENHEFT_VAMIREO_hr.md` (fachlich, v1.1) und „Technische Anforderungen VAMIREO“ (Repository VAMIREO.sys, `TECHNISCHE_ANFORDERUNGEN_VAMIREO.md`, Fassung 1.3) |
 | Vorlage | Grundausstattung aus VAMIREO.recruiting 0.5.5 übernommen (TA-Z01) |
 
@@ -77,6 +77,7 @@ Schichten wie in der Vorlage: dünne Router (`app/api/internal`) → Autorisieru
 | Bescheinigungen | `app/services/certificates.py` | Upload (Virenprüfung vor Formatprüfung, PDF/JPEG/PNG, 10 MB), Status `vorhanden`, protokollierter Abruf nur mit `certificate.manage`, Fehlablage entfernen (Inhalt löschen). |
 | Mobile Quittierung | `app/api/internal/physician.py` | QR-Auflösung, Referenzsuche, Tagesliste eigener Termine; Bestätigung je Anlass (1–20 in einer Transaktion, alles oder nichts) über `completions.confirm(mobile=True)` mit Bezug zum Schreiben. |
 | Schreiben | `app/services/letters.py` | Vorschlagsliste, Entwürfe je Person und Art, Prüfung (A08), Freigabe mit Einfrieren von PDF/Betreff/Text (A11), E-Mail über die Outbox mit PDF-Anhang, Papierübergabe, Rückläufer (A09), Storno, Änderungsmitteilungen nach Terminänderung. Erst die Übermittlung dokumentiert das Angebot beim Fall (`offers`), ein Rückläufer storniert es wieder. |
+| Jahresplanung | `app/services/planning.py`, `app/api/internal/planning.py` | Jahresplan je Kalenderjahr mit Planeinträgen (Praxistag, Zeitfenster, Ersatztermin), Serien, Aufteilen, Zusammenfassen, Entfall. Status wird aus den Daten abgeleitet (Beginn der Abstimmung, Zustimmungen seit der letzten wesentlichen Änderung, freigegebener Stand); ein eingefrorener Stand (Zustimmung oder Freigabe) wird bei der nächsten Änderung fortgeschrieben. Vorschläge mit Geltungsbereich, externe Abstimmung durch HR, Vier-Augen-Prinzip bei der Freigabe. Auswertung nur lesend und aggregiert: Abdeckung eines Falls, wenn Dienst, Standort, Bereich und Maßnahme passen und der Eintrag zwischen Vorlaufbeginn (frühestens heute) und Fälligkeit liegt; Kapazität wird in der Reihenfolge der Fälligkeiten verteilt. Termine nur über `appointments.py`. |
 | Erinnerungen | `app/services/reminders.py` | Täglich 06:43 Uhr: eine zusammengefasste Benachrichtigung je zuständiger Person (Erinnerungsstufen, neu überfällige Fälle, fehlgeschlagene Zustellungen), montags zusätzlich eine E-Mail mit Zählwerten. Texte ohne Namen und Anlässe. |
 
 **Geltungsbereiche:** `global` oder `org_unit` (Organisationseinheit einschließlich untergeordneter Einheiten). Betriebsärztliche Konten sehen Fälle nicht über einen Geltungsbereich, sondern über die Mitgliedschaft im zuständigen Dienst (`provider_members`, mit Ende der Beauftragung `valid_until`). Objekte außerhalb des Geltungsbereichs antworten mit 404.

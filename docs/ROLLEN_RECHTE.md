@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Stand | 14.12.2026 (Version 0.3.0) |
+| Stand | 14.12.2026 (Version 0.4.0) |
 | Grundlage | Pflichtenheft §4; Technische Anforderungen VAMIREO §7 |
 | Quelle im Code | `backend/app/authz/permissions.py` (Rechtekatalog und Standardrollen), `backend/app/authz/policy.py` (Geltungsbereiche) |
 | Status | Vorschlag. Die konkrete Sichtbarkeit wird vor Einführung mit Datenschutz und ggf. Interessenvertretung freigegeben (Pflichtenheft §4, `OFFENE_ENTSCHEIDUNGEN.md` OE-02). |
@@ -48,7 +48,13 @@ Objekte außerhalb des Geltungsbereichs werden behandelt, als gäbe es sie nicht
 | `completion.confirm_physician` | Objekt | Betriebsarzt: Durchführung zugewiesener Fälle quittieren, Folgedatum erfassen – auch mobil über QR-Code, Referenz und eigene Terminliste; Bescheinigung zur eigenen Quittierung hochladen (nicht abrufen) |
 | `certificate.manage` | Objekt | Hochgeladene arbeitgeberseitige Vorsorgebescheinigungen hochladen, ansehen (protokolliert) und als Fehlablage entfernen |
 | `dashboard.read` | Objekt | Dashboard und Arbeitslisten |
-| `planning.aggregate` | System | Jahresvorschau ohne Personenbezug |
+| `planning.aggregate` | System | Jahresvorschau und Auswertung der Jahresplanung ohne Personenbezug (nur Anzahlen) |
+| `plan.read` | System | Jahresplan, Planeinträge, Abstimmungen und Änderungshistorie lesen; Vorschläge anderer nur mit `plan.manage` oder einem Abstimmungsrecht |
+| `plan.manage` | System | Jahresplan anlegen und bearbeiten, Vorschläge entscheiden, externe Abstimmung erfassen; Termine aus dem Plan zusätzlich mit `appointment.manage` |
+| `plan.release` | System | Jahresplan betrieblich freigeben – nur nach Zustimmung beider Beteiligten, nicht für einen Stand, dem man selbst zugestimmt hat |
+| `plan.propose` | Objekt | Organisatorische Vorschläge einreichen; bei Geltungsbereich Organisationseinheit nur für diese Einheit |
+| `plan.review_physician` | System | Abstimmung zum Jahresplan als Betriebsarzt erklären und als Betriebsarzt vorschlagen |
+| `plan.review_safety` | System | Abstimmung zum Jahresplan als Arbeitsschutz erklären und als Arbeitsschutz vorschlagen |
 | `appointment.read` | System | Termine und Belegung einsehen (Personen nur im Rahmen von `case.read`) |
 | `appointment.manage` | System | Termine anlegen, ändern, absagen; Fälle zuordnen (zusätzlich `case.manage` für den Fall) |
 | `letter.manage` | Objekt | Schreiben als Entwurf anlegen, Vorschau, Papierübergabe erfassen |
@@ -75,7 +81,10 @@ Die Rollen werden bei der Installation angelegt und können unter sys → Rollen
 | Mobile Quittierung (QR-Code, Referenz, eigene Terminliste) | – | – | – | – | ja, eigene Dienste | – |
 | Bescheinigung als Datei | – | – | hochladen, ansehen, Fehlablage entfernen | – | hochladen zur eigenen Quittierung | – |
 | Dashboard | – | – | ja | – | – | – |
-| Jahresvorschau (aggregiert) | – | – | ja | – | – | ja |
+| Jahresvorschau und Planungsauswertung (aggregiert) | – | – | ja | – | ja | ja |
+| Jahresplanung lesen | – | ja (prüfbezogen) | ja | ja | ja | ja |
+| Jahresplanung bearbeiten | – | – | ja | Vorschläge eigener Bereich | Vorschläge, Abstimmung | Vorschläge, Abstimmung |
+| Jahresplanung betrieblich freigeben | – | – | ja | – | – | – |
 | Audit-Protokoll | lesen | lesen, exportieren | – | – | – | – |
 | E-Mail-Vorlagen | – | – | ja | – | – | – |
 | Termine | – | – | ja | – | eigene Termine (Tagesliste, nur Anlässe des eigenen Dienstes) | – |
@@ -83,7 +92,7 @@ Die Rollen werden bei der Installation angelegt und können unter sys → Rollen
 | Textvorlagen und Briefpapier | – | – | ja | – | – | – |
 | Versandprotokoll (nur technisch, Schreiben maskiert) | ja (`system.smtp.manage`) | – | – | – | – | – |
 
-„später“: im Pflichtenheft vorgesehen, in 0.3.0 noch nicht umgesetzt (Vorschlagsfunktionen, prüfbezogenes und anlassbezogen protokolliertes Lesen für Datenschutz, Jahresplanung mit Abstimmung, Exporte). Siehe `ENTWICKLUNGSPLAN.md`.
+„später“: im Pflichtenheft vorgesehen, in 0.4.0 noch nicht umgesetzt (Vorschläge zum Katalog, prüfbezogenes und anlassbezogen protokolliertes Lesen für Datenschutz, Exporte). Siehe `ENTWICKLUNGSPLAN.md`.
 
 ## 5. Durchsetzung
 
@@ -91,4 +100,5 @@ Die Rollen werden bei der Installation angelegt und können unter sys → Rollen
 - Quittierungsrechte gelten für alle Zugangswege gleich (Oberfläche, Sammelbearbeitung, Import, direkter API-Aufruf). Der CSV-Import kann keine Durchführungen anlegen.
 - Die Ansicht „Status meines Bereichs“ gibt serverseitig nur die oben genannten Felder aus; Ablehnungen und Bescheinigungen sind auch über direkte Aufrufe nicht erreichbar (A10).
 - Das Öffnen einer Fallakte wird im Audit-Protokoll festgehalten (`case.viewed`).
+- Jahresplanung: Abstimmungen über das eigene Konto nur mit dem Abstimmungsrecht der jeweiligen Rolle; externe Abstimmungen erfasst nur `plan.manage`. Vorschläge der Bereichsleitung zu einer anderen Einheit werden wie unbekannte Einträge beantwortet (404). Die Auswertung enthält nur Anzahlen; Namen und Personalnummern sind auch über direkte Aufrufe nicht erreichbar (`tests/api/test_planning.py`).
 - QR-Code und Referenz sind keine Zugangsberechtigung: Auflösung nur nach Anmeldung mit `completion.confirm_physician`; ein Schreiben ist nur sichtbar, wenn mindestens ein Anlass zu einem Dienst gehört, dem das Konto (noch) zugeordnet ist – sonst dieselbe Antwort wie bei einem unbekannten Code (A19). Sichtbar sind nur die Anlässe des eigenen Dienstes. Jede Auflösung und Referenzsuche wird protokolliert (`qr.resolved`, `letter.looked_up`).

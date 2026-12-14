@@ -98,6 +98,7 @@ export function HomePage() {
       label: "Vorsorgefälle meiner Dienste quittieren",
       perm: "completion.confirm_physician",
     },
+    { to: "/jahresplanung", label: "Jahresplanung abstimmen und Vorschläge einreichen", perm: "plan.read" },
     { to: "/planung", label: "Jahresvorschau der anstehenden Maßnahmen", perm: "planning.aggregate" },
     { to: "/katalog/massnahmen", label: "Maßnahmenkatalog", perm: "catalog.read" },
   ].filter((q) => can(q.perm));
