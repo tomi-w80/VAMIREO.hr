@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { useRef, useState, type FormEvent } from "react";
 import { api } from "../api/client";
 import { useAction } from "../api/hooks";
@@ -106,7 +107,42 @@ export function AccountPage() {
           </>
         )}
       </section>
+      <MailPreferences />
     </>
+  );
+}
+
+/** Benachrichtigungen zusätzlich per E-Mail, je Art (TA-M08). */
+function MailPreferences() {
+  const prefs = useQuery({
+    queryKey: ["notification-mail"],
+    queryFn: () => api.get<{ type: string; label: string; enabled: boolean }[]>("/notification-mail"),
+  });
+  const save = useAction(
+    (b: { type: string; enabled: boolean }) => api.put("/notification-mail", b),
+    [["notification-mail"]],
+  );
+  if (!prefs.data?.length) return null;
+  return (
+    <section className="card">
+      <h2 id="benachrichtigungen">Benachrichtigungen per E-Mail</h2>
+      <p className="muted">
+        Zusätzlich zur Glocke. Die E-Mail enthält nur einen Hinweis und eine Referenz, keine Namen oder
+        Anlässe.
+      </p>
+      <ErrorAlert error={save.error} />
+      {prefs.data.map((p) => (
+        <label key={p.type} className="check">
+          <input
+            type="checkbox"
+            checked={p.enabled}
+            disabled={save.isPending}
+            onChange={(e) => save.mutate({ type: p.type, enabled: e.target.checked })}
+          />{" "}
+          {p.label}
+        </label>
+      ))}
+    </section>
   );
 }
 

@@ -186,6 +186,13 @@ export interface SystemSettings {
   branding_primary_color: string;
   app_base_url: string;
   organization_name: string;
+  organization_short_name: string;
+  organization_street: string;
+  organization_postal_code: string;
+  organization_city: string;
+  organization_phone: string;
+  organization_email: string;
+  organization_website: string;
   release_mail_enabled: boolean;
   app_links: AppLinkSetting[];
   reminder_digest_enabled: boolean;
@@ -459,6 +466,7 @@ export interface CaseStatusItem {
   due_date: string | null;
   light: Light | null;
   action_required: boolean;
+  appointment_day: string | null;
 }
 export interface BulkResult {
   done: number;
@@ -470,6 +478,8 @@ export interface DashboardData {
   kpis: { key: string; label: string; count: number }[];
   lights: Record<string, number>;
   employee_clarifications: number;
+  letters_drafts: number | null;
+  letters_failed: number | null;
 }
 export interface PlanningData {
   start: string;
@@ -506,4 +516,213 @@ export interface PhysicianCase {
   status: string;
   due_date: string | null;
   completions: PhysicianCompletion[];
+}
+
+// --------------------------------------------------------------------------- Termine und Schreiben
+
+export interface AppointmentWarning {
+  code: string;
+  text: string;
+  case_id: string | null;
+}
+export interface AppointmentListItem {
+  id: string;
+  provider_id: string;
+  provider_name: string;
+  day: string;
+  start_time: string | null;
+  end_time: string | null;
+  place: string;
+  location_name: string | null;
+  capacity: number | null;
+  status: "geplant" | "verschoben" | "abgesagt";
+  assigned: number;
+  warnings: AppointmentWarning[];
+}
+export interface Assignment {
+  id: string;
+  case_id: string;
+  employee_id: string;
+  employee_name: string;
+  personnel_number: string;
+  measure_title: string;
+  type: MeasureType;
+  due_date: string | null;
+  status: string;
+  status_changed_at: string;
+}
+export interface AppointmentChange {
+  kind: string;
+  before: Record<string, string | number | null>;
+  after: Record<string, string | number | null> | null;
+  reason: string | null;
+  changed_at: string;
+  changed_by_name: string | null;
+}
+export interface AppointmentDetail extends AppointmentListItem {
+  note: string | null;
+  version: number;
+  assignments: Assignment[];
+  hidden_assignments: number;
+  changes: AppointmentChange[];
+  letters: LetterListItem[];
+}
+export interface LetterListItem {
+  id: string;
+  reference: string;
+  employee_id: string;
+  employee_name: string;
+  personnel_number: string;
+  kind: string;
+  channel: "email" | "papier";
+  status: string;
+  appointment_id: string | null;
+  appointment_text: string | null;
+  response_by: string | null;
+  batch_id: string | null;
+  measures: string[];
+  created_at: string;
+  released_at: string | null;
+  sent_at: string | null;
+  handed_over_on: string | null;
+  failure_note: string | null;
+}
+export interface LetterDetail extends LetterListItem {
+  version: number;
+  cases: {
+    case_id: string;
+    measure_title: string;
+    type: MeasureType;
+    due_date: string | null;
+    offer_id: string | null;
+  }[];
+  to_address: string | null;
+  email_subject: string | null;
+  email_body: string | null;
+  letterhead_id: string | null;
+  template_version_id: string | null;
+  template_label: string | null;
+  supersedes_id: string | null;
+  appointment_before: string | null;
+  send_attempt: number;
+  mail_status: string | null;
+  handover_note: string | null;
+  cancel_reason: string | null;
+  has_pdf: boolean;
+}
+export interface LetterCheck {
+  problems: string[];
+  warnings: string[];
+  subject: string;
+  body: string;
+  template_label: string | null;
+  letterhead_name: string | null;
+}
+export interface Suggestion {
+  case_id: string;
+  employee_id: string;
+  employee_name: string;
+  personnel_number: string;
+  org_unit_name: string | null;
+  location_name: string | null;
+  measure_title: string;
+  type: MeasureType;
+  due_date: string | null;
+  light: Light;
+  provider_id: string | null;
+  provider_name: string | null;
+  has_email: boolean;
+  has_address: boolean;
+  appointment_text: string | null;
+}
+export interface DraftsResult {
+  letters: string[];
+  batch_id: string | null;
+  skipped: { case_id: string; reason: string }[];
+  warnings: string[];
+}
+export interface BatchItem {
+  letter_id: string;
+  reference: string;
+  employee_name: string;
+  ok: boolean;
+  status: string;
+  message: string;
+}
+export interface TemplateListItem {
+  id: string;
+  kind: string;
+  name: string;
+  measure_id: string | null;
+  measure_title: string | null;
+  location_id: string | null;
+  location_name: string | null;
+  active: boolean;
+  released_number: number | null;
+  released_at: string | null;
+  has_draft: boolean;
+}
+export interface TemplateVersion {
+  id: string;
+  number: number;
+  status: "entwurf" | "freigegeben" | "ersetzt";
+  pdf_body: string;
+  email_subject: string;
+  email_body: string;
+  release_checklist: Record<string, boolean>;
+  released_at: string | null;
+  released_by_name: string | null;
+  created_at: string;
+  version: number;
+}
+export interface TemplateDetail extends TemplateListItem {
+  versions: TemplateVersion[];
+  used: number;
+}
+export interface NamedLabel {
+  name: string;
+  label: string;
+}
+export interface LetterSettings {
+  sender_name: string;
+  sender_contact: string;
+  response_contact: string;
+  response_days: number;
+}
+export interface Letterhead {
+  id: string;
+  name: string;
+  valid_from: string | null;
+  valid_until: string | null;
+  org_unit_id: string | null;
+  location_id: string | null;
+  sha256: string;
+  size: number;
+  page_count: number;
+  address_left: number;
+  address_top: number;
+  margin_left: number;
+  margin_right: number;
+  first_top: number;
+  first_bottom: number;
+  follow_top: number;
+  follow_bottom: number;
+  follow_page: "seite2" | "seite1" | "keine";
+  active: boolean;
+  created_at: string;
+  version: number;
+}
+export interface MailLogItem {
+  id: string;
+  created_at: string;
+  status: string;
+  audience: string;
+  to_masked: string;
+  subject: string;
+  template_key: string;
+  attempts: number;
+  last_error: string | null;
+  sent_at: string | null;
+  related_type: string | null;
+  can_retry: boolean;
 }

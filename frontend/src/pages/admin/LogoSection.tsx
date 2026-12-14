@@ -5,7 +5,7 @@ import { useAction } from "../../api/hooks";
 import type { SystemSettings } from "../../api/types";
 import { useAuth } from "../../auth/AuthContext";
 import { Logo } from "../../components/Logo";
-import { Alert, ErrorAlert, useConfirm } from "../../components/ui";
+import { Alert, ErrorAlert, Field, fieldError, useConfirm } from "../../components/ui";
 
 /** Logos unter sys → Organisation. Gleiche Berechtigung wie bisher. */
 export function LogoSection() {
@@ -18,8 +18,71 @@ export function LogoSection() {
   if (!can("system.settings.manage") || !s.data) return null;
   return (
     <>
+      <AddressCard key={s.data.version} settings={s.data} />
       <LogoCard custom={s.data.logo_custom} />
     </>
+  );
+}
+
+const ADDRESS_FIELDS = [
+  ["organization_name", "Name"],
+  ["organization_short_name", "Kurzname"],
+  ["organization_street", "Straße und Hausnummer"],
+  ["organization_postal_code", "Postleitzahl"],
+  ["organization_city", "Ort"],
+  ["organization_phone", "Telefon"],
+  ["organization_email", "E-Mail"],
+  ["organization_website", "Website"],
+] as const;
+type AddressKey = (typeof ADDRESS_FIELDS)[number][0];
+
+/** Stammdaten der Organisation (TA-O01): Absenderzeile der Schreiben, Kopfzeile, E-Mails. */
+function AddressCard({ settings }: { settings: SystemSettings }) {
+  const { refresh } = useAuth();
+  const [f, setF] = useState<Record<AddressKey, string>>(
+    Object.fromEntries(ADDRESS_FIELDS.map(([k]) => [k, settings[k]])) as Record<AddressKey, string>,
+  );
+  const [saved, setSaved] = useState(false);
+  const save = useAction((body: object) => api.put("/admin/settings", body), [["settings"]]);
+  return (
+    <section className="card">
+      <h2>Organisation</h2>
+      <p className="muted">Erscheint in der Kopfzeile, in E-Mails und als Absenderzeile der PDF-Schreiben.</p>
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          setSaved(false);
+          const ok = await save.mutateAsync({ version: settings.version, values: f }).then(
+            () => true,
+            () => false,
+          );
+          if (ok) {
+            setSaved(true);
+            void refresh();
+          }
+        }}
+      >
+        <ErrorAlert error={save.error} />
+        {saved && <Alert kind="ok">Gespeichert.</Alert>}
+        <div className="grid grid-2">
+          {ADDRESS_FIELDS.map(([key, label]) => (
+            <Field
+              key={key}
+              label={label}
+              value={f[key]}
+              required={key === "organization_name"}
+              error={fieldError(save.error, key)}
+              onChange={(e) => setF({ ...f, [key]: e.target.value })}
+            />
+          ))}
+        </div>
+        <div className="row end">
+          <button className="btn primary" type="submit" disabled={save.isPending}>
+            Speichern
+          </button>
+        </div>
+      </form>
+    </section>
   );
 }
 

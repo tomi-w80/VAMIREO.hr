@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.1.0 (Phase 1) |
+| Version | 0.2.0 (Phase 2) |
 | Stand | 14.12.2026 |
 | Bezug | Pflichtenheft v1.1 §11 (Abnahmekriterien A01–A29), Technische Anforderungen VAMIREO 1.3 §13 |
 | Ergebnisse | `TESTREPORT.md` |
@@ -90,20 +90,25 @@ Vor jedem neuen Lauf muss der Stack mit frischer Datenbank starten, weil der Adm
 | A04 | Einladung zur Pflichtvorsorge ist keine Teilnahme | `test_cases.py::test_offer_for_mandatory_care_is_not_participation`, `test_deadlines.py::test_mandatory_invitation_is_not_participation`, E2E `vorsorge.spec.ts` | A, U, E | 1 |
 | A05 | Kürzere ärztliche Folgefrist gilt | `test_deadlines.py::test_shorter_physician_date_wins_longer_does_not_extend`, `test_cases.py::test_physician_next_date_earlier_wins` | U, A | 1 |
 | A06 | Profilwechsel: neue Fälle, Nachweise erhalten, alte beendet | `test_cases.py::test_profile_change_creates_new_cases_ends_old_and_keeps_evidence` | A | 1 |
-| A07–A09, A11, A13 | Serienversand, Pflichtvariablen, Rückläufer, historische PDFs, Termine | – | – | 2 |
+| A07 | Serienversand an fünf Personen: fünf PDFs, Nachweis je Person | `test_letters.py::test_a07_series_to_five_people_separate_pdfs` (SMTP-Testserver: Simulation), E2E `vorsorgeschreiben.spec.ts` | A, E | 2 |
+| A08 | Fehlende Pflichtvariable oder Adresse blockiert, Übergabe möglich | `test_letters.py::test_a08_missing_address_blocks_but_handover_possible`, `::test_a08_missing_variable_blocks`, E2E `vorsorgeschreiben.spec.ts` (Papierweg) | A, E | 2 |
+| A09 | Versandfehler/Rückläufer: Klärfall, kontrollierter erneuter Versand | `test_letters.py::test_a09_failure_keeps_clarification_and_controlled_resend` (Simulation) | A | 2 |
+| A11 | Vorlage/Briefpapier geändert: historisches PDF unverändert | `test_letters.py::test_a11_released_pdf_unchanged_after_template_change`, E2E `vorsorgeschreiben.spec.ts` | A, E | 2 (Aufbewahrungsdauer: Phase 5) |
+| A13 | Zwei Anlässe in einem Termin, getrennt verwaltet | `test_letters.py::test_a13_two_occasions_one_appointment` | A | 2 |
 | A10 | Bereichsleitung: kein fremder Bereich, keine Ablehnungen | `test_authorization.py::test_area_lead_sees_only_own_unit_and_only_status`, `::test_area_lead_status_excludes_offer_measures` (Exporte: Phase 5) | A | 1 (teilweise) |
 | A12 | Ausscheiden | `test_cases.py::test_leaving_employee_ends_cases` (Auszug und Löschprozess: Phase 5) | A | 1 (teilweise) |
 | A14 | Unbekannte Historie → Klärfall | `test_deadlines.py::test_unknown_history_is_clarification_not_fiction`, `test_cases.py::test_unknown_history_becomes_clarification` | U, A | 1 |
 | A15 | Individueller Fall ohne Profil | `test_cases.py::test_individual_case_requires_reason` | A | 1 |
 | A16 | Administrator ohne HR-Rolle sieht keine Kartei | `test_authorization.py::test_admin_without_business_role_has_no_access_to_records`, E2E `phase1.spec.ts`, `vorsorge.spec.ts` | A, E | 1 |
-| A17 | Abgesagte Pflichtvorsorge bleibt sichtbar | `test_deadlines.py::test_mandatory_declined_keeps_action_required` (überschrittene Termine: Phase 2) | U | 1 (teilweise) |
+| A17 | Abgesagte Pflichtvorsorge bzw. abgesagter Termin: Handlungsbedarf bleibt, keine Fristverlängerung | `test_deadlines.py::test_mandatory_declined_keeps_action_required`, `test_letters.py::test_a17_cancelled_appointment_keeps_action_needed` | U, A | 1, 2 |
 | A18 | Betriebsarzt quittiert nur zugewiesene Fälle | `test_authorization.py::test_physician_sees_only_cases_of_own_provider`, E2E `vorsorge.spec.ts` (QR-Code: Phase 3) | A, E | 1 (ohne QR) |
 | A19 | Fremde Praxis oder unberechtigte Rolle: keine Offenlegung | `test_authorization.py::test_physician_sees_only_cases_of_own_provider` (QR ohne Anmeldung: Phase 3) | A | 1 (ohne QR) |
 | A20 | Kein Doppelabschluss | `test_cases.py::test_physician_confirmation_is_idempotent_and_corrections_keep_history` (Mehrfachscan: Phase 3) | A | 1 (ohne QR) |
 | A21 | Drei Anlässe in einer Einladung | – | – | 2/3 |
 | A22 | Andere Rollen dürfen nicht quittieren | `test_authorization.py::test_only_hr_and_physician_may_confirm`, `::test_admin_role_cannot_receive_completion_rights`, E2E `vorsorge.spec.ts` | A, E | 1 |
 | A23 | HR mit Nachweis, Berichtigung mit Verlauf | `test_cases.py::test_hr_confirmation_requires_evidence`, `::test_physician_confirmation_is_idempotent_and_corrections_keep_history`, `::test_physician_cannot_correct_hr_entries_and_no_medical_fields` | A | 1 |
-| A24–A26 | Jahresplanung, Terminverschiebung, Neueinstellung nach Freigabe | – | – | 2/4 |
+| A24, A26 | Jahresplanung, Neueinstellung nach Freigabe | – | – | 4 |
+| A25 | Termin hinter gesetzlicher Fälligkeit: Fälligkeit unverändert, Hinweis, Alternative möglich | `test_letters.py::test_a25_appointment_after_due_date_warns_and_alternative` (Jahresplanung: Phase 4) | A | 2 |
 | A27 | Quittierung ohne Bescheinigung | `test_cases.py::test_physician_next_date_earlier_wins`, E2E `vorsorge.spec.ts` | A, E | 1 |
 | A28 | Export Jahresplan | – | – | 5 |
 | A29 | QR-Code ersetzt oder widerrufen | – | – | 3 |
@@ -139,6 +144,20 @@ Vor jedem neuen Lauf muss der Stack mit frischer Datenbank starten, weil der Adm
 | Zugriff auf Fallakte wird ohne Personendaten protokolliert | `test_authorization.py::test_case_detail_access_is_audited_without_personal_data` |
 | Fristberechnung: Monatsende, sensibilisierende Stoffe, Altbestand | `test_deadlines.py` (13 Fälle) |
 
+### 6.1 Ergänzende Tests Phase 2
+
+| Prüfung | Testfall |
+|---|---|
+| Standardvorlagen sind Entwürfe; Freigabe der Angebotsvorlage nur mit AMR-5.1-Bestätigung; freigegebene Fassung unveränderlich | `test_letters.py::test_default_templates_are_drafts_and_amr51_is_confirmed` |
+| Unbekannte Variablen und Skripte in Vorlagen werden abgewiesen | `test_letters.py::test_template_rejects_unknown_variables_and_scripts`, `test_lettertext.py` |
+| Terminänderung erzeugt Änderungsmitteilung zu übermittelten Schreiben | `test_letters.py::test_appointment_change_creates_change_notice` |
+| Bereichsleitung hat keinen Zugriff auf Schreiben und Vorlagen | `test_letters.py::test_area_manager_cannot_access_letters_or_templates` |
+| Versandprotokoll maskiert Schreiben für die Administration (TA-M06) | `test_letters.py::test_mail_log_masks_letters_for_admins` |
+| E-Mail je Benachrichtigungsart (TA-M08) | `test_letters.py::test_notification_mail_preference` |
+| Briefpapier: Upload, Vorschau, Layoutgrenzen; EICAR abgewiesen und nicht gespeichert; ungültige PDFs; Scanner nicht erreichbar | `test_letterheads.py` (ClamAV) |
+| Jeder neue Endpunkt nutzt das passende Recht | `test_policy_coverage.py::test_phase2_endpoints_use_matching_permissions` |
+| Menüpunkte „Termine und Schreiben“ nur mit Recht sichtbar | `nav.test.ts` |
+
 ## 7. Nicht automatisiert / ausstehend
 
 - Nachweis gegen das Active Directory und den Mailserver des Auftraggebers (R).
@@ -146,4 +165,6 @@ Vor jedem neuen Lauf muss der Stack mit frischer Datenbank starten, weil der Adm
 - App-Installation auf Android, iOS/iPadOS und Windows/macOS (TA-W04, manuell).
 - Backup, Wiederherstellung, Update, Deinstallation (TA-B05, TA-B06): Skripte fehlen noch (Phase 6).
 - Schwachstellenscan der laufenden Anwendung mit OWASP ZAP (TA-X07): vor der Freigabe.
+- Druck der Schreiben auf dem Briefpapier des Auftraggebers und Lage des Anschriftfelds im Fensterumschlag (manuell).
+- Versand von Schreiben über den Mailserver des Auftraggebers, Größe der Anhänge (R).
 - Lasttests: nicht geplant, bis der Auftraggeber Mengengerüste nennt.

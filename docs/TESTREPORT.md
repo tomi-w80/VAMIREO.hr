@@ -2,10 +2,10 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.1.0 (Phase 1) |
+| Version | 0.2.0 (Phase 2) |
 | Stand | 14.12.2026 |
 | Testplan | `TESTPLAN.md` |
-| Gesamtbewertung | Alle ausgeführten automatisierten Tests bestanden. **Nicht produktionsbereit:** Phasen 2 bis 6 stehen aus, der Nachweis in der Umgebung des Auftraggebers fehlt. |
+| Gesamtbewertung | Alle ausgeführten automatisierten Tests bestanden. **Nicht produktionsbereit:** Phasen 3 bis 6 stehen aus, der Nachweis in der Umgebung des Auftraggebers fehlt. |
 
 ## 1. Ausführungsumgebung
 
@@ -16,6 +16,7 @@ Die Tests liefen am 14.12.2026 in einer Entwicklungsumgebung (Linux-Container), 
 | Python | 3.12.3 |
 | PostgreSQL | **16.15** (lokal); vorgesehen und in der CI eingesetzt ist 17. Abweichung nur in diesem Lauf. |
 | Redis | 7.0.15 |
+| ClamAV | 1.4 im Container `clamav/clamav:1.4` (lokal und in der CI); Prüfung mit der EICAR-Testdatei |
 | Test-AD | Samba 4.19.5 als AD und Kerberos-KDC im Container `vamireo-hr-test-ad` – **Simulation** |
 | SMTP | lokaler Testserver (`tests/smtp_server.py`) mit eigener Test-CA – **Simulation** |
 | Browser | Chromium (Chrome for Testing 158), Playwright 1.63.0, @axe-core/playwright 4.14.1 |
@@ -26,14 +27,15 @@ Die Tests liefen am 14.12.2026 in einer Entwicklungsumgebung (Linux-Container), 
 | Prüfung | Ergebnis |
 |---|---|
 | Backend Lint (`ruff check`, `ruff format --check`) | bestanden |
-| Backend Typprüfung (`mypy app`, 92 Dateien) | bestanden |
-| Backend-Tests (pytest, `HR_TEST_REQUIRE_LDAP=1`) | **148 bestanden**, 0 fehlgeschlagen, 0 übersprungen |
+| Backend Typprüfung (`mypy app`, 103 Dateien) | bestanden |
+| Backend-Tests (pytest, `HR_TEST_REQUIRE_LDAP=1`, `HR_TEST_REQUIRE_CLAMAV=1`) | **171 bestanden**, 0 fehlgeschlagen, 0 übersprungen |
 | davon LDAP und Windows-Anmeldung gegen das Test-AD | 33 bestanden – **Simulation** |
-| davon SMTP gegen den Testserver | 9 bestanden – **Simulation** |
+| davon SMTP gegen den Testserver | 13 bestanden (9 Grundausstattung, 4 Schreiben) – **Simulation** |
+| davon Virenprüfung gegen ClamAV | 4 bestanden (EICAR wird abgewiesen und nicht gespeichert; Scanner nicht erreichbar → Upload abgelehnt) |
 | Frontend Lint (ESLint, Prettier), Typprüfung (tsc), Build | bestanden |
-| Frontend-Tests (Vitest) | **15 bestanden** in 4 Dateien (inkl. 3 Kontrasttests der Navigationsfarbe) |
-| End-to-End (Playwright, Chromium) | **9 bestanden**, 0 fehlgeschlagen |
-| Barrierefreiheit (axe, WCAG 2.2 AA) | 11 Seitenzustände im hellen und 3 im dunklen Modus ohne Befund |
+| Frontend-Tests (Vitest) | **16 bestanden** in 4 Dateien (inkl. 3 Kontrasttests der Navigationsfarbe, Sichtbarkeit der Menüpunkte „Termine und Schreiben“ je Recht) |
+| End-to-End (Playwright, Chromium) | **10 bestanden**, 0 fehlgeschlagen |
+| Barrierefreiheit (axe, WCAG 2.2 AA) | 22 Seitenzustände im hellen und 7 im dunklen Modus ohne Befund |
 | `npm audit --omit=dev --audit-level=high` | 0 Schwachstellen |
 | `pip-audit` | keine bekannten Schwachstellen |
 | Image-Bau und Trivy-Scan | **nicht ausgeführt** (lokal; Teil der CI) |
@@ -47,12 +49,15 @@ Die Tests liefen am 14.12.2026 in einer Entwicklungsumgebung (Linux-Container), 
 | `tests/unit/test_deadlines.py` | 13 | bestanden |
 | `tests/unit/test_kerberos_keytab.py` | 4 | bestanden |
 | `tests/unit/test_ldap_tls.py` | 2 | bestanden |
+| `tests/unit/test_lettertext.py` | 4 | bestanden |
 | `tests/api/test_admin.py` | 18 | bestanden |
 | `tests/api/test_auth_local.py` | 12 | bestanden |
 | `tests/api/test_authorization.py` | 10 | bestanden |
 | `tests/api/test_cases.py` | 21 | bestanden |
+| `tests/api/test_letterheads.py` | 4 | bestanden (ClamAV) |
+| `tests/api/test_letters.py` | 14 | bestanden (4 davon mit SMTP-Testserver: Simulation) |
 | `tests/api/test_mail.py` | 9 | bestanden (Simulation) |
-| `tests/api/test_policy_coverage.py` | 5 | bestanden |
+| `tests/api/test_policy_coverage.py` | 6 | bestanden |
 | `tests/api/test_release_notes.py` | 7 | bestanden |
 | `tests/api/test_smoke.py` | 3 | bestanden |
 | `tests/ldap/test_ldap.py` | 19 | bestanden (Simulation) |
@@ -71,16 +76,29 @@ Die Tests liefen am 14.12.2026 in einer Entwicklungsumgebung (Linux-Container), 
 | Windows-Anmeldung ohne Einrichtung nicht sichtbar und nicht erreichbar | bestanden |
 | Handbuch: Suche, Sprung zum Abschnitt, Druckansicht; Logo unter Organisation | bestanden |
 | Vorsorgeablauf: Person, Profil, Veranlassung, ärztliche Quittierung, Jahresvorschau ohne Personenbezug, dunkler Modus (A04, A16, A18, A22, A27) | bestanden |
+| Schreiben: Textvorlage freigeben, Termin anlegen, Entwurf aus der Vorschlagsliste, Freigabe, Papierübergabe, eingefrorenes PDF abrufbar; Textvorlagen, Briefpapier, Termine und Schreiben im dunklen Modus (A07, A08, A11) | bestanden |
 
 ## 3. Abnahmetests (Pflichtenheft §11)
 
 | Nr. | Ergebnis |
 |---|---|
-| A01, A02, A03, A04, A05, A06, A14, A15, A16, A22, A23, A27 | bestanden (automatisiert) |
-| A10, A12, A17, A18, A19, A20 | teilweise bestanden: der in Phase 1 umgesetzte Teil ist getestet; Exporte, Löschprozess, Termine und QR-Code folgen (siehe Testplan §4) |
-| A07, A08, A09, A11, A13, A21, A24, A25, A26, A28, A29 | nicht ausgeführt – Funktion noch nicht umgesetzt (Phasen 2 bis 5) |
+| A01, A02, A03, A04, A05, A06, A13, A14, A15, A16, A17, A22, A23, A25, A27 | bestanden (automatisiert) |
+| A07, A08, A09 | bestanden (automatisiert); E-Mail-Versand gegen den SMTP-Testserver – **Simulation**, Nachweis mit dem Mailserver des Auftraggebers steht aus |
+| A11 | bestanden für „historisches PDF unverändert abrufbar“; „solange zulässig“ hängt vom Löschkonzept ab (Phase 5, OE-05) |
+| A10, A12, A18, A19, A20 | teilweise bestanden: der umgesetzte Teil ist getestet; Exporte, Löschprozess und QR-Code folgen (siehe Testplan §4) |
+| A21, A24, A26, A28, A29 | nicht ausgeführt – Funktion noch nicht umgesetzt (Phasen 3 bis 5) |
 
 ## 4. Während der Phase gefundene und behobene Mängel
+
+### Phase 2 (0.2.0)
+
+| Mangel | Behebung |
+|---|---|
+| Links auf hellgrauem Hintergrund (Zeilen-Hover) mit Kontrast 4,34:1 (axe: `color-contrast`) | Eigene Linkfarbe `#1a62c0` im hellen Design (≥ 5,1:1 auf allen hellen Flächen) |
+| EICAR innerhalb eines PDF-Rahmens wurde nicht erkannt, weil die Formatprüfung vor der Virenprüfung lief | Erst Virenprüfung, dann Formatprüfung; Test lädt die Testdatei unverändert hoch |
+| Hauptbundle der Oberfläche über 500 kB | Seiten „Termine und Schreiben“ werden beim Aufruf nachgeladen |
+
+### Phase 1 (0.1.0)
 
 | Mangel | Behebung |
 |---|---|
@@ -94,5 +112,7 @@ Die Tests liefen am 14.12.2026 in einer Entwicklungsumgebung (Linux-Container), 
 - Nachweis gegen das Active Directory, den Kerberos-Bereich und den Mailserver des Auftraggebers.
 - App-Installation auf echten Geräten (TA-W04).
 - Backup, Wiederherstellung, Update, Deinstallation (Phase 6).
+- Druck der Papierschreiben auf echtem Briefpapier und Fensterumschlag (Lage des Anschriftfelds) beim Auftraggeber.
+- Virenprüfung mit aktuellen Signaturen im Netz des Auftraggebers (freshclam oder Spiegel, OE-07).
 - OWASP-ZAP-Scan und Rechteprüfung je Endpunkt vor der Freigabe (TA-X07).
 - Bekannter Mangel ohne Auswirkung auf die Anwendung: `mypy` über die Testdateien meldet ein Typproblem in `tests/conftest.py` (Hilfsattribut für TOTP-Geheimnisse). Die CI prüft nur `app`.

@@ -92,6 +92,7 @@ Für Rollen mit Zugriff auf Vorsorgedaten (Personalabteilung, Betriebsarzt) ist 
 - Baum aus Gesellschaften, Einrichtungen, Fachbereichen und Abteilungen (z. B. Kita, Verwaltung, Metall, Holz, Pflege, Küche). Zirkelbezüge werden abgewiesen. Beschäftigte werden diesen Einheiten zugeordnet; Bereichsleitungen erhalten ihre Rolle mit Geltungsbereich „Organisationseinheit“.
 - Mitglieder mit Funktion (verantwortlich, Stellvertretung, zuständig, Mitarbeiter) dienen der Übersicht; Rechte entstehen daraus nicht.
 - **Logo der Anwendung** (Recht `system.settings.manage`): erscheint oben links in der Kopfzeile. PNG, JPEG oder WebP; der Inhalt wird geprüft. **Entfernen** stellt das VAMIREO-Logo wieder her. Das VAMIREO.hr-Logo bleibt unabhängig davon in Software-Info, Handbuch und als App-Symbol sichtbar.
+- **Name und Anschrift des Unternehmens** (Recht `system.settings.manage`): Name, Kurzname, Straße, PLZ, Ort, Telefon, E-Mail und Website. Name, Straße, PLZ und Ort bilden die Rücksendeangabe über dem Anschriftfeld aller PDF-Schreiben. Fehlt die Anschrift, enthält die Rücksendeangabe nur den Namen.
 - Standorte (für Beschäftigte und Untersuchungsorte) pflegt die Personalabteilung unter **Katalog → Standorte**, nicht hier.
 
 ## 5. Verzeichnisdienst (LDAP/Active Directory)
@@ -224,7 +225,12 @@ Optional lässt sich in der `.env` mit `HR_KERBEROS_SERVICE_PRINCIPAL=HTTP/hr.fi
 
 **Testversand:** Schickt eine Testnachricht an eine frei wählbare Adresse und meldet Erfolg oder den Fehler des Servers. Der Test wird protokolliert.
 
-**Verhalten im Betrieb:** E-Mails werden zusammen mit dem fachlichen Vorgang gespeichert und anschließend vom Hintergrunddienst versendet. Fällt der Mailserver aus, wird der Versand wiederholt. Nach dem letzten Versuch gilt die Nachricht als fehlgeschlagen und zählt in der Erinnerung der Personalabteilung als fehlgeschlagene Zustellung. Eine Liste der versendeten Nachrichten (Versandprotokoll) gibt es in 0.1.0 noch nicht; sie folgt mit dem Einladungsversand in Phase 2. In Version 0.1.0 verschickt VAMIREO.hr nur interne Nachrichten (Wochenmail, Update-Mitteilungen, Testmail) – Einladungen an Beschäftigte folgen in Phase 2.
+**Verhalten im Betrieb:** E-Mails werden zusammen mit dem fachlichen Vorgang gespeichert und anschließend vom Hintergrunddienst versendet. Fällt der Mailserver aus, wird der Versand wiederholt. Nach dem letzten Versuch gilt die Nachricht als fehlgeschlagen und zählt in der Erinnerung der Personalabteilung als fehlgeschlagene Zustellung. Ab 0.2.0 verschickt VAMIREO.hr auch **Schreiben an Beschäftigte** (Einladungen, Angebote, Terminmitteilungen mit PDF-Anhang). Diese gehen nur nach ausdrücklicher Freigabe durch die Personalabteilung hinaus; der Mailserver muss E-Mails mit PDF-Anhang annehmen (je nach Briefpapier einige hundert KB bis wenige MB).
+
+**Versandprotokoll** (unter derselben Seite): Liste der letzten Nachrichten mit Zeitpunkt, Empfänger, Betreff, Status (ausstehend, wird gesendet, an Mailserver übergeben, fehlgeschlagen, abgebrochen), Anzahl der Versuche und der technischen Fehlermeldung des Servers. Filter nach Status.
+
+- Bei **Schreiben an Beschäftigte** zeigt das Protokoll statt Empfänger und Betreff nur „Beschäftigte Person (Schreiben)“ bzw. „Schreiben der Personalabteilung“ – die Administration sieht keine Vorsorgedaten (Pflichtenheft §6).
+- **Erneut senden** gibt es hier nur für interne Nachrichten. Fehlgeschlagene Schreiben klärt die Personalabteilung in der Arbeitsliste „Versandklärung“, weil dort die Adresse geprüft oder auf Papier ausgewichen werden muss.
 
 
 ## 10. E-Mail-Vorlagen
@@ -234,7 +240,7 @@ Optional lässt sich in der `.env` mit `HR_KERBEROS_SERVICE_PRINCIPAL=HTTP/hr.fi
 - In 0.1.0 gibt es eine Vorlage: **Wiedervorlage (intern)**, die wöchentliche E-Mail an die Personalabteilung.
 - Platzhalter in doppelten geschweiften Klammern: `{{vorname}}`, `{{nachname}}`, `{{unternehmen}}`, `{{stichtag}}`, `{{anzahl_ueberfaellig}}`, `{{anzahl_faellig}}`, `{{anzahl_klaerfaelle}}`, `{{link}}`. Unbekannte Platzhalter werden beim Speichern abgewiesen; Pflichtplatzhalter dürfen nicht entfernt werden. Namen von Beschäftigten oder Vorsorgeanlässe gibt es als Platzhalter bewusst nicht.
 - „Vorschau mit Beispieldaten“ zeigt den eingegebenen Text mit fiktiven Werten. Jede Änderung erhöht die Version.
-- Vorlagen für Einladungsschreiben, PDF-Briefpapier und Serienversand folgen in Phase 2 (Pflichtenheft §8).
+- Textvorlagen und PDF-Briefpapier für Schreiben an Beschäftigte pflegt die Personalabteilung im fachlichen Bereich unter **Termine und Schreiben** (Benutzerhandbuch, Abschnitt 10). Sie sind von diesen E-Mail-Vorlagen getrennt.
 
 ## 11. Software-Info und Handbuch
 
@@ -255,3 +261,13 @@ VAMIREO.hr informiert alle Mitarbeitenden per E-Mail, sobald eine neue Version l
 - **Voraussetzung:** Der E-Mail-Versand (9) ist eingerichtet und aktiv. Solange er aus ist, wird gewartet; sobald er eingeschaltet wird, geht die Mitteilung für die laufende Version hinaus.
 - **Abschalten:** sys → Einstellungen → „Update-Mitteilungen“. Wird die Option später wieder eingeschaltet, geht die Mitteilung für die laufende Version hinaus, falls diese noch nicht gemeldet wurde.
 - **Nachweis:** Die Nachrichten laufen wie alle E-Mails über die Versandwarteschlange mit Wiederholungen (9). Der Versand der Mitteilung wird im Audit-Protokoll als `release.notified` mit Version und Anzahl der Empfänger festgehalten.
+
+## 13. Virenprüfung (ClamAV)
+
+Hochgeladenes PDF-Briefpapier wird vor dem Speichern vom Dienst `clamav` geprüft (TA-X02). Später kommen weitere Uploads hinzu, etwa Bescheinigungen in Phase 3.
+
+- **Verhalten:** Wird ein Befund gefunden, wird der Upload abgewiesen („In der Datei wurde Schadsoftware gefunden“) und als `letterhead.rejected` mit dem Namen der Signatur im Audit-Protokoll festgehalten; die Datei wird nicht gespeichert. Ist der Scanner nicht erreichbar, wird der Upload mit „Die Virenprüfung ist gerade nicht erreichbar“ abgelehnt; die Datei wird **nicht** ungeprüft angenommen.
+- **Signaturen:** `freshclam` im Container aktualisiert die Signaturen über das Netz `clamav_update`, das als einziges dieses Dienstes ins Internet darf. Ohne Internetzugang `HR_CLAMAV_NO_FRESHCLAMD=true` setzen und Signaturen anders bereitstellen (`OFFENE_ENTSCHEIDUNGEN.md`).
+- **Start:** Der erste Start lädt die Signaturen und braucht einige Minuten. Bis dahin lehnt VAMIREO.hr Uploads ab; alle anderen Funktionen laufen weiter.
+- **Benachrichtigung bei Versandfehlern:** Wer Schreiben versendet, bekommt einen endgültig fehlgeschlagenen Versand als Benachrichtigung (Glocke) und auf Wunsch zusätzlich per E-Mail (Benutzereinstellungen).
+

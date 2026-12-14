@@ -26,6 +26,7 @@ export const WORKLISTS: { key: string; label: string }[] = [
   { key: "bescheinigung_fehlt", label: "Bescheinigung ausstehend" },
   { key: "konflikte", label: "Regelkonflikte" },
   { key: "nachgehend", label: "Nachgehend" },
+  { key: "termin_erforderlich", label: "Termin erforderlich" },
   { key: "beendet", label: "Beendet" },
 ];
 

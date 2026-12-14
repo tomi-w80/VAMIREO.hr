@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Stand | 14.12.2026 (Version 0.1.0) |
+| Stand | 14.12.2026 (Version 0.2.0) |
 | Grundlage | Pflichtenheft §4; Technische Anforderungen VAMIREO §7 |
 | Quelle im Code | `backend/app/authz/permissions.py` (Rechtekatalog und Standardrollen), `backend/app/authz/policy.py` (Geltungsbereiche) |
 | Status | Vorschlag. Die konkrete Sichtbarkeit wird vor Einführung mit Datenschutz und ggf. Interessenvertretung freigegeben (Pflichtenheft §4, `OFFENE_ENTSCHEIDUNGEN.md` OE-02). |
@@ -48,6 +48,12 @@ Objekte außerhalb des Geltungsbereichs werden behandelt, als gäbe es sie nicht
 | `completion.confirm_physician` | Objekt | Betriebsarzt: Durchführung zugewiesener Fälle quittieren, Folgedatum erfassen |
 | `dashboard.read` | Objekt | Dashboard und Arbeitslisten |
 | `planning.aggregate` | System | Jahresvorschau ohne Personenbezug |
+| `appointment.read` | System | Termine und Belegung einsehen (Personen nur im Rahmen von `case.read`) |
+| `appointment.manage` | System | Termine anlegen, ändern, absagen; Fälle zuordnen (zusätzlich `case.manage` für den Fall) |
+| `letter.manage` | Objekt | Schreiben als Entwurf anlegen, Vorschau, Papierübergabe erfassen |
+| `letter.send` | Objekt | Schreiben freigeben, per E-Mail versenden, Rückläufer erfassen, erneut senden, stornieren |
+| `lettertemplate.manage` | System | Textvorlagen (Entwürfe) und PDF-Briefpapier pflegen, Absender und Rückmeldefrist |
+| `lettertemplate.release` | System | Textvorlagen fachlich freigeben (bei Angebotsvorsorge mit Bestätigung AMR 5.1) |
 
 Die Vergabe von `case.read`, `completion.confirm_hr` und `completion.confirm_physician` erfordert eine **Begründung**, die im Audit-Protokoll steht.
 
@@ -69,8 +75,12 @@ Die Rollen werden bei der Installation angelegt und können unter sys → Rollen
 | Jahresvorschau (aggregiert) | – | – | ja | – | – | ja |
 | Audit-Protokoll | lesen | lesen, exportieren | – | – | – | – |
 | E-Mail-Vorlagen | – | – | ja | – | – | – |
+| Termine | – | – | ja | – | – (später: eigene Termine) | – |
+| Schreiben erstellen, freigeben, versenden | – | – | ja | – | – | – |
+| Textvorlagen und Briefpapier | – | – | ja | – | – | – |
+| Versandprotokoll (nur technisch, Schreiben maskiert) | ja (`system.smtp.manage`) | – | – | – | – | – |
 
-„später“: im Pflichtenheft vorgesehen, in 0.1.0 noch nicht umgesetzt (Vorschlagsfunktionen, prüfbezogenes und anlassbezogen protokolliertes Lesen für Datenschutz, Termine, Jahresplanung mit Abstimmung, Exporte). Siehe `ENTWICKLUNGSPLAN.md`.
+„später“: im Pflichtenheft vorgesehen, in 0.2.0 noch nicht umgesetzt (Vorschlagsfunktionen, prüfbezogenes und anlassbezogen protokolliertes Lesen für Datenschutz, Terminansicht für Betriebsärzte, Jahresplanung mit Abstimmung, Exporte). Siehe `ENTWICKLUNGSPLAN.md`.
 
 ## 5. Durchsetzung
 

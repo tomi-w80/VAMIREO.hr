@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Stand | 14.12.2026 (Version 0.1.0, Migration `20261214_0001_phase1_basis`) |
+| Stand | 14.12.2026 (Version 0.2.0, Migrationen `20261214_0001_phase1_basis`, `20261214_0002_phase2_schreiben`) |
 | Quelle | `backend/app/models/` – bei Abweichungen gilt der Code |
 
 Alle Zeitpunkte als `timestamptz` (UTC), fachliche Daten (Fristen, Durchführungsdatum) als `date` in `Europe/Berlin`. Primärschlüssel sind UUIDs. Tabellen mit `version` nutzen optimistisches Sperren: Wer einen veralteten Stand speichert, erhält 409 und muss neu laden.
@@ -46,6 +46,22 @@ locations ─┼── employees ── employee_profiles ── activity_profil
 | `offers` | Dokumentierte Angebotsunterbreitung bzw. Veranlassung: Datum, Weg (`email`, `papier`, `persoenlich`, `sonstig`), Rückmeldung `offen`/`angenommen`/`abgelehnt` mit Datum, Bearbeiter; Storno mit Grund | **Kein Feld für Ablehnungsgründe** (§9). Stornierte Einträge bleiben sichtbar und zählen nicht. |
 | `completions` | Quittierung der tatsächlichen Durchführung: Datum, Herkunft (`betriebsarzt_desktop`, `betriebsarzt_mobil`, `hr_nachweis`), Nachweisgrundlage (`vorsorgebescheinigung`, `sonstiger_nachweis`; Pflicht bei HR), Bezeichnung des Nachweises, ärztliches Folgedatum oder „keine Angabe“, Bescheinigungsstatus `ausstehend`/`vorhanden`/`geprueft` mit Datum, Bearbeiter, Erfassungszeitpunkt, Idempotenzschlüssel (eindeutig), Berichtigung (`corrects_id`, Grund, `superseded_at`) | **Keine Diagnosen, Befunde, Impfstatus, Freitexte.** Berichtigung legt einen neuen Eintrag an und markiert den alten als ersetzt; nichts wird überschrieben oder gelöscht. |
 
+### 2.3 Termine und Schreiben (Phase 2)
+
+| Tabelle | Inhalt | Wichtige Regeln |
+|---|---|---|
+| `appointments` | Termin: Dienst, Tag, Beginn/Ende, Ort, Standort, Kapazität, organisatorische Notiz, Status `geplant`/`verschoben`/`abgesagt`, `version` | Keine medizinischen Angaben. Änderung mit zugeordneten Fällen nur mit Grund. |
+| `appointment_changes` | Änderungsverlauf: vorher/nachher (Tag, Zeit, Ort), Art `geaendert`/`abgesagt`, Grund, Bearbeiter | wird nie geändert |
+| `appointment_cases` | Zuordnung Termin ↔ Vorsorgefall mit Status `geplant`/`verschoben`/`abgesagt`/`nicht_wahrgenommen`/`wahrgenommen` und Zeitpunkt | höchstens ein aktiver Termin je Fall; „Termin erforderlich“ = letzter Status abgesagt oder nicht wahrgenommen |
+| `letter_templates` | Vorlage: Art (`angebot`, `pflicht`, `freiwillig`, `wunsch`, `erinnerung`, `terminaenderung`, `absage`), Name, optional Maßnahme und/oder Standort, aktiv, Standardvorlage | Standardvorlagen sind nicht löschbar; verwendete Vorlagen nur deaktivierbar |
+| `letter_template_versions` | Fassung: Nummer, PDF-Inhalt (bereinigtes HTML), E-Mail-Betreff und -Text, Status `entwurf`/`freigegeben`/`ersetzt`, AMR-5.1-Checkliste, freigegeben von/am | höchstens ein Entwurf und eine freigegebene Fassung je Vorlage; freigegebene Fassungen sind unveränderlich |
+| `letterheads` | PDF-Briefpapier (Datei in der Datenbank, SHA-256, Seitenzahl), Gültigkeit (allgemein, Organisationseinheit, Standort, Zeitraum), Layout in mm, Hintergrund der Folgeseiten, aktiv | nur nach Virenprüfung gespeichert; verwendetes Briefpapier nur deaktivierbar |
+| `letters` | Schreiben: nicht sprechende Referenz, Person, Art, Zustellweg `email`/`papier`, Termin, Rückmeldefrist, Vorlagenfassung, Briefpapier, Status `entwurf`/`freigegeben`/`versandt`/`anders_uebermittelt`/`versandfehler`/`storniert`, eingefrorenes PDF mit SHA-256, Betreff, E-Mail-Text, Zeitpunkte und Bearbeiter je Schritt, Übergabe (Datum, Weg, Notiz), Fehlerhinweis, Storno-Grund, Serien-ID, ersetztes Schreiben | Ab der Freigabe ist ein PDF Pflicht (Datenbank-Prüfregel); Inhalte ändern sich danach nicht mehr. Gründe sind organisatorisch, keine Gesundheitsangaben. |
+| `letter_cases` | Anlässe eines Schreibens (Fall), Verweis auf den erzeugten Angebotsnachweis (`offers`) | Ein Rückläufer storniert den Angebotsnachweis |
+| `notification_mail_preferences` | E-Mail zusätzlich zur Benachrichtigung je Person und Art (derzeit `schreiben_versandfehler`) | TA-M08 |
+
+Grundausstattung: Schreiben nutzen die vorhandenen Felder von `email_messages` für den PDF-Anhang (`attachment_*`) und den fachlichen Bezug (`related_type = "letter"`, `related_id`). Die Organisationsdaten (Name, Anschrift, Kontakt) stehen in den Systemeinstellungen.
+
 ## 3. Datenflüsse
 
 1. **Profil freigeben / Person zuordnen / Maßnahme ändern** → Fallabgleich für alle betroffenen Personen (`app/services/cases.py`): neue Fälle anlegen, Konflikte markieren, wegfallende Fälle beenden, Fristen neu berechnen. Vor Freigabe oder Deaktivierung zeigt die Auswirkungsprüfung, wie viele Personen und Fälle betroffen sind.
@@ -53,6 +69,8 @@ locations ─┼── employees ── employee_profiles ── activity_profil
 3. **Quittierung** → Neuberechnung mit Folgefrist; solange die Bescheinigung nicht als vorhanden erfasst ist, steht der Fall in der Arbeitsliste „Bescheinigung ausstehend“ der Personalabteilung.
 4. **Ausscheiden** → offene Fälle beenden; nachgehende Vorsorge bleibt als `nachgehend` sichtbar.
 5. **Täglich** → Neuberechnung aller offenen Fälle; Erinnerungen.
+6. **Schreiben** → Vorschlagsliste (fällige Fälle ohne offenes Schreiben) → Entwurf je Person und Art → Prüfung → Freigabe (PDF eingefroren) → E-Mail über die Outbox oder dokumentierte Übergabe. Erst die Übermittlung legt den Angebotsnachweis an (Weg `email`, `papier` oder `persoenlich`) und löst die Neuberechnung aus. Endgültiger Versandfehler → Status `versandfehler`, Benachrichtigung; Rückläufer → Angebotsnachweis storniert, Neuberechnung.
+7. **Terminänderung/-absage** → Entwürfe zeigen den neuen Stand, freigegebene Schreiben gehen zurück in den Entwurf, zu übermittelten Schreiben entsteht je Person eine Änderungsmitteilung bzw. Absage als Entwurf.
 
 ## 4. Löschung und Aufbewahrung
 

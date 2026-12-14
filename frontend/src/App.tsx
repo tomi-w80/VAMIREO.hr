@@ -31,6 +31,28 @@ import { LocationsPage, ProvidersPage } from "./pages/hr/catalog/ProvidersPage";
 // Software-Info und Handbuch enthalten umfangreiche Texte und werden erst bei Bedarf geladen.
 const SoftwareInfoPage = lazy(() => import("./pages/info/SoftwareInfoPage"));
 const HandbookPage = lazy(() => import("./pages/info/HandbookPage"));
+// Termine und Schreiben (Phase 2) als eigenes Bundle
+const LettersPage = lazy(() =>
+  import("./pages/hr/letters/LettersPage").then((m) => ({ default: m.LettersPage })),
+);
+const LetterDetailPage = lazy(() =>
+  import("./pages/hr/letters/LetterDetailPage").then((m) => ({ default: m.LetterDetailPage })),
+);
+const AppointmentsPage = lazy(() =>
+  import("./pages/hr/letters/AppointmentsPage").then((m) => ({ default: m.AppointmentsPage })),
+);
+const AppointmentDetailPage = lazy(() =>
+  import("./pages/hr/letters/AppointmentsPage").then((m) => ({ default: m.AppointmentDetailPage })),
+);
+const LetterTemplatesPage = lazy(() =>
+  import("./pages/hr/letters/TemplatesPage").then((m) => ({ default: m.TemplatesPage })),
+);
+const TemplateDetailPage = lazy(() =>
+  import("./pages/hr/letters/TemplatesPage").then((m) => ({ default: m.TemplateDetailPage })),
+);
+const LetterheadsPage = lazy(() =>
+  import("./pages/hr/letters/LetterheadsPage").then((m) => ({ default: m.LetterheadsPage })),
+);
 
 function Guard({ perm, children }: { perm: string; children: React.ReactElement }) {
   const { can } = useAuth();
@@ -227,6 +249,76 @@ export function App() {
           element={
             <Guard perm="completion.confirm_physician">
               <PhysicianCasePage />
+            </Guard>
+          }
+        />
+        <Route
+          path="schreiben"
+          element={
+            <Guard perm="letter.manage">
+              <Suspense fallback={<Loading />}>
+                <LettersPage />
+              </Suspense>
+            </Guard>
+          }
+        />
+        <Route
+          path="schreiben/:id"
+          element={
+            <Guard perm="letter.manage">
+              <Suspense fallback={<Loading />}>
+                <LetterDetailPage />
+              </Suspense>
+            </Guard>
+          }
+        />
+        <Route
+          path="termine"
+          element={
+            <Guard perm="appointment.read">
+              <Suspense fallback={<Loading />}>
+                <AppointmentsPage />
+              </Suspense>
+            </Guard>
+          }
+        />
+        <Route
+          path="termine/:id"
+          element={
+            <Guard perm="appointment.read">
+              <Suspense fallback={<Loading />}>
+                <AppointmentDetailPage />
+              </Suspense>
+            </Guard>
+          }
+        />
+        <Route
+          path="textvorlagen"
+          element={
+            <Guard perm="lettertemplate.manage">
+              <Suspense fallback={<Loading />}>
+                <LetterTemplatesPage />
+              </Suspense>
+            </Guard>
+          }
+        />
+        <Route
+          path="textvorlagen/:id"
+          element={
+            <Guard perm="lettertemplate.manage">
+              <Suspense fallback={<Loading />}>
+                <TemplateDetailPage />
+              </Suspense>
+            </Guard>
+          }
+        />
+        <Route
+          path="briefpapier"
+          element={
+            <Guard perm="lettertemplate.manage">
+              <Suspense fallback={<Loading />}>
+                <LetterheadsPage />
+              </Suspense>
             </Guard>
           }
         />

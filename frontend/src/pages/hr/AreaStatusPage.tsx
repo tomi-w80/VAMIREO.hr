@@ -35,6 +35,7 @@ export function AreaStatusPage() {
                   <th>Bereich</th>
                   <th>Pflichtvorsorge</th>
                   <th>Fällig</th>
+                  <th>Termin</th>
                   <th>Status</th>
                   <th>Handlungsbedarf</th>
                 </tr>
@@ -46,6 +47,7 @@ export function AreaStatusPage() {
                     <td>{s.org_unit_name ?? "–"}</td>
                     <td>{s.measure_title}</td>
                     <td>{formatDate(s.due_date)}</td>
+                    <td>{s.appointment_day ? formatDate(s.appointment_day) : "–"}</td>
                     <td>
                       <Light value={s.light} short />
                     </td>
@@ -54,7 +56,7 @@ export function AreaStatusPage() {
                 ))}
                 {q.data?.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="muted">
+                    <td colSpan={7} className="muted">
                       Keine offene Pflichtvorsorge in Ihrem Bereich.
                     </td>
                   </tr>

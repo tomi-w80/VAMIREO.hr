@@ -4,7 +4,7 @@
 |---|---|
 | Dokumentstatus | fortgeschrieben mit jeder Phase |
 | Stand | 14.12.2026 |
-| Aktueller Projektstatus | **Phase 1 – Grundausstattung und Fachkern Arbeitsmedizin: umgesetzt als Version 0.1.0** (Beschäftigte mit CSV-Import, Tätigkeitsprofile, Maßnahmenkatalog, Vorsorgefälle mit Fristberechnung nach AMR 2.1, Klärfälle und Konflikte, Angebots- und Veranlassungsnachweis, Quittierung durch Personalabteilung und Betriebsarzt am Bildschirm, Dashboard, Status für Bereichsleitungen, Jahresvorschau ohne Personenbezug, Erinnerungen; Grundausstattung aus VAMIREO.recruiting 0.5.5). Automatisierte Tests lokal bestanden (Backend, Oberfläche, Browser-Tests mit axe); LDAP- und Kerberos-Tests gegen das Test-AD in dieser Umgebung nicht ausgeführt (siehe `TESTREPORT.md`). Pflichtenheft v1.1 ist ein Entwurf zur fachlichen Freigabe. Nächste Phase: 2 – Termine, Vorlagen und Einladungsversand. Die Anwendung ist **nicht produktionsbereit**. |
+| Aktueller Projektstatus | **Phase 2 – Termine, Textvorlagen und Schreiben: umgesetzt als Version 0.2.0** (Termine mit Bündelung mehrerer Anlässe, Textvorlagen mit Freigabe und AMR-5.1-Checkliste, PDF-Briefpapier mit Virenprüfung, personalisierte PDF-Schreiben, Einzel- und Serienversand nur nach Freigabe, Papierübergabe, Versandklärung und Rückläufer, Änderungsmitteilungen und Absagen, Versandprotokoll; aufbauend auf Phase 1). Automatisierte Tests bestanden, einschließlich LDAP und Kerberos gegen das Test-AD; Test-AD und SMTP-Testserver sind **Simulationen** (siehe `TESTREPORT.md`). Pflichtenheft v1.1 ist ein Entwurf zur fachlichen Freigabe; die mitgelieferten Textvorlagen sind Entwürfe. Nächste Phase: 3 – Mobile Quittierung per QR-Code und Upload von Bescheinigungen. Die Anwendung ist **nicht produktionsbereit**. |
 
 ## 1. Vorgehen
 
@@ -19,7 +19,7 @@
 | Phase | Version | Inhalt | Abnahmetests (Pflichtenheft §11) | Status |
 |---|---|---|---|---|
 | 1 | 0.1.0 | Grundausstattung; Stammdaten, Katalog, Fälle, Fristen, Angebote dokumentieren, Quittierung am Bildschirm, Dashboard, Bereichsstatus, Jahresvorschau (nur lesend, aggregiert), Erinnerungen, CSV-Import | A01–A06, A10, A14–A16, A17 (Fristseite), A20–A23, A27, A28 (Vorschau) | **umgesetzt** |
-| 2 | 0.2.0 | Termine (Ort, Dienst, Kapazität, Bündelung mehrerer Anlässe, Überschneidungen), Textvorlagen mit Variablen und Freigabe, PDF-Briefpapier, personalisierte PDFs, Einzel- und Serienversand nach Freigabe, Papierübergabe, Versandnachweis, Rückläufer als Klärfall, Änderungsmitteilungen und Absagen | A07, A08, A09, A11, A13, A17 (Termin), A25 | geplant |
+| 2 | 0.2.0 | Termine (Ort, Dienst, Kapazität, Bündelung mehrerer Anlässe, Überschneidungen), Textvorlagen mit Variablen und Freigabe, PDF-Briefpapier, personalisierte PDFs, Einzel- und Serienversand nach Freigabe, Papierübergabe, Versandnachweis, Rückläufer als Klärfall, Änderungsmitteilungen und Absagen | A07, A08, A09, A11, A13, A17 (Termin), A25 | **umgesetzt** |
 | 3 | 0.3.0 | Mobile Quittierung: QR-Code je Einladung (nicht sprechende, widerrufbare Referenz), Kamera-Scanner in der App, Gültigkeitsdauer, gesperrte Codes; Upload der arbeitgeberseitigen Vorsorgebescheinigung mit Virenprüfung | A18 (mobil), A19 (QR), A20 (Scan), A21 (Einladung), A29 | geplant |
 | 4 | 0.4.0 | Anpassbare Jahresplanung: Planstände, Vorschläge von Betriebsarzt, Arbeitsschutz und Bereichsleitung, dokumentierte Abstimmung, Freigabe, Änderungshistorie, Praxistage und Ersatztermine | A24, A25, A26 | geplant |
 | 5 | 0.5.0 | Berichte und Exporte (CSV/XLSX/PDF), Auszug der Vorsorgekartei beim Ausscheiden, Export für Behörden, Lösch- und Aufbewahrungskonzept, Betroffenenrechte, anlassbezogenes Lesen für Datenschutz | A12, A28 (Export) | geplant |
@@ -54,14 +54,27 @@ Aus dem Abgleich mit den Technischen Anforderungen (Anforderungsmatrix §3) noch
 
 | Punkt | Anforderung | Phase |
 |---|---|---|
-| Versandprotokoll in der Oberfläche | TA-M06 | 2 (mit dem Einladungsversand) |
-| E-Mail je Benachrichtigungsart in den Benutzereinstellungen | TA-M08 | 2 |
-| Virenprüfung (ClamAV) und Dokumenten-Volume | TA-X02 | 3 (mit dem Bescheinigungs-Upload) |
+| Versandprotokoll in der Oberfläche | TA-M06 | erledigt in 0.2.0 |
+| E-Mail je Benachrichtigungsart in den Benutzereinstellungen | TA-M08 | erledigt in 0.2.0 |
+| Virenprüfung (ClamAV) | TA-X02 | für Dokumente erledigt in 0.2.0; Ablage der Bescheinigungen mit Phase 3 (OE-07) |
 | Hilfe-Verweise je Seite, Bildschirmfotos per Skript, Administrationshandbuch nur mit Sys-Rechten | TA-H07–H09 (SOLL) | 6 |
 | Skripte für Update, Backup, Wiederherstellung, Deinstallation; Wiederherstellung getestet | TA-B05, TA-B06 | 6 |
 | App-Installation auf Geräten prüfen, OWASP-ZAP-Scan | TA-W04, TA-X07 | 6 |
 | Anbindung an den zentralen Anmeldedienst | TA-SSO01–SSO18 | sobald der Dienst existiert (TA-OE-11) |
 
-## 4. Voraussetzungen vor Produktivbetrieb
+## 4. Phase 2 – Aufgaben (Version 0.2.0)
 
-Siehe `OFFENE_ENTSCHEIDUNGEN.md` und Pflichtenheft §12: tatsächliche Tätigkeitsprofile und Gefährdungsbeurteilungen, Vorsorgekatalog und Fristen mit Betriebsarzt und Arbeitsschutz, konkrete Rechte, Versandweg und Briefpapier, Aufbewahrungs- und Löschfristen, Importquelle und führende Personal-ID, Zugang externer Betriebsärzte, mobile Bereitstellung, Datenschutz-Folgenabschätzung.
+| ID | Aufgabe | Ergebnis | Status |
+|---|---|---|---|
+| P2-01 | Termine: Dienst, Ort, Standort, Kapazität, Zuordnung mehrerer Anlässe, Status je Anlass, Überschneidungen, Änderung/Absage mit Grund und Verlauf, Arbeitsliste „Termin erforderlich“ | `app/services/appointments.py`, Seite „Termine“ | erledigt |
+| P2-02 | Textvorlagen für sieben Arten mit Variablen, Bedingungen, Fassungen, Freigabe (AMR-5.1-Checkliste), Vorlagen je Maßnahme/Standort, Standardtexte als Entwurf | `app/services/lettertemplates.py`, `lettertext.py`, Seite „Textvorlagen“ | erledigt |
+| P2-03 | PDF-Briefpapier mit Virenprüfung (ClamAV), Formatprüfung, Gültigkeit, Layout; PDF-Erzeugung DIN 5008 | `app/services/pdfletter.py`, `clamav.py`, Seite „Briefpapier“ | erledigt |
+| P2-04 | Schreiben: Vorschlagsliste, Entwürfe je Person und Art, Prüfung, Freigabe mit Einfrieren, E-Mail mit Anhang, Serienversand, Sammeldruck, Papierübergabe, Angebotsnachweis | `app/services/letters.py`, Seiten „Schreiben“ | erledigt |
+| P2-05 | Versandklärung, erneuter Versand, Rückläufer (Angebotsnachweis zurücknehmen), Storno | wie P2-04 | erledigt |
+| P2-06 | Änderungsmitteilungen und Absagen nach Terminänderung | wie P2-01/P2-04 | erledigt |
+| P2-07 | Versandprotokoll (TA-M06), E-Mail je Benachrichtigungsart (TA-M08), Anschrift des Unternehmens (TA-O01) | sys → E-Mail-Versand, Benutzereinstellungen, sys → Organisation | erledigt |
+| P2-08 | Tests (A07, A08, A09, A11, A13, A17, A25, Virenprüfung, Rechte), Browser-Test mit axe, Dokumentation | `backend/tests`, `e2e/tests/vorsorgeschreiben.spec.ts`, `docs/` | erledigt |
+
+## 5. Voraussetzungen vor Produktivbetrieb
+
+Siehe `OFFENE_ENTSCHEIDUNGEN.md` und Pflichtenheft §12: tatsächliche Tätigkeitsprofile und Gefährdungsbeurteilungen, Vorsorgekatalog und Fristen mit Betriebsarzt und Arbeitsschutz, konkrete Rechte, Versandweg und Briefpapier, Prüfung und Freigabe der Textvorlagen, Aufbewahrungs- und Löschfristen, Importquelle und führende Personal-ID, Zugang externer Betriebsärzte, mobile Bereitstellung, Datenschutz-Folgenabschätzung.

@@ -4,7 +4,7 @@
 |---|---|
 | Dokumentstatus | fortgeschrieben mit jeder Phase |
 | Stand | 14.12.2026 |
-| Implementierungsstand | Version 0.1.0 (Phase 1). Ergebnisse und Simulationskennzeichnung: `TESTREPORT.md`. **Nicht produktionsbereit.** |
+| Implementierungsstand | Version 0.2.0 (Phase 2). Ergebnisse und Simulationskennzeichnung: `TESTREPORT.md`. **Nicht produktionsbereit.** |
 | Grundlagen | Pflichtenheft v1.1 (fachlich), Technische Anforderungen VAMIREO 1.3 (Repository VAMIREO.sys, technisch) |
 
 ## Lesehilfe
@@ -25,12 +25,16 @@
 | §5.1 | Fristregeln AMR 2.1, Klärfälle, ärztliche Folgefrist | P1-04 | getestet |
 | §5.2 | Beispiel Bildschirmtätigkeit | P1-04 | getestet |
 | §6 | Dashboard der Personalabteilung (30/60/90 Tage, Überfällige, Klärfälle, Arbeitslisten) | P1-10 | getestet |
-| §7 | Terminverwaltung und Einladungsworkflow | Phase 2 | offen |
+| §7 | Terminverwaltung (Dienst, Ort, Kapazität, Bündelung, Überschneidungen, Status je Anlass, Änderung mit Grund) und Einladungsworkflow (Vorschlagsliste, Auswahl, Entwurf, Freigabe) | P2-01, P2-04 | getestet |
+| §7 | Änderungsmitteilungen und Absagen nach Terminänderung | P2-06 | getestet |
 | §7 | Angebote und Veranlassungen dokumentieren, Rückmeldung, Storno | P1-08 | getestet |
 | §7 | Erinnerungen 90/60/30 Tage, Überfälligkeit, Wochenübersicht | P1-13 | umgesetzt |
 | §7.1 | Anpassbare, freigegebene Jahresplanung | Phase 4 | offen (Jahresvorschau ohne Personenbezug vorhanden, P1-12, getestet) |
 | §7.2 | Mobile Quittierung per QR-Code | Phase 3 | offen (Quittierung am Arbeitsplatz durch den Betriebsarzt getestet) |
-| §8 | Briefpapier, Textvorlagen, Versand mit Nachweis | Phase 2 | offen |
+| §8.1 | PDF-Briefpapier je Organisationseinheit/Standort, Layout, Virenprüfung | P2-03 | getestet |
+| §8.2 | Textvorlagen mit Variablen, Fassungen, Freigabe, AMR-5.1-Checkliste | P2-02 | getestet |
+| §8.3 | Einzel- und Serienversand nur nach Freigabe, Papierübergabe, Versandnachweis, Rückläufer | P2-04, P2-05 | getestet (E-Mail gegen SMTP-Testserver: Simulation) |
+| §8.4 | Standardtexte für sieben Arten | P2-02 | umgesetzt als Entwurf; Inhalt durch Auftraggeber zu prüfen (OE-18) |
 | §9 | Vorsorgekartei ohne medizinische Inhalte, Historie, Berichtigung als neuer Eintrag | P1-03, P1-09 | getestet |
 | §9 | Upload von Vorsorgebescheinigungen | Phase 3 | offen (Bescheinigungsstatus ohne Datei vorhanden) |
 | §9 | Löschkonzept, Auszug bei Ausscheiden | Phase 5 | offen |
@@ -47,17 +51,17 @@
 | A04 | Einladung ist keine Teilnahme | getestet |
 | A05 | Kürzere ärztliche Folgefrist | getestet |
 | A06 | Profilwechsel | getestet |
-| A07 | Serienversand mit fünf PDFs | offen (Phase 2) |
-| A08 | Fehlende Pflichtvariable blockiert Versand | offen (Phase 2) |
-| A09 | Fehlgeschlagener Versand, Rückläufer | offen (Phase 2) |
+| A07 | Serienversand mit fünf PDFs | getestet (Simulation SMTP) |
+| A08 | Fehlende Pflichtvariable blockiert Versand | getestet |
+| A09 | Fehlgeschlagener Versand, Rückläufer | getestet (Simulation SMTP) |
 | A10 | Bereichsleitung ohne fremden Bereich und Ablehnungen | teilweise: Oberfläche und API getestet; Exporte Phase 5 |
-| A11 | Historisches PDF bleibt unverändert | offen (Phase 2) |
+| A11 | Historisches PDF bleibt unverändert | getestet; Aufbewahrungsdauer offen (Phase 5) |
 | A12 | Beschäftigung endet | teilweise: Fälle werden beendet (getestet); Auszug und Löschprozess Phase 5 |
-| A13 | Zwei Anlässe in einem Termin | offen (Phase 2) |
+| A13 | Zwei Anlässe in einem Termin | getestet |
 | A14 | Unbekannte Historie → Klärfall | getestet |
 | A15 | Individuelles Anliegen ohne Profil | getestet |
 | A16 | Administrator ohne HR-Rolle ohne Zugriff | getestet |
-| A17 | Abgesagte Pflichtvorsorge bleibt sichtbar | teilweise: Fristberechnung getestet; überschrittene Termine Phase 2 |
+| A17 | Abgesagte Pflichtvorsorge bleibt sichtbar | getestet |
 | A18 | Betriebsarzt quittiert nur zugewiesenen Fall | teilweise: am Arbeitsplatz getestet; QR-Code Phase 3 |
 | A19 | Keine Offenlegung für fremde Praxis oder unberechtigte Rolle | teilweise: API getestet; QR ohne Anmeldung Phase 3 |
 | A20 | Kein Doppelabschluss | teilweise: Idempotenz getestet; Mehrfachscan Phase 3 |
@@ -65,7 +69,7 @@
 | A22 | Andere Rollen können nicht quittieren | getestet (Oberfläche, API; der Import enthält keine Quittierung) |
 | A23 | HR-Nachweis und Berichtigung mit Verlauf | getestet |
 | A24 | Abgestimmte und freigegebene Jahresplanung | offen (Phase 4) |
-| A25 | Termin hinter gesetzlicher Fälligkeit | offen (Phasen 2/4) |
+| A25 | Termin hinter gesetzlicher Fälligkeit | getestet für Einzeltermine; Jahresplanung Phase 4 |
 | A26 | Neueinstellung nach Freigabe der Planung | offen (Phase 4) |
 | A27 | Quittierung ohne Bescheinigung | getestet |
 | A28 | Export Jahresplan für Arbeitsschutz | offen (Phase 5) |
@@ -103,7 +107,7 @@
 
 | ID | Status | Nachweis / Bemerkung |
 |---|---|---|
-| TA-V01, TA-V02 | getestet | `VERSION` 0.1.0, `info.test.ts`, `test_real_changelog_contains_running_version` |
+| TA-V01, TA-V02 | getestet | `VERSION` 0.2.0, `info.test.ts`, `test_real_changelog_contains_running_version` |
 | TA-V03, TA-V04 | offen | Arbeitszweig vorhanden; Pull Request nach `main` und Tag erst nach grüner CI und Auftrag |
 | TA-V05 | eingehalten | nicht produktionsbereit |
 
@@ -125,7 +129,7 @@
 
 | ID | Status | Nachweis / Bemerkung |
 |---|---|---|
-| TA-O01–O05 | getestet | `test_settings_and_custom_logo`, E2E Logo unter Organisation |
+| TA-O01–O05 | getestet | `test_settings_and_custom_logo`, E2E Logo unter Organisation; Name und Anschrift des Unternehmens unter sys → Organisation (Rücksendeangabe der Schreiben) |
 | TA-O06 | offen | KANN; vom Pflichtenheft nicht verlangt |
 
 ### 3.6 Anmeldung und Rechte (TA-A, TA-L, TA-P, TA-R, TA-SSO, TA-I)
@@ -146,9 +150,9 @@
 | ID | Status | Nachweis / Bemerkung |
 |---|---|---|
 | TA-M01–M05 | getestet (Simulation) | `test_mail.py` |
-| TA-M06 | offen | Versandprotokoll in der Oberfläche folgt mit dem Einladungsversand (Phase 2) |
+| TA-M06 | getestet | Versandprotokoll unter sys → Anbindungen → E-Mail-Versand; Schreiben an Beschäftigte maskiert (`test_mail_log_masks_letters_for_admins`) |
 | TA-M07 | getestet | `test_release_notes.py` |
-| TA-M08 | offen | E-Mail je Benachrichtigungsart in den Benutzereinstellungen noch nicht wählbar; die Wochenübersicht ist nur zentral abschaltbar |
+| TA-M08 | getestet | E-Mail je Benachrichtigungsart in den Benutzereinstellungen (derzeit „Versandfehler bei Schreiben“, `test_notification_mail_preference`); die Wochenübersicht bleibt zentral abschaltbar |
 | TA-M09 | eingehalten | Simulation im Testreport gekennzeichnet |
 | TA-M10 | entfällt | kein IMAP-Empfang verlangt |
 | TA-BN01–BN04 | umgesetzt | Glocke, datensparsame Texte, Aufbewahrung 90 Tage, kein Web-Push |
@@ -179,7 +183,7 @@
 | ID | Status | Nachweis / Bemerkung |
 |---|---|---|
 | TA-X01 | umgesetzt | Header im Proxy (`deploy/nginx/hr.conf.template`) |
-| TA-X02 | Abweichung | keine Virenprüfung, da keine Dokumente gespeichert werden; Bilder mit Typ- und Größenprüfung (Architektur §9, OE-07) |
+| TA-X02 | teilweise | ClamAV prüft hochgeladene Dokumente (PDF-Briefpapier), fail closed (`test_letterheads.py`); Bilder weiterhin nur mit Typ- und Größenprüfung (Architektur §9) |
 | TA-X03 | umgesetzt | `app/services/richtext.py` |
 | TA-X04 | getestet | `test_audit_chain_and_immutability`, `test_audit_tampering_detected` |
 | TA-X05 | umgesetzt | `app/core/logging.py` |

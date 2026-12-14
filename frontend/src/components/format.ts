@@ -120,3 +120,37 @@ export const monthLabel = (ym: string) =>
   new Intl.DateTimeFormat("de-DE", { month: "short", year: "numeric", timeZone: "UTC" }).format(
     new Date(`${ym}-15T12:00:00Z`),
   );
+
+// --------------------------------------------------------------------------- Termine und Schreiben
+
+export const LETTER_KINDS: Record<string, string> = {
+  angebot: "Angebotsvorsorge",
+  pflicht: "Pflichtvorsorge",
+  freiwillig: "Freiwilliges Angebot",
+  wunsch: "Wunschvorsorge",
+  erinnerung: "Erinnerung",
+  terminaenderung: "Terminänderung",
+  absage: "Terminabsage",
+};
+export const LETTER_STATUS: Record<string, { label: string; kind: Kind }> = {
+  entwurf: { label: "Entwurf", kind: "" },
+  freigegeben: { label: "Freigegeben", kind: "warn" },
+  versandt: { label: "Versandt", kind: "ok" },
+  anders_uebermittelt: { label: "Übergeben", kind: "ok" },
+  versandfehler: { label: "Versandklärung", kind: "err" },
+  storniert: { label: "Storniert", kind: "" },
+};
+export const LETTER_CHANNELS: Record<string, string> = { email: "E-Mail mit PDF", papier: "Papier" };
+export const APPOINTMENT_STATUS: Record<string, { label: string; kind: Kind }> = {
+  geplant: { label: "Geplant", kind: "ok" },
+  verschoben: { label: "Geändert", kind: "warn" },
+  abgesagt: { label: "Abgesagt", kind: "err" },
+};
+export const ASSIGNMENT_STATUS: Record<string, string> = {
+  geplant: "Geplant",
+  verschoben: "Termin geändert",
+  abgesagt: "Abgesagt",
+  nicht_wahrgenommen: "Nicht wahrgenommen",
+  wahrgenommen: "Wahrgenommen",
+};
+export const formatTime = (v: string | null | undefined) => (v ? `${v.slice(0, 5)} Uhr` : "");

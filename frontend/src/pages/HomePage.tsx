@@ -51,6 +51,21 @@ function Dashboard() {
           <span className="stat-value">{d.employee_clarifications}</span>
           <span className="stat-label">Beschäftigte mit Klärungsbedarf</span>
         </Link>
+        {d.letters_drafts !== null && (
+          <Link className="stat" to="/schreiben?liste=entwurf">
+            <span className="stat-value">{d.letters_drafts}</span>
+            <span className="stat-label">Schreiben im Entwurf</span>
+          </Link>
+        )}
+        {d.letters_failed !== null && (
+          <Link
+            className={`stat${d.letters_failed > 0 ? " warn" : ""}`}
+            to="/schreiben?liste=versandklaerung"
+          >
+            <span className="stat-value">{d.letters_failed}</span>
+            <span className="stat-label">Versandklärung</span>
+          </Link>
+        )}
       </div>
       <div className="card">
         <h3>Ampel der offenen Fälle</h3>

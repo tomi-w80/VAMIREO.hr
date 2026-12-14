@@ -98,3 +98,31 @@ export async function windowsLogin<T>(): Promise<T> {
   }
   return data as T;
 }
+
+/** POST mit PDF-Antwort (Vorschau, Sammeldruck). Öffnet das Ergebnis in einem neuen Tab. */
+export async function openPdf(path: string, body: unknown): Promise<void> {
+  const headers: Record<string, string> = { "Content-Type": "application/json", Accept: "application/pdf" };
+  if (csrfToken) headers["X-CSRF-Token"] = csrfToken;
+  const win = window.open("", "_blank");
+  let res: Response;
+  try {
+    res = await fetch(API + path, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(body),
+      credentials: "same-origin",
+    });
+  } catch {
+    win?.close();
+    throw new ApiError(0, "network", "Der Server ist nicht erreichbar. Bitte prüfen Sie Ihre Verbindung.");
+  }
+  if (!res.ok) {
+    win?.close();
+    const data = await res.json().catch(() => null);
+    throw new ApiError(res.status, data?.code ?? "error", data?.message ?? "Die Aktion ist fehlgeschlagen.");
+  }
+  const url = URL.createObjectURL(await res.blob());
+  if (win) win.location.href = url;
+  else window.location.href = url;
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}

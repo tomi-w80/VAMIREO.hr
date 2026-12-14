@@ -35,11 +35,13 @@ Browser ──HTTPS──▶ externer Reverse-Proxy ──HTTP──▶ proxy (n
 | `scheduler` | Zeitplan (Celery Beat) | `internal` |
 | `db` | PostgreSQL 17 | `internal` |
 | `redis` | Nachrichtenbroker mit Passwort | `internal` |
+| `clamav` | Virenprüfung hochgeladener Dateien (PDF-Briefpapier) | `internal`, `clamav_update` |
 
 - `internal` hat keinen Internetzugang und keine veröffentlichten Ports.
 - Alle Namen beginnen mit dem Compose-Projektnamen (Standard `vamireo-hr`). Andere VAMIREO-Anwendungen auf demselben Host kollidieren nicht, solange Projektname und Port verschieden sind.
 - Container laufen mit schreibgeschütztem Dateisystem und `no-new-privileges`.
-- Volumes: `db_data` (Datenbank, gehört in jede Datensicherung), `redis_data` (unkritisch). Es gibt kein Dokumenten-Volume und keinen Virenscanner, weil Version 0.1.0 keine Dateien speichert (`ARCHITEKTUR.md` §3).
+- `clamav_update` erlaubt nur dem Virenscanner das Laden von Signaturen (freshclam). Ohne Internetzugang: `HR_CLAMAV_NO_FRESHCLAMD=true` und Signaturen anderweitig bereitstellen.
+- Volumes: `db_data` (Datenbank, gehört in jede Datensicherung; enthält ab 0.2.0 auch Briefpapier und freigegebene PDF-Schreiben), `redis_data` (unkritisch), `clamav_db` (Signaturen, unkritisch). Ein Dokumenten-Volume gibt es nicht; Dateien liegen in der Datenbank (`ARCHITEKTUR.md` §3).
 
 ## 3. Installation
 

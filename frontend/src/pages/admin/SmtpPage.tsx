@@ -2,6 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { api } from "../../api/client";
 import { useAction } from "../../api/hooks";
+import type { MailLogItem } from "../../api/types";
+import { MAIL_STATUS, formatDateTime } from "../../components/format";
 import { Alert, ErrorAlert, Field, Loading, SelectField, fieldError } from "../../components/ui";
 
 interface Smtp {
@@ -37,7 +39,90 @@ export function SmtpPage() {
       </div>
       <SmtpForm key={q.data.version} s={q.data} />
       <TestCard />
+      <MailLog />
     </>
+  );
+}
+
+/** Versandprotokoll (TA-M06). Schreiben an Beschäftigte erscheinen ohne Empfänger und Betreff. */
+function MailLog() {
+  const [status, setStatus] = useState("");
+  const log = useQuery({
+    queryKey: ["smtp", "log", status],
+    queryFn: () => api.get<MailLogItem[]>(`/admin/smtp/log${status ? `?status=${status}` : ""}`),
+  });
+  const retry = useAction((id: string) => api.post(`/admin/smtp/log/${id}/retry`), [["smtp", "log"]]);
+  return (
+    <section className="card">
+      <h2>Versandprotokoll</h2>
+      <p className="muted">
+        Die letzten 500 Nachrichten. Schreiben an Beschäftigte werden hier ohne Empfänger und Inhalt geführt;
+        deren erneuten Versand steuert die Personalabteilung.
+      </p>
+      <SelectField
+        label="Status"
+        value={status}
+        onChange={setStatus}
+        options={[
+          { value: "", label: "Alle" },
+          ...Object.entries(MAIL_STATUS).map(([value, s]) => ({ value, label: s.label })),
+        ]}
+      />
+      <ErrorAlert error={log.error ?? retry.error} />
+      {log.isLoading ? (
+        <Loading />
+      ) : (
+        <div className="table-wrap" role="region" aria-label="Versandprotokoll" tabIndex={0}>
+          <table>
+            <thead>
+              <tr>
+                <th>Erstellt</th>
+                <th>Empfänger</th>
+                <th>Betreff</th>
+                <th>Status</th>
+                <th>Versuche</th>
+                <th>
+                  <span className="sr-only">Aktion</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {log.data?.map((m) => (
+                <tr key={m.id}>
+                  <td>{formatDateTime(m.created_at)}</td>
+                  <td>{m.to_masked}</td>
+                  <td>{m.subject}</td>
+                  <td>
+                    {MAIL_STATUS[m.status]?.label ?? m.status}
+                    {m.last_error && <div className="small">{m.last_error}</div>}
+                  </td>
+                  <td>{m.attempts}</td>
+                  <td>
+                    {m.can_retry && (
+                      <button
+                        className="btn"
+                        type="button"
+                        disabled={retry.isPending}
+                        onClick={() => retry.mutate(m.id)}
+                      >
+                        Erneut senden
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+              {log.data?.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="muted">
+                    Keine Nachrichten.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
   );
 }
 

@@ -25,6 +25,17 @@ describe("visibleEntries", () => {
   });
 });
 
+describe("Termine und Schreiben", () => {
+  it("erscheinen nur mit den passenden Rechten", () => {
+    const hr = visibleEntries(WORK_NAV, (p) => ["letter.manage", "appointment.read"].includes(p));
+    const group = hr.find((e) => e.label === "Termine und Schreiben");
+    expect(group && "items" in group ? group.items.map((i) => i.label) : []).toEqual([
+      "Schreiben",
+      "Termine",
+    ]);
+  });
+});
+
 describe("SYS_NAV", () => {
   it("folgt der Pflichtgliederung (Technische Anforderungen VAMIREO §5.1)", () => {
     expect(SYS_NAV.map((g) => g.label)).toEqual([

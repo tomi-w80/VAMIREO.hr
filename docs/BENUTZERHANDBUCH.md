@@ -2,10 +2,10 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.1.0 (Phase 1) |
+| Version | 0.2.0 (Phase 2) |
 | Stand | 14.12.2026 |
 | Zielgruppe | Personalabteilung, Bereichsleitungen, Betriebsärztinnen und Betriebsärzte, interner Arbeitsschutz |
-| Umfang | Anmeldung und Oberfläche, Vorsorgefälle mit Fristen und Arbeitslisten, Angebote und Veranlassungen, Quittierung durch Personalabteilung und Betriebsarzt, Beschäftigte und CSV-Import, Katalog, Status für Bereichsleitungen, Jahresvorschau |
+| Umfang | Anmeldung und Oberfläche, Vorsorgefälle mit Fristen und Arbeitslisten, Angebote und Veranlassungen, Quittierung durch Personalabteilung und Betriebsarzt, Beschäftigte und CSV-Import, Katalog, Status für Bereichsleitungen, Jahresvorschau, Termine, Textvorlagen, PDF-Briefpapier, Schreiben mit Einzel- und Serienversand, Papierübergabe, Rückläufer, Terminänderungen |
 
 Administrative Einstellungen beschreibt `ADMINISTRATION.md`. Beide Handbücher sind in der Anwendung unter **sys → Info → Handbuch** abrufbar und werden mit jeder Version fortgeschrieben.
 
@@ -34,7 +34,7 @@ Menüs der Kopfzeile schließen mit der Escape-Taste oder einem Klick daneben.
 **Seitennavigation**
 
 - Oben der **Anwendungsumschalter**: „hr“ ist der fachliche Bereich, „sys“ die Verwaltung. In „sys“ sehen alle die Gruppe **Info** mit Software-Info und Handbuch (siehe 1.3); Verwaltungsseiten nur mit dem jeweiligen Recht. Hat die Administration weitere VAMIREO-Anwendungen hinterlegt, erscheinen sie als Links.
-- Darunter die Menüpunkte, je nach Recht: **Übersicht**, die Gruppen **Vorsorge** (Vorsorgefälle, Status meines Bereichs, Beschäftigte, Import) und **Katalog** (Maßnahmen, Tätigkeitsprofile, Betriebsarztdienste, Standorte), **Betriebsarzt** und **Jahresvorschau**. Gruppen lassen sich per Klick auf- und zuklappen; die Gruppe der aktuellen Seite ist aufgeklappt. Der aktuelle Eintrag ist farbig hinterlegt und links markiert.
+- Darunter die Menüpunkte, je nach Recht: **Übersicht**, die Gruppen **Vorsorge** (Vorsorgefälle, Status meines Bereichs, Beschäftigte, Import) und **Katalog** (Maßnahmen, Tätigkeitsprofile, Betriebsarztdienste, Standorte), **Termine und Schreiben** (Schreiben, Termine, Textvorlagen, Briefpapier), **Betriebsarzt** und **Jahresvorschau**. Gruppen lassen sich per Klick auf- und zuklappen; die Gruppe der aktuellen Seite ist aufgeklappt. Der aktuelle Eintrag ist farbig hinterlegt und links markiert.
 - Auf schmalen Bildschirmen (Smartphone) ist die Navigation eingeklappt und öffnet sich über die Schaltfläche „Navigation“ links in der Kopfzeile.
 
 ### 1.2 Benutzereinstellungen
@@ -45,6 +45,7 @@ Menüs der Kopfzeile schließen mit der Escape-Taste oder einem Klick daneben.
 - **Profilbild:** freiwillig, PNG, JPG oder WEBP bis 1 MB. Es erscheint in Ihrer Kopfzeile und ist für andere Mitarbeitende sichtbar,. Ohne Bild werden Ihre Initialen angezeigt. „Bild entfernen“ löscht es vollständig.
 - **Darstellung:** helles oder dunkles Design. Die Einstellung gilt für diesen Browser. Kopfzeile und Seitennavigation bleiben immer im VAMIREO-Design.
 - **Passwort ändern** (nur lokale Konten) und **Zwei-Faktor-Anmeldung**.
+- **Benachrichtigungen per E-Mail:** Für einzelne Benachrichtigungsarten können Sie zusätzlich eine E-Mail erhalten – derzeit für **„Versandfehler bei Schreiben“**. Die E-Mail enthält wie die Glocke keine Namen, nur den Hinweis und einen Link. Voraussetzung ist eine E-Mail-Adresse in Ihrem Konto.
 
 ### 1.3 Software-Info und Handbuch
 
@@ -91,7 +92,7 @@ VAMIREO.hr ist die organisatorische **Vorsorgekartei** des Arbeitgebers. Sie zei
 
 ## 3. Übersicht (Personalabteilung)
 
-Die Startseite zeigt unter **„Vorsorge auf einen Blick“** die Ampelverteilung und Kennzahlen mit direktem Sprung in die Arbeitslisten: Überfällig, Demnächst fällig, Erstvorsorge offen, Klärfälle, Offene Rückmeldungen, Bescheinigung ausstehend, Regelkonflikte, Nachgehende Vorsorge sowie Beschäftigte mit Klärungsbedarf. Mit **30 / 60 / 90 Tage** wählen Sie das Zeitfenster für „demnächst fällig“.
+Die Startseite zeigt unter **„Vorsorge auf einen Blick“** die Ampelverteilung und Kennzahlen mit direktem Sprung in die Arbeitslisten: Überfällig, Demnächst fällig, Erstvorsorge offen, Klärfälle, Offene Rückmeldungen, Bescheinigung ausstehend, Regelkonflikte, Nachgehende Vorsorge sowie Beschäftigte mit Klärungsbedarf. Mit **30 / 60 / 90 Tage** wählen Sie das Zeitfenster für „demnächst fällig“. Mit dem Recht für Schreiben kommen **Termin erforderlich**, **Schreiben im Entwurf** und **Versandklärung** hinzu (Abschnitt 10).
 
 ## 4. Vorsorgefälle
 
@@ -175,14 +176,79 @@ Die Katalogeinträge sind keine pauschalen Rechtsvorgaben. Welche Maßnahme für
 
 ## 8. Status meines Bereichs (Bereichsleitung)
 
-**Vorsorge → Status meines Bereichs** zeigt offene **Pflichtvorsorge** in den Ihnen zugewiesenen Organisationseinheiten: Name, Einheit, Maßnahme, Fälligkeit, Ampel und ob Handlungsbedarf besteht. Angebotsvorsorge, Ablehnungen, Bescheinigungen und medizinische Angaben sehen Sie bewusst nicht. Unter **Beschäftigte** sehen Sie die Stammdaten Ihres Bereichs.
+**Vorsorge → Status meines Bereichs** zeigt offene **Pflichtvorsorge** in den Ihnen zugewiesenen Organisationseinheiten: Name, Einheit, Maßnahme, Fälligkeit, Ampel, den nächsten geplanten Termin (nur das Datum) und ob Handlungsbedarf besteht. Angebotsvorsorge, Ablehnungen, Bescheinigungen und medizinische Angaben sehen Sie bewusst nicht. Unter **Beschäftigte** sehen Sie die Stammdaten Ihres Bereichs.
 
 ## 9. Jahresvorschau
 
 **Jahresvorschau** zeigt die anstehenden Maßnahmen je Monat und Bereich als **Zählwerte** – ohne Namen, Ablehnungen oder Vorsorgehistorie. Sie dient der Planung von Untersuchungstagen und ist auch für den internen Arbeitsschutz freigegeben. Gesetzliche Fälligkeiten bleiben unabhängig davon bestehen. Die bearbeitbare, abgestimmte Jahresplanung mit Terminen folgt in einer späteren Version.
 
-## 10. Hinweise zum Datenschutz
+## 10. Termine und Schreiben
+
+Einladungen, Angebote und Terminmitteilungen erstellt VAMIREO.hr als PDF-Schreiben. **Nichts wird automatisch verschickt:** Das System schlägt vor, die Personalabteilung wählt aus, prüft und gibt frei (Pflichtenheft §8.3).
+
+### 10.1 Termine
+
+**Termine und Schreiben → Termine** (Recht „Termine einsehen“; Anlegen und Ändern mit „Termine verwalten“)
+
+- **Termin anlegen:** Betriebsarztdienst, Datum, Beginn und Ende, Ort, optional Standort, Kapazität und eine organisatorische Notiz. Keine medizinischen Angaben.
+- **Anlässe zuordnen:** In der Terminansicht über **„Fälle zuordnen“** nach Person oder Maßnahme suchen. Ein Termin kann mehrere Anlässe derselben Person bündeln; jeder Anlass wird später getrennt quittiert. Liegt der Termin nach der Fälligkeit, erscheint der Hinweis „Termin nach Fälligkeit“.
+- **Status je Anlass:** geplant, Termin geändert, wahrgenommen, nicht wahrgenommen, abgesagt. „Nicht wahrgenommen“ und „abgesagt“ bringen den Fall in die Arbeitsliste **Termin erforderlich** (Vorsorgefälle).
+- **Ändern oder absagen** verlangt einen Grund; jede Änderung steht im Änderungsverlauf. Hängen an dem Termin schon Schreiben, gilt:
+  - Entwürfe zeigen automatisch den neuen Stand.
+  - Freigegebene, noch nicht übermittelte Schreiben gehen zurück in den Entwurf und müssen neu freigegeben werden.
+  - Zu bereits übermittelten Schreiben legt VAMIREO.hr je Person eine **Terminänderung** bzw. **Terminabsage** als Entwurf an – mit altem und neuem Termin. Diese Entwürfe gibt die Personalabteilung frei wie jedes andere Schreiben.
+- Personen, deren Fälle außerhalb Ihres Geltungsbereichs liegen, sehen Sie nicht; die Belegung zählt sie trotzdem mit.
+
+### 10.2 Schreiben erstellen (Vorschlagsliste)
+
+**Termine und Schreiben → Schreiben** (Recht „Schreiben erstellen“)
+
+1. Die **Vorschlagsliste** zeigt Fälle, die in den nächsten 30/60/90 Tagen fällig sind und für die noch kein offenes Schreiben und kein Angebot seit der letzten Durchführung vorliegt. Filter: Zeitraum, Organisationseinheit. Die Spalte **Zustellweg** zeigt „E-Mail“, „Papier (keine E-Mail)“ oder **„Adresse fehlt“**.
+2. Personen ankreuzen (oder **Alle auswählen**) und **„Entwürfe anlegen“**. Im Dialog wählen Sie Zustellweg (automatisch, E-Mail, Papier), bei Bedarf die Art des Schreibens, einen **Termin** und die **Rückmeldefrist**.
+3. Je Person und Art entsteht **ein** Entwurf; mehrere Anlässe derselben Person werden gebündelt. Pflichtvorsorge und Angebotsvorsorge kommen immer in getrennte Schreiben. Übersprungene Fälle (z. B. beendet, bereits offenes Schreiben) stehen mit Grund im Ergebnis.
+
+Die Arbeitslisten oben: **Offen** (alles noch nicht Übermittelte), **Entwurf**, **Freigegeben**, **Versandklärung**, **Übermittelt**, **Storniert**, **Alle**. Die Spalte **Referenz** (z. B. `K7QF-2MXA`) ist eine nicht sprechende Kennung; sie steht im Dateinamen des PDF statt Name oder Anlass.
+
+### 10.3 Prüfen, freigeben, versenden
+
+In der Ansicht eines Schreibens:
+
+- **Prüfung:** Rot markierte Punkte verhindern die Freigabe: keine gültige E-Mail-Adresse beim E-Mail-Weg, keine freigegebene Vorlage, fehlende Werte für Variablen der Vorlage (z. B. Termindaten, wenn kein Termin gewählt ist), ein abgesagter Termin oder ein inzwischen beendeter Fall. Gelbe Hinweise blockieren nicht, z. B. eine unvollständige Postanschrift beim Papierweg (dann nur zur persönlichen Übergabe geeignet).
+- **PDF-Vorschau öffnen** zeigt das Schreiben (mit Aufdruck „VORSCHAU“) mit den echten Daten; **„Zustellweg und Frist ändern“** passt Weg, Rückmeldefrist und Briefpapier an.
+- **Freigeben:** PDF, E-Mail-Betreff und E-Mail-Text werden **eingefroren**. Spätere Änderungen an Vorlage, Briefpapier oder Stammdaten ändern ein freigegebenes Schreiben nicht mehr. Das eingefrorene PDF ist über **„Freigegebenes PDF öffnen“** abrufbar; jeder Abruf wird protokolliert.
+- **Per E-Mail versenden:** Die E-Mail mit dem PDF im Anhang geht über die Versandwarteschlange. Sobald der Mailserver sie angenommen hat, steht das Schreiben auf **Versandt** und das Angebot bzw. die Einladung ist beim Fall dokumentiert. Schlägt der Versand endgültig fehl, landet das Schreiben in **Versandklärung**, und Sie erhalten eine Benachrichtigung.
+- **Papier:** Freigegebene Papierschreiben in der Liste ankreuzen und **„‹Anzahl› Papier-Schreiben drucken“** – es entsteht ein PDF, in dem jedes Schreiben auf einem neuen Blatt beginnt (Duplexdruck). Danach je Schreiben **„Übergabe erfassen“** mit Datum und Weg (per Post bzw. Hauspost oder persönlich). Erst damit gilt das Schreiben als übermittelt.
+- **Serienversand:** In der Liste mehrere Entwürfe oder freigegebene Schreiben ankreuzen und **„Prüfen, freigeben und versenden“**. Jedes Schreiben wird einzeln geprüft; Schreiben mit Problemen bleiben stehen, die übrigen gehen hinaus. Das Ergebnis listet beides. Papierschreiben werden dabei nur freigegeben; die Übergabe erfassen Sie wie oben.
+
+### 10.4 Versandklärung, Rückläufer, Storno
+
+- **Versandklärung:** Nach einem Versandfehler **„Erneut per E-Mail senden“** (z. B. nach Korrektur der E-Mail-Adresse) oder alternativ **„Übergabe erfassen“** auf Papier.
+- **Rückläufer erfassen:** Kommt ein Brief oder eine E-Mail nachträglich als unzustellbar zurück, kurz beschreiben, was zurückkam (keine Gesundheitsangaben). Das Schreiben geht in die Versandklärung, und der Angebotsnachweis beim Fall wird zurückgenommen – das Angebot gilt erst nach erneuter Übermittlung als erfolgt.
+- **Stornieren** ist bis zur Übermittlung möglich, mit organisatorischem Grund (z. B. „doppelt angelegt“). Ein bereits übermitteltes Schreiben kann nicht storniert werden; bei Terminänderungen entsteht stattdessen eine Änderungsmitteilung (10.1).
+
+### 10.5 Textvorlagen
+
+**Termine und Schreiben → Textvorlagen** (Recht „Textvorlagen pflegen“; Freigabe mit „Textvorlagen freigeben“)
+
+- Es gibt Vorlagen für Angebotsvorsorge, Pflichtvorsorge, freiwilliges Angebot, Wunschvorsorge, Erinnerung, Terminänderung und Terminabsage. Die mitgelieferten Standardtexte sind **Entwürfe**: Bitte inhaltlich prüfen, an Ihr Unternehmen anpassen und freigeben. Ohne freigegebene Vorlage kann kein Schreiben dieser Art freigegeben werden.
+- Jede Vorlage besteht aus **PDF-Inhalt**, **E-Mail-Betreff** und **E-Mail-Text**. Variablen in doppelten geschweiften Klammern (z. B. `{{mitarbeiter.nachname}}`, `{{termin.datum}}`, `{{massnahmen.liste}}`) stehen rechts unter „Verfügbare Variablen“. Unbekannte Variablen werden beim Speichern abgewiesen.
+- **Vorschau** mit fiktiven Beispieldaten, wahlweise auf einem bestimmten Briefpapier.
+- **Fassungen:** Änderungen entstehen immer als neue Fassung im Entwurf. Die Freigabe macht sie unveränderlich; die bisher gültige Fassung wird „ersetzt“. Bei **Angebotsvorsorge** muss die Freigabe bestätigen, dass die Inhalte nach **AMR 5.1** enthalten sind (Angebotsgrund, Gefährdung, Nachteilsfreiheit, Kostenfreiheit, Arbeitszeit, Bescheinigung, Weg zur Terminvereinbarung).
+- **Eigene Vorlagen** für eine bestimmte Maßnahme und/oder einen Standort: VAMIREO.hr nimmt immer die spezifischste freigegebene Vorlage (Maßnahme und Standort vor Maßnahme vor Standort vor allgemein). Eine Vorlage, die schon verwendet wurde, kann nur deaktiviert, nicht gelöscht werden.
+- **Absender und Rückmeldung:** Absendername, Kontakt, Kontakt für Rückmeldungen und die Standard-Rückmeldefrist (1–90 Tage) gelten für alle Schreiben.
+
+### 10.6 Briefpapier
+
+**Termine und Schreiben → Briefpapier** (Recht „Textvorlagen pflegen“)
+
+- Hochladen als **PDF**, DIN A4, höchstens 5 MB und zwei Seiten (Seite 1 für die erste Seite, Seite 2 für Folgeseiten). Verschlüsselte PDFs werden abgewiesen. Jede Datei wird vor der Annahme auf Schadsoftware geprüft; ist die Prüfung nicht erreichbar, wird der Upload abgelehnt.
+- **Gültigkeit:** allgemein, für eine Organisationseinheit (gilt auch für untergeordnete Einheiten) oder einen Standort, optional mit Zeitraum. Es gilt das spezifischste aktive Briefpapier.
+- **Layout** (Millimeter, nach DIN 5008 Form B vorbelegt): Lage des Anschriftfelds, Seitenränder, oberer und unterer Rand für erste Seite und Folgeseiten. Die **Vorschau** zeigt ein Beispielschreiben auf dem Briefpapier.
+- Ohne Briefpapier werden Schreiben ohne Hintergrund erzeugt. Die kleine Rücksendeangabe über dem Anschriftfeld kommt in jedem Fall aus Name und Anschrift des Unternehmens unter **sys → Organisation**.
+
+## 11. Hinweise zum Datenschutz
 
 - Erfassen Sie nur organisatorische Angaben. Medizinische Inhalte gehören nicht in VAMIREO.hr – auch nicht in Begründungen oder Nachweisbezeichnungen.
 - Ablehnungen werden ohne Grund dokumentiert und dürfen nicht zu Nachteilen führen.
-- Jede fachliche Änderung und jedes Öffnen einer Fallakte wird protokolliert.
+- Jede fachliche Änderung und jedes Öffnen einer Fallakte wird protokolliert, ebenso das Abrufen eines freigegebenen Schreibens.
+- Schreiben enthalten keine Diagnosen oder Befunde. Gründe bei Storno, Rückläufer und Terminänderung sind rein organisatorisch.

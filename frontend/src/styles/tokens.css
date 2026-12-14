@@ -20,6 +20,8 @@
   --text: #16212f;
   --text-muted: #5a6778;
   --focus: #1f6fd6;
+  /* Links: dunkler als der Fokusring, damit auch auf hellgrauen Flächen (Zeilen-Hover, Hinweise) ≥ 4,5:1 */
+  --link: #1a62c0;
 
   --ok-bg: #e6f6ef;
   --ok-fg: #12623e;
@@ -54,6 +56,7 @@
   --text: #e6ecf3;
   --text-muted: #9fb0c3;
   --focus: #6aa8ff;
+  --link: #6aa8ff;
   --brand-contrast: #ffffff;
 
   --ok-bg: #12352a;

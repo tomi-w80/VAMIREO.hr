@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Stand | 14.12.2026 (Version 0.1.0) |
+| Stand | 14.12.2026 (Version 0.2.0) |
 | Grundlage | `PFLICHTENHEFT_VAMIREO_hr.md` (fachlich, v1.1) und „Technische Anforderungen VAMIREO“ (Repository VAMIREO.sys, `TECHNISCHE_ANFORDERUNGEN_VAMIREO.md`, Fassung 1.3) |
 | Vorlage | Grundausstattung aus VAMIREO.recruiting 0.5.5 übernommen (TA-Z01) |
 
@@ -41,10 +41,11 @@ Wie Technische Anforderungen VAMIREO §2.1 (Muster VAMIREO.recruiting, TA-OE-09)
 | `scheduler` | Celery Beat | `internal` | – |
 | `db` | PostgreSQL 17 | `internal` | `db_data` |
 | `redis` | Redis 7 mit Passwort | `internal` | `redis_data` (unkritisch) |
+| `clamav` | ClamAV 1.4 (clamd, freshclam) | `internal`, `clamav_update` | `clamav_db` (Signaturen, unkritisch) |
 
 `internal` ist ohne Internetzugang. `egress` erlaubt nur `backend` und `worker` ausgehende Verbindungen zu LDAP und SMTP. Veröffentlicht wird nur der Port des `proxy` (Standard `127.0.0.1:8480`, über `HR_HTTP_BIND`/`HR_HTTP_PORT` änderbar).
 
-**Abweichung zu VAMIREO.recruiting:** Es gibt **keinen ClamAV-Dienst** und keine Volumes für Dokumente. Version 0.1.0 nimmt keine Dateien entgegen, die gespeichert werden; der CSV-Import wird nur als Text gelesen, geprüft und verworfen. Sobald der Upload von Vorsorgebescheinigungen (Pflichtenheft §7.2, §9) umgesetzt wird, kommen Virenprüfung und ein zugriffsgeschütztes Dokumenten-Volume hinzu (siehe `OFFENE_ENTSCHEIDUNGEN.md`, OE-07).
+**Dateien:** Hochgeladenes PDF-Briefpapier und die bei der Freigabe eingefrorenen PDF-Schreiben liegen in der Datenbank (Spalten `letterheads.data`, `letters.pdf_data`, verzögert geladen, mit SHA-256). Damit sind sie Teil jeder Datenbanksicherung, und es gibt kein zusätzliches Dokumenten-Volume. Uploads prüft vor jeder Verarbeitung der Dienst `clamav` über clamd (INSTREAM); ist er nicht erreichbar, wird der Upload abgelehnt (fail closed). `clamav_update` erlaubt nur dem Scanner das Laden von Signaturen. Der CSV-Import wird weiterhin nur als Text gelesen und verworfen. Ob Bescheinigungen (Phase 3) ebenfalls in der Datenbank oder in einem Volume liegen, entscheidet OE-07.
 
 ## 4. Schnittstellen
 
@@ -67,6 +68,10 @@ Schichten wie in der Vorlage: dünne Router (`app/api/internal`) → Autorisieru
 | Quittierung | `app/services/completions.py` | Durchführung durch Personalabteilung (nur mit Nachweisgrundlage) oder Betriebsarzt (nur Fälle des eigenen Dienstes). Idempotenzschlüssel gegen Doppelquittierung, Berichtigung nur als neuer Eintrag mit Grund (alter Eintrag bleibt sichtbar), Bescheinigungsstatus getrennt. |
 | Katalog | `app/services/catalog.py` | Maßnahmen mit Revisionszähler; Auswirkungsprüfung vor Freigabe/Deaktivierung; Profilfreigabe. |
 | Beschäftigte und Import | `app/services/employees.py` | Anlage, Änderung, Ausscheiden (beendet Fälle), CSV-Import mit Vorschau, Spaltenzuordnung, Dublettenprüfung, Fehlerprotokoll; Aktualisierung über die Personalnummer ohne Eingriff in die Historie. |
+| Termine | `app/services/appointments.py` | Termine je Dienst, Zuordnung von Fällen (mehrere Anlässe je Termin), Status je Anlass, Änderung/Absage mit Grund und Änderungsverlauf; „Termin erforderlich“ nach Absage oder Nichtwahrnehmung. |
+| Textvorlagen | `app/services/lettertemplates.py`, `lettertext.py` | Fassungen (Entwurf → freigegeben → ersetzt), Variablen mit Prüfung beim Speichern, HTML-Bereinigung, Bedingungen; AMR-5.1-Checkliste bei Angebotsvorsorge; Auswahl der spezifischsten Vorlage. Briefpapier: Upload mit Virenprüfung, Formatprüfung, Layout in mm. |
+| PDF | `app/services/pdfletter.py` | reportlab erzeugt den Brieftext (DIN 5008 Form B), pypdf legt ihn auf Seite 1 bzw. 2 des Briefpapiers. Keine externen Schriften. |
+| Schreiben | `app/services/letters.py` | Vorschlagsliste, Entwürfe je Person und Art, Prüfung (A08), Freigabe mit Einfrieren von PDF/Betreff/Text (A11), E-Mail über die Outbox mit PDF-Anhang, Papierübergabe, Rückläufer (A09), Storno, Änderungsmitteilungen nach Terminänderung. Erst die Übermittlung dokumentiert das Angebot beim Fall (`offers`), ein Rückläufer storniert es wieder. |
 | Erinnerungen | `app/services/reminders.py` | Täglich 06:43 Uhr: eine zusammengefasste Benachrichtigung je zuständiger Person (Erinnerungsstufen, neu überfällige Fälle, fehlgeschlagene Zustellungen), montags zusätzlich eine E-Mail mit Zählwerten. Texte ohne Namen und Anlässe. |
 
 **Geltungsbereiche:** `global` oder `org_unit` (Organisationseinheit einschließlich untergeordneter Einheiten). Betriebsärztliche Konten sehen Fälle nicht über einen Geltungsbereich, sondern über die Mitgliedschaft im zuständigen Dienst (`provider_members`, mit Ende der Beauftragung `valid_until`). Objekte außerhalb des Geltungsbereichs antworten mit 404.
@@ -84,6 +89,11 @@ Schale, sys-Bereich, Info und Handbuch aus der Vorlage. Fachseiten unter `fronte
 | `/katalog/…` | Maßnahmen, Tätigkeitsprofile, Betriebsarztdienste, Standorte | `catalog.read` |
 | `/betriebsarzt`, `/betriebsarzt/:id` | Fälle des eigenen Dienstes, Quittierung | `completion.confirm_physician` |
 | `/planung` | Jahresvorschau je Monat und Bereich ohne Personenbezug | `planning.aggregate` |
+| `/schreiben`, `/schreiben/:id` | Vorschlagsliste, Arbeitslisten, Serienversand, Druck; Prüfung, Freigabe, Versand, Übergabe, Rückläufer, Storno | `letter.manage` |
+| `/termine`, `/termine/:id` | Termine, Belegung, Zuordnung, Änderungsverlauf | `appointment.read` |
+| `/textvorlagen`, `/textvorlagen/:id`, `/briefpapier` | Textvorlagen mit Fassungen und Freigabe; PDF-Briefpapier | `lettertemplate.manage` |
+
+Die Seiten des Bereichs „Termine und Schreiben“ werden erst beim Aufruf geladen (eigene JavaScript-Datei), damit das Hauptbundle klein bleibt.
 
 Die sys-Gliederung folgt TA §5.1: Benutzer und Rechte · Organisation · Anbindungen · Vorlagen (anwendungseigen) · System · Info.
 
@@ -133,7 +143,7 @@ Die sys-Gliederung folgt TA §5.1: Benutzer und Rechte · Organisation · Anbind
 | Kennung | Abweichung | Begründung |
 |---|---|---|
 | TA-SSO01–SSO18 | Zentraler Anmeldedienst nicht angebunden | Der Dienst existiert noch nicht (TA-OE-11 offen). Lokale Anmeldung, LDAP und Windows-Anmeldung wie in der Vorlage. |
-| TA-X02 (Virenprüfung) | Kein ClamAV-Container | 0.1.0 speichert keine Dokumente (Abschnitt 3). Gespeichert werden nur Bilder (Organisationslogo, Profilbilder): Typprüfung nach Inhalt, höchstens 1 MB, kein SVG. Mit dem Bescheinigungs-Upload (Phase 3) kommt die Virenprüfung hinzu (OE-07). |
+| TA-X02 (Virenprüfung) | Teilweise: Bilder (Organisationslogo, Profilbilder) ohne Virenprüfung | Seit 0.2.0 werden Dokumente (PDF-Briefpapier) mit ClamAV geprüft (Abschnitt 3). Bilder werden wie in 0.1.0 nach Inhalt geprüft, höchstens 1 MB, kein SVG. |
 
 ## 10. Projektstruktur
 
@@ -142,10 +152,12 @@ backend/app/api/internal/    Router (catalog, employees, cases, physician, dashb
 backend/app/authz/           Rechtekatalog, Standardrollen, Policy, Geltungsbereiche
 backend/app/services/        Fachlogik (deadlines, cases, completions, catalog, employees, reminders, …)
 backend/app/models/health.py Fachmodell Arbeitsmedizin
+backend/app/models/letters.py Termine, Textvorlagen, Briefpapier, Schreiben
+frontend/src/pages/hr/letters/ Termine und Schreiben (verzögert geladen)
 backend/migrations/          Alembic
 frontend/src/pages/hr/       Fachseiten
 frontend/src/pages/admin/    sys-Bereich (Vorlage)
-e2e/tests/                   Playwright-Tests (phase1, sys-grundausstattung, vorsorge)
+e2e/tests/                   Playwright-Tests (phase1, sys-grundausstattung, vorsorge, vorsorgeschreiben)
 deploy/                      Nginx, Test-AD
 scripts/                     Secrets, App-Symbole, Parallelbetrieb
 ```

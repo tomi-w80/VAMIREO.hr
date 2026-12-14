@@ -45,6 +45,32 @@ export const WORK_NAV: NavEntry[] = [
     ],
   },
   {
+    id: "schreiben",
+    label: "Termine und Schreiben",
+    icon: "print",
+    items: [
+      {
+        to: "/schreiben",
+        label: "Schreiben",
+        perm: "letter.manage",
+        match: (p) => p.startsWith("/schreiben/"),
+      },
+      {
+        to: "/termine",
+        label: "Termine",
+        perm: "appointment.read",
+        match: (p) => p.startsWith("/termine/"),
+      },
+      {
+        to: "/textvorlagen",
+        label: "Textvorlagen",
+        perm: "lettertemplate.manage",
+        match: (p) => p.startsWith("/textvorlagen/"),
+      },
+      { to: "/briefpapier", label: "Briefpapier", perm: "lettertemplate.manage" },
+    ],
+  },
+  {
     id: "katalog",
     label: "Katalog",
     icon: "catalog",

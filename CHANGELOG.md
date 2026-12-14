@@ -5,6 +5,53 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [Unveröffentlicht]
 
+## [0.2.0] – 2026-12-14
+
+Phase 2 des Pflichtenhefts: **Termine, Textvorlagen und Schreiben**. **Nicht produktionsbereit.** Mobile Quittierung per QR-Code, Upload von Vorsorgebescheinigungen, freigegebene Jahresplanung sowie Exporte und Löschkonzept folgen in den Phasen 3 bis 5.
+
+### Hinzugefügt
+
+- **Termine:** Termine je Betriebsarztdienst mit Ort, Standort und Kapazität. Ein Termin kann mehrere Anlässe einer Person bündeln. Status je Anlass (geplant, wahrgenommen, nicht wahrgenommen, abgesagt). Hinweise bei Überschneidungen, überschrittener Kapazität und Terminen nach der Fälligkeit. Änderungen und Absagen nur mit Grund, mit Änderungsverlauf. Neue Arbeitsliste „Termin erforderlich“.
+- **Textvorlagen** für Angebotsvorsorge, Pflichtvorsorge, freiwillige Angebote, Wunschvorsorge, Erinnerung, Terminänderung und Terminabsage:
+  - Variablen und Vorschau mit Beispieldaten.
+  - Fassungen mit fachlicher Freigabe. Bei Angebotsvorsorge muss die Freigabe bestätigen, dass die Inhalte nach AMR 5.1 enthalten sind.
+  - Eigene Vorlagen je Maßnahme oder Standort.
+  - Die mitgelieferten Texte sind Entwürfe und müssen vom Unternehmen angepasst und freigegeben werden.
+- **PDF-Briefpapier** (erste Seite und Folgeseite) allgemein, je Organisationseinheit oder Standort, mit Gültigkeit und einstellbarem Layout. Jede Datei wird vor dem Speichern auf Schadsoftware geprüft.
+- **Schreiben:**
+  - Vorschlagsliste fälliger Fälle, aus der die Personalabteilung auswählt.
+  - Ein Entwurf je Person und Art; mehrere Anlässe werden gebündelt.
+  - Persönliche PDF-Vorschau und Prüfung vor der Freigabe, etwa auf fehlende E-Mail-Adresse, fehlende Vorlage oder abgesagten Termin.
+  - Mit der Freigabe werden PDF, Betreff und Text eingefroren.
+- **Versand:**
+  - Einzeln oder als Serie per E-Mail mit PDF-Anhang, nur nach ausdrücklicher Freigabe.
+  - Papierschreiben werden gesammelt gedruckt und ihre Übergabe dokumentiert.
+  - Erst die Übermittlung gilt als Angebotsnachweis beim Fall.
+- **Versandklärung und Rückläufer:** Fehlgeschlagene E-Mails landen in einer Arbeitsliste und lassen sich erneut senden oder auf Papier übergeben. Rückläufer nehmen den Angebotsnachweis zurück.
+- **Terminänderung und Absage:** Zu bereits übermittelten Schreiben entsteht automatisch eine Änderungsmitteilung bzw. Absage als Entwurf. Noch nicht übermittelte Schreiben gehen zur erneuten Freigabe zurück.
+- **Versandprotokoll** unter sys → Anbindungen → E-Mail-Versand mit Status, Versuchen und Fehlermeldung. Schreiben an Beschäftigte erscheinen dort ohne Namen und Betreff.
+- **E-Mail zu Benachrichtigungen:** In den Benutzereinstellungen lässt sich je Benachrichtigungsart zusätzlich eine E-Mail einschalten, derzeit für Versandfehler bei Schreiben.
+- **Anschrift des Unternehmens** unter sys → Organisation. Sie erscheint als Rücksendeangabe über dem Anschriftfeld.
+- Übersicht der Personalabteilung mit „Termin erforderlich“, „Schreiben im Entwurf“ und „Versandklärung“. „Status meines Bereichs“ zeigt den nächsten Termin.
+
+### Geändert
+
+- Links sind im hellen Design etwas dunkler, damit sie auch auf hellgrauen Flächen den nötigen Kontrast haben.
+
+### Sicherheit
+
+- Neue Rechte für Termine, Schreiben, Versand, Textvorlagen und deren Freigabe. In den Standardrollen erhält sie nur die Personalabteilung; jede Aktion wird für den einzelnen Fall geprüft.
+- Schreiben enthalten keine Diagnosen oder Befunde. Gründe für Storno, Rückläufer und Terminänderung sind rein organisatorisch.
+- PDF-Dateinamen enthalten weder Namen noch Anlass, nur eine nicht sprechende Referenz. Das Abrufen eines freigegebenen Schreibens wird protokolliert.
+
+### Technik
+
+- Virenscanner ClamAV als eigener Dienst. Er darf nur für die Signaturaktualisierung ins Internet; ist er nicht erreichbar, werden Uploads abgelehnt.
+- PDF-Erzeugung mit reportlab und pypdf, ohne externe Schriften.
+- Briefpapier und freigegebene Schreiben liegen in der Datenbank und sind damit Teil jeder Datenbanksicherung.
+- Migration `20261214_0002_phase2_schreiben`.
+- Die Seiten „Termine und Schreiben“ werden erst beim Aufruf geladen.
+
 ## [0.1.0] – 2026-12-14
 
 Erste Fassung von VAMIREO.hr mit dem Modul **Arbeitsmedizinische Vorsorge und Gesundheitsangebote** (Pflichtenheft v1.1, Phase 1). **Nicht produktionsbereit.** Terminverwaltung, Einladungsschreiben mit Briefpapier, mobile Quittierung per QR-Code, Upload von Vorsorgebescheinigungen, freigegebene Jahresplanung sowie Exporte und Löschkonzept folgen in den Phasen 2 bis 5 (siehe Entwicklungsplan).
