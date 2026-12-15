@@ -185,7 +185,7 @@
 | ID | Status | Nachweis / Bemerkung |
 |---|---|---|
 | TA-X01 | umgesetzt | Header im Proxy (`deploy/nginx/hr.conf.template`) |
-| TA-X02 | teilweise | ClamAV prüft hochgeladene Dokumente (PDF-Briefpapier, Vorsorgebescheinigungen als PDF oder Foto), fail closed (`test_letterheads.py`, `test_mobile.py`); Logo und Profilbilder weiterhin nur mit Typ- und Größenprüfung (Architektur §9) |
+| TA-X02 | getestet | 0.6.3: alle Uploads (PDF-Briefpapier, Vorsorgebescheinigungen, Logo, Profilbilder) mit Größenbegrenzung, Virenprüfung vor der Typprüfung nach Inhalt, fail closed; bei Befund verworfen und protokolliert statt Quarantäne-Ablage (Architektur §9) – `test_letterheads.py`, `test_mobile.py`, `test_image_uploads.py` |
 | TA-X03 | umgesetzt | `app/services/richtext.py` |
 | TA-X04 | getestet | `test_audit_chain_and_immutability`, `test_audit_tampering_detected` |
 | TA-X05 | umgesetzt | `app/core/logging.py` |

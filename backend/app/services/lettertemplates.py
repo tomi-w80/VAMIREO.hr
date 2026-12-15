@@ -12,7 +12,7 @@ from datetime import date
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.core.errors import AppError, bad_request, conflict, not_found
+from app.core.errors import bad_request, conflict, not_found
 from app.core.time import utcnow
 from app.models import Letter, Letterhead, LetterTemplate, LetterTemplateVersion, Location, Measure
 from app.models.letters import LETTER_KINDS
@@ -239,22 +239,7 @@ def upload_letterhead(db: Session, actor: Actor, *, name: str, data: bytes) -> L
     if len(data) > pdfletter.MAX_LETTERHEAD_BYTES:
         raise bad_request("Das Briefpapier darf höchstens 5 MB groß sein.", {"file": "zu groß"}, code="invalid_file")
     # Erst Virenprüfung, dann Formatprüfung: verdächtige Dateien werden gar nicht erst geparst
-    try:
-        scan = clamav.scan_bytes(data)
-    except clamav.ScannerUnavailable:
-        raise AppError(
-            503,
-            "scanner_unavailable",
-            "Die Virenprüfung ist gerade nicht erreichbar. Bitte versuchen Sie es später erneut.",
-        ) from None
-    if not scan.clean:
-        audit.record(db, "letterhead.rejected", actor, object_type="letterhead", details={"signature": scan.signature})
-        db.commit()
-        raise bad_request(
-            "In der Datei wurde Schadsoftware gefunden. Sie wurde nicht gespeichert.",
-            {"file": "Befund"},
-            code="infected",
-        )
+    clamav.ensure_clean(db, actor, data, action="letterhead.rejected", object_type="letterhead")
     try:
         info = pdfletter.inspect_letterhead(data)
     except pdfletter.LetterheadError as exc:

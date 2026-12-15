@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.6.2 (Phase 6) |
+| Version | 0.6.3 (Phase 6) |
 | Stand | 15.12.2026 |
 | Zielgruppe | Personalabteilung, Bereichsleitungen, Betriebsärztinnen und Betriebsärzte, interner Arbeitsschutz, Datenschutz |
 | Umfang | Anmeldung und Oberfläche, Vorsorgefälle mit Fristen und Arbeitslisten, Angebote und Veranlassungen, Quittierung durch Personalabteilung und Betriebsarzt, Beschäftigte und CSV-Import, Katalog, Status für Bereichsleitungen, Jahresvorschau, Jahresplanung mit Abstimmung und Freigabe, Termine, Textvorlagen, PDF-Briefpapier, Schreiben mit Einzel- und Serienversand, Papierübergabe, Rückläufer, Terminänderungen, QR-Code in Schreiben, mobile Quittierung (Scan, Referenzsuche, Terminliste), Upload der Vorsorgebescheinigung, Auswertungen und Exporte (CSV, XLSX, PDF), Export des Jahresplans, Auszug der Vorsorgekartei, Behördenexport, Aufbewahrungsfristen, Löschprüfung, Prüfeinsicht des Datenschutzes |
@@ -43,7 +43,7 @@ Menüs der Kopfzeile schließen mit der Escape-Taste oder einem Klick daneben.
 Über das Zahnrad oder das Benutzermenü erreichbar:
 
 - **Profil:** Name, Benutzername, E-Mail-Adresse und Kontotyp. Bei Unternehmenskonten kommen Name und E-Mail-Adresse aus dem Active Directory.
-- **Profilbild:** freiwillig, PNG, JPG oder WEBP bis 1 MB. Es erscheint in Ihrer Kopfzeile und ist für andere Mitarbeitende sichtbar,. Ohne Bild werden Ihre Initialen angezeigt. „Bild entfernen“ löscht es vollständig.
+- **Profilbild:** freiwillig, PNG, JPG oder WEBP bis 1 MB. Das Bild wird vor dem Speichern auf Viren geprüft; ist die Prüfung gerade nicht erreichbar, versuchen Sie es später erneut. Es erscheint in Ihrer Kopfzeile und ist für andere Mitarbeitende sichtbar. Ohne Bild werden Ihre Initialen angezeigt. „Bild entfernen“ löscht es vollständig.
 - **Darstellung:** helles oder dunkles Design. Die Einstellung gilt für diesen Browser. Kopfzeile und Seitennavigation bleiben immer im VAMIREO-Design.
 - **Passwort ändern** (nur lokale Konten) und **Zwei-Faktor-Anmeldung**.
 - **Benachrichtigungen per E-Mail:** Für einzelne Benachrichtigungsarten können Sie zusätzlich eine E-Mail erhalten – derzeit für **„Versandfehler bei Schreiben“**. Die E-Mail enthält wie die Glocke keine Namen, nur den Hinweis und einen Link. Voraussetzung ist eine E-Mail-Adresse in Ihrem Konto.

@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.6.2 (Phase 6) |
+| Version | 0.6.3 (Phase 6) |
 | Stand | 15.12.2026 |
 | Testplan | `TESTPLAN.md` |
 | Gesamtbewertung | Alle ausgeführten automatisierten Tests bestanden, ebenso Installation, Sicherung, Wiederherstellung (mit gemessener Dauer), Update und Deinstallation in einer Testumgebung. **Nicht produktionsbereit:** Die Abnahme in der Umgebung des Auftraggebers (`ABNAHMEPROTOKOLL.md`) fehlt, die Aufbewahrungsfristen sind nicht freigegeben (OE-05). |
@@ -29,14 +29,14 @@ Die Tests liefen am 15.12.2026 in einer Entwicklungsumgebung (Linux-Container), 
 | Prüfung | Ergebnis |
 |---|---|
 | Backend Lint (`ruff check`, `ruff format --check`) | bestanden |
-| Backend Typprüfung (`mypy app`, 119 Dateien) | bestanden |
-| Backend-Tests (pytest, `HR_TEST_REQUIRE_LDAP=1`, `HR_TEST_REQUIRE_CLAMAV=1`) | **224 bestanden**, 0 fehlgeschlagen, 0 übersprungen (vollständiger Lauf mit 0.6.1; 0.6.2 ändert nur die Versionsnummer im Backend, die 15 versionsabhängigen Tests liefen erneut und bestanden; 1 Hinweis der Testbibliothek zu einer veralteten Schnittstelle, ohne Bezug zur Anwendung) |
+| Backend Typprüfung (`mypy app`, 119 Dateien) | bestanden (0.6.3) |
+| Backend-Tests (pytest, `HR_TEST_REQUIRE_LDAP=1`, `HR_TEST_REQUIRE_CLAMAV=1`) | **229 bestanden**, 0 fehlgeschlagen, 0 übersprungen (vollständiger Lauf mit 0.6.3; 1 Hinweis der Testbibliothek zu einer veralteten Schnittstelle, ohne Bezug zur Anwendung) |
 | davon LDAP und Windows-Anmeldung gegen das Test-AD | 33 bestanden – **Simulation** |
 | davon SMTP gegen den Testserver | 13 bestanden (9 Grundausstattung, 4 Schreiben) – **Simulation** |
-| davon Virenprüfung gegen ClamAV | 4 Briefpapier-Tests und 5 Bescheinigungs-Tests bestanden (EICAR wird abgewiesen und nicht gespeichert; Scanner nicht erreichbar → Upload abgelehnt) |
+| davon Virenprüfung gegen ClamAV | 4 Briefpapier-, 5 Bescheinigungs- und 5 Logo-/Profilbild-Tests bestanden (EICAR wird abgewiesen, protokolliert und nicht gespeichert; Scanner nicht erreichbar → Upload abgelehnt, Ausfall in `test_image_uploads.py` simuliert) |
 | Frontend Lint (ESLint, Prettier), Typprüfung (tsc), Build | bestanden |
 | Frontend-Tests (Vitest) | **24 bestanden** in 6 Dateien (inkl. 3 Kontrasttests der Navigationsfarbe, Sichtbarkeit der Menüpunkte je Recht, Erkennung von QR-Inhalten, 4 Tests zu Hilfe im Kontext und Sys-Rechten in `help.test.ts`) |
-| End-to-End (Playwright, Chromium) | **13 bestanden** (lokal mit 0.6.2, erweitert um TA-H07 und TA-H09) |
+| End-to-End (Playwright, Chromium) | **13 bestanden** (lokal mit 0.6.3; Profilbild-Upload in `phase1.spec.ts` läuft jetzt durch die Virenprüfung) |
 | Barrierefreiheit (axe, WCAG 2.2 AA) | 39 Seitenzustände hell, 10 dunkel ohne Befund (neu: Handbuch ohne Sys-Rechte) |
 | Shellcheck der Betriebsskripte (`install`, `update`, `backup`, `restore`, `uninstall`, `check-restore`, `lib/common.sh`) | ohne Befund |
 | `npm audit --omit=dev --audit-level=high` | 0 Schwachstellen |
