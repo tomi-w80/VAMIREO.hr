@@ -109,8 +109,8 @@
 
 | ID | Status | Nachweis / Bemerkung |
 |---|---|---|
-| TA-V01, TA-V02 | getestet | `VERSION` 0.2.0, `info.test.ts`, `test_real_changelog_contains_running_version` |
-| TA-V03, TA-V04 | offen | Arbeitszweig vorhanden; Pull Request nach `main` und Tag erst nach grüner CI und Auftrag |
+| TA-V01, TA-V02 | getestet | `VERSION` 0.6.1, `info.test.ts`, `test_real_changelog_contains_running_version` |
+| TA-V03, TA-V04 | umgesetzt | Arbeitszweig `claude/laughing-feynman-1agkag`; Übernahme nach `main` mit Pull Request tomi-w80/VAMIREO.hr#1 nach vollständig grüner CI (Branch- und Pull-Request-Lauf); Tag `v0.6.1` auf dem Merge-Commit `58dd776`, GitHub-Release als Vorabversion (nicht produktionsbereit) |
 | TA-V05 | eingehalten | nicht produktionsbereit |
 
 ### 3.4 Oberfläche (TA-K, TA-N, TA-F, TA-Q, TA-D, TA-S)
