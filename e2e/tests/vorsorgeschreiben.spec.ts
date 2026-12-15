@@ -6,7 +6,7 @@ import { expect, test, type Page } from "@playwright/test";
 // und erfasst die Papierübergabe. Läuft nach vorsorge.spec.ts (Konto „e2e.personal“ existiert dort).
 // Alle Personen und Adressen sind fiktiv.
 
-const ORIGIN = new URL(process.env.E2E_BASE_URL ?? "http://127.0.0.1:8480")
+const ORIGIN = new URL(process.env.E2E_BASE_URL ?? "http://127.0.0.1:8481")
   .origin;
 const API = "/api/internal/v1";
 const OWN_PW = "Eigenes-Passwort-Vorsorge-2026";

@@ -3,7 +3,7 @@
 name: ${COMPOSE_PROJECT_NAME:-vamireo-hr}
 
 x-backend: &backend
-  image: ${HR_IMAGE_BACKEND:-vamireo-hr-backend:${HR_VERSION:-0.6.0}}
+  image: ${HR_IMAGE_BACKEND:-vamireo-hr-backend:${HR_VERSION:-0.6.1}}
   build: { context: ., dockerfile: backend/Dockerfile }
   restart: unless-stopped
   environment: &backend-env
@@ -36,14 +36,14 @@ x-backend: &backend
 
 services:
   proxy:
-    image: ${HR_IMAGE_PROXY:-vamireo-hr-proxy:${HR_VERSION:-0.6.0}}
+    image: ${HR_IMAGE_PROXY:-vamireo-hr-proxy:${HR_VERSION:-0.6.1}}
     build: { context: ., dockerfile: frontend/Dockerfile }
     restart: unless-stopped
     environment:
       HR_TRUSTED_PROXIES: ${HR_TRUSTED_PROXIES:-127.0.0.1/32}
       HR_BACKEND: backend:8000
     ports:
-      - "${HR_HTTP_BIND:-127.0.0.1}:${HR_HTTP_PORT:-8480}:8080"
+      - "${HR_HTTP_BIND:-127.0.0.1}:${HR_HTTP_PORT:-8481}:8080"
     networks: [edge]
     depends_on:
       backend: { condition: service_healthy }

@@ -10,7 +10,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 
 const ADMIN = process.env.E2E_ADMIN_USER ?? "admin";
 const ADMIN_PW = process.env.E2E_ADMIN_PASSWORD ?? "";
-const ORIGIN = new URL(process.env.E2E_BASE_URL ?? "http://127.0.0.1:8480")
+const ORIGIN = new URL(process.env.E2E_BASE_URL ?? "http://127.0.0.1:8481")
   .origin;
 const STATE_FILE = new URL("../.state/admin.json", import.meta.url);
 const API = "/api/internal/v1";

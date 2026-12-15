@@ -7,7 +7,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 // Läuft nach vorsorge.spec.ts (Konten „e2e.personal“ und „e2e.arzt“). Alle Daten sind fiktiv; die
 // Kamera ist eine Simulation (Testbild mit dem Vorschau-Code).
 
-const ORIGIN = new URL(process.env.E2E_BASE_URL ?? "http://127.0.0.1:8480")
+const ORIGIN = new URL(process.env.E2E_BASE_URL ?? "http://127.0.0.1:8481")
   .origin;
 const API = "/api/internal/v1";
 const OWN_PW = "Eigenes-Passwort-Vorsorge-2026";

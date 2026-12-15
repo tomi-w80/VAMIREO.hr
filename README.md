@@ -39,7 +39,7 @@ React + TypeScript · FastAPI (Python) · PostgreSQL · Celery + Redis · Nginx 
 scripts/install.sh --test --demo
 ```
 
-Erzeugt Secrets und `.env`, baut und startet alle Dienste, fragt Vor- und Nachname und Passwort des ersten Administrators ab und legt fiktive Demodaten an. Danach unter `http://<server>:8480/app/` anmelden. `--test` richtet eine Testinstallation ohne TLS ein – nie mit echten Daten. Für den Betrieb hinter einem Reverse-Proxy mit HTTPS, Datensicherung und Updates siehe [Installation](docs/INSTALLATION.md).
+Erzeugt Secrets und `.env`, baut und startet alle Dienste, fragt Vor- und Nachname und Passwort des ersten Administrators ab und legt fiktive Demodaten an. Danach unter `http://<server>:8481/app/` anmelden. `--test` richtet eine Testinstallation ohne TLS ein – nie mit echten Daten. Für den Betrieb hinter einem Reverse-Proxy mit HTTPS, Datensicherung und Updates siehe [Installation](docs/INSTALLATION.md).
 
 ## Versionierung
 

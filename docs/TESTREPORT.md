@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.6.0 (Phase 6) |
+| Version | 0.6.1 (Phase 6) |
 | Stand | 15.12.2026 |
 | Testplan | `TESTPLAN.md` |
 | Gesamtbewertung | Alle ausgeführten automatisierten Tests bestanden, ebenso Installation, Sicherung, Wiederherstellung (mit gemessener Dauer), Update und Deinstallation in einer Testumgebung. **Nicht produktionsbereit:** Die Abnahme in der Umgebung des Auftraggebers (`ABNAHMEPROTOKOLL.md`) fehlt, die Aufbewahrungsfristen sind nicht freigegeben (OE-05). |
@@ -103,6 +103,8 @@ Testumgebung wie in §1 („Betriebsskripte“), Projektname `hrtest`, fiktive D
 | `scripts/uninstall.sh` | bestanden: Container und Netze entfernt, alle Volumes erhalten |
 | `scripts/uninstall.sh --purge` ohne Terminal | bestanden: Abbruch mit Hinweis, nichts gelöscht |
 | `scripts/uninstall.sh --purge --yes` | bestanden: Volumes gelöscht, Secrets und Sicherungen erhalten |
+| 0.6.1: `scripts/install.sh --test` bei belegtem Port 8481 | bestanden: Abbruch mit Hinweis vor dem Start, kein Container angelegt |
+| 0.6.1: `scripts/install.sh` bei freiem Port, danach erneuter Aufruf bei laufender Anwendung | bestanden: Proxy auf `8481`, Bereitschaft `ok`; erneuter Aufruf ohne Fehlalarm |
 | Interaktive Rückfragen (Administrator anlegen, Projektname bei `restore.sh` und `--purge`) | **nicht ausgeführt** (kein Terminal in dieser Umgebung) |
 
 Die gemessenen Zeiten bestehen überwiegend aus dem Warten auf die Gesundheitsprüfungen der Dienste; die Datenbank selbst war in 4 s ersetzt. Mit echter Datenmenge auf der Zielhardware ist die Messung zu wiederholen (`ABNAHMEPROTOKOLL.md` B-05).

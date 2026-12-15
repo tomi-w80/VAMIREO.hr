@@ -5,6 +5,13 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [Unveröffentlicht]
 
+## [0.6.1] – 2026-12-15
+
+### Geändert
+
+- **Standardport 8481 statt 8480.** 8480 ist der Standardport von VAMIREO.recruiting; beide Anwendungen laufen jetzt ohne Anpassung nebeneinander. Bestehende Installationen behalten den Port aus ihrer `.env`; wer dort noch `HR_HTTP_PORT=8480` stehen hat und Recruiting auf demselben Server betreibt, ändert den Wert und startet mit `docker compose up -d` neu (danach Ziel im externen Reverse-Proxy anpassen).
+- `scripts/install.sh` prüft vor dem Start, ob der Port frei ist, und bricht sonst mit einem Hinweis ab, statt beim Start der Container zu scheitern.
+
 ## [0.6.0] – 2026-12-15
 
 Phase 6 des Pflichtenhefts, Teil im Repository: **Betriebsskripte, verschlüsselte Datensicherung, automatisierter Wiederherstellungstest, Abnahmeprotokoll**. **Nicht produktionsbereit.** Die Abnahme in der Umgebung des Auftraggebers (Active Directory, Mailserver, Terminalserver, Smartphones, Druck, Last- und Penetrationstest) steht aus.

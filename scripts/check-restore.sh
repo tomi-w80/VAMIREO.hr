@@ -125,7 +125,7 @@ scripts/restore.sh "$BACKUP" --yes "${COMPOSE_ARGS[@]}" | tee "$WORK/restore_b.l
 [ "$(journal_lines)" -eq "$J0" ] || fail "Löschjournal aus der Sicherung nicht übernommen."
 compare "$WORK/f_backup.txt" <(fingerprint) "Fall B, Stand der Sicherung"
 
-curl -fsS "${HR_CHECK_URL:-http://127.0.0.1:${HR_HTTP_PORT:-8480}}/api/health/ready" > /dev/null \
+curl -fsS "${HR_CHECK_URL:-http://127.0.0.1:${HR_HTTP_PORT:-8481}}/api/health/ready" > /dev/null \
   || fail "Anwendung nach der Wiederherstellung nicht bereit."
 ok "Anwendung bereit"
 

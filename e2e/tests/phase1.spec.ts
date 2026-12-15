@@ -4,7 +4,7 @@ import { totp } from "./totp";
 
 const ADMIN = process.env.E2E_ADMIN_USER ?? "admin";
 const ADMIN_PW = process.env.E2E_ADMIN_PASSWORD ?? "";
-const ORIGIN = new URL(process.env.E2E_BASE_URL ?? "http://127.0.0.1:8480")
+const ORIGIN = new URL(process.env.E2E_BASE_URL ?? "http://127.0.0.1:8481")
   .origin;
 const ORIGINAL_LOGO = new URL(
   "../../assets/branding/vamireo-hr-logo-original.webp",

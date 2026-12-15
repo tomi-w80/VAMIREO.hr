@@ -6,7 +6,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 // Betriebsarzt stimmt mit dem eigenen Konto zu; die Personalabteilung gibt frei. Läuft nach vorsorge.spec.ts
 // (Konten „e2e.personal“ und „e2e.arzt“, Dienst „Arbeitsmedizin Beispiel-Praxis“). Alle Daten sind fiktiv.
 
-const ORIGIN = new URL(process.env.E2E_BASE_URL ?? "http://127.0.0.1:8480")
+const ORIGIN = new URL(process.env.E2E_BASE_URL ?? "http://127.0.0.1:8481")
   .origin;
 const OWN_PW = "Eigenes-Passwort-Vorsorge-2026";
 const YEAR = new Date().getFullYear() + 1;

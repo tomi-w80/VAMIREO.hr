@@ -16,7 +16,7 @@ export default defineConfig({
   retries: 0,
   reporter: [["list"]],
   use: {
-    baseURL: process.env.E2E_BASE_URL ?? "http://127.0.0.1:8480",
+    baseURL: process.env.E2E_BASE_URL ?? "http://127.0.0.1:8481",
     locale: "de-DE",
     timezoneId: "Europe/Berlin",
     launchOptions: {

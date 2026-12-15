@@ -6,7 +6,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 // vorsorge.spec.ts und vorsorgeplanung.spec.ts (Konto „e2e.personal“, Person „Endzuendbeispiel“, freigegebener
 // Jahresplan). Alle Daten sind fiktiv.
 
-const ORIGIN = new URL(process.env.E2E_BASE_URL ?? "http://127.0.0.1:8480")
+const ORIGIN = new URL(process.env.E2E_BASE_URL ?? "http://127.0.0.1:8481")
   .origin;
 const OWN_PW = "Eigenes-Passwort-Vorsorge-2026";
 

@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.6.0 (Phase 6) |
+| Version | 0.6.1 (Phase 6) |
 | Stand | 15.12.2026 |
 | Status | Installation für Test- und Abnahmeumgebungen mit Skripten für Installation, Update, verschlüsselte Sicherung, Wiederherstellung und Deinstallation (TA-B05, TA-B06). **Nicht für den Produktivbetrieb freigegeben**, solange die Abnahme in der Umgebung des Auftraggebers aussteht. |
 
@@ -21,7 +21,7 @@ Die Anwendung benötigt **keine** anderen VAMIREO-Anwendungen, keine gemeinsame 
 ## 2. Aufbau
 
 ```
-Browser ──HTTPS──▶ externer Reverse-Proxy ──HTTP──▶ proxy (nginx, 127.0.0.1:8480)
+Browser ──HTTPS──▶ externer Reverse-Proxy ──HTTP──▶ proxy (nginx, 127.0.0.1:8481)
                                                        ├── /app/  Oberfläche (statisch)
                                                        └── /api/  ──▶ backend (FastAPI) ──▶ db, redis, LDAP
                                                      worker / scheduler (Celery) ──▶ db, redis, LDAP, SMTP
@@ -40,7 +40,7 @@ Browser ──HTTPS──▶ externer Reverse-Proxy ──HTTP──▶ proxy (n
 | `backup-tool` | nur für die Skripte: verschlüsselt und prüft Sicherungen, liest und ergänzt das Löschjournal; startet nur mit `docker compose run` (Profil `tools`) | keins |
 
 - `internal` hat keinen Internetzugang und keine veröffentlichten Ports.
-- Alle Namen beginnen mit dem Compose-Projektnamen (Standard `vamireo-hr`). Andere VAMIREO-Anwendungen auf demselben Host kollidieren nicht, solange Projektname und Port verschieden sind.
+- Alle Namen beginnen mit dem Compose-Projektnamen (Standard `vamireo-hr`). Andere VAMIREO-Anwendungen auf demselben Host kollidieren nicht, solange Projektname und Port verschieden sind. Standardports: VAMIREO.recruiting `8480`, VAMIREO.hr `8481` (ab 0.6.1). Ist der Port belegt, bricht `scripts/install.sh` vor dem Start ab; dann `HR_HTTP_PORT` in `.env` ändern bzw. bei der Erstinstallation `--port` angeben.
 - Container laufen mit schreibgeschütztem Dateisystem und `no-new-privileges`.
 - `clamav_update` erlaubt nur dem Virenscanner das Laden von Signaturen (freshclam). Ohne Internetzugang: `HR_CLAMAV_NO_FRESHCLAMD=true` und Signaturen anderweitig bereitstellen.
 - Volumes: `db_data` (Datenbank, gehört in jede Datensicherung; enthält ab 0.2.0 auch Briefpapier und freigegebene PDF-Schreiben), `redis_data` (unkritisch), `clamav_db` (Signaturen, unkritisch), `deletion_journal` (ab 0.5.0: Löschjournal; die Sicherung enthält eine verschlüsselte Kopie, eine Wiederherstellung ergänzt das vorhandene Journal nur, siehe §7 und `ADMINISTRATION.md` §14). Ein Dokumenten-Volume gibt es nicht; Dateien liegen in der Datenbank (`ARCHITEKTUR.md` §3).
@@ -57,7 +57,7 @@ scripts/install.sh
 |---|---|
 | `--test` | Testinstallation ohne TLS: `HR_ENVIRONMENT=test`, Sitzungs-Cookie auch über HTTP, Port im Netz erreichbar (`0.0.0.0`). Nie mit echten Daten. |
 | `--demo` | fiktive Demodaten anlegen (nur mit `--test`) |
-| `--bind`, `--port` | Adresse und Port der Veröffentlichung (Standard `127.0.0.1:8480`) |
+| `--bind`, `--port` | Adresse und Port der Veröffentlichung (Standard `127.0.0.1:8481`) |
 | `--admin NAME` | Benutzername des ersten Administrators (Standard `admin`) |
 | `--no-build` | Images nicht bauen (bereits vorhanden, z. B. aus einer internen Registry) |
 
@@ -76,7 +76,7 @@ cd vamireo-hr && cp .env.example .env
 | Variable | Bedeutung | Standard |
 |---|---|---|
 | `COMPOSE_PROJECT_NAME` | Projektname, Präfix für Container, Netzwerke, Volumes | `vamireo-hr` |
-| `HR_HTTP_BIND` / `HR_HTTP_PORT` | Adresse und Port für den externen Reverse-Proxy | `127.0.0.1` / `8480` |
+| `HR_HTTP_BIND` / `HR_HTTP_PORT` | Adresse und Port für den externen Reverse-Proxy | `127.0.0.1` / `8481` |
 | `HR_TRUSTED_PROXIES` | IP/CIDR des externen Reverse-Proxys; nur von dort wird `X-Forwarded-For` übernommen | `127.0.0.1/32` |
 | `HR_SECRETS_DIR` | Verzeichnis mit den Secrets (außerhalb des Repositorys empfohlen) | `./secrets` |
 | `HR_SESSION_COOKIE_SECURE` | Sitzungs-Cookie nur über HTTPS; in Produktion zwingend `true` | `true` |
@@ -122,7 +122,7 @@ docker compose ps
 ```
 
 ```bash
-curl -s http://127.0.0.1:8480/api/health/ready
+curl -s http://127.0.0.1:8481/api/health/ready
 ```
 
 Alle Dienste müssen `healthy` sein (`migrate` endet mit `exited (0)`).
@@ -146,7 +146,7 @@ server {
     client_max_body_size 12m;  # CSV-Import 2 MB, Briefpapier 5 MB, Bescheinigungen 10 MB
 
     location / {
-        proxy_pass http://127.0.0.1:8480;
+        proxy_pass http://127.0.0.1:8481;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto https;

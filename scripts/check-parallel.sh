@@ -19,7 +19,7 @@ ARGS=("$@")
 C=(docker compose "${ARGS[@]}")
 F=(docker compose -f scripts/parallel/fremdprojekt.compose.yaml)
 PROJECT=$("${C[@]}" config --format json | python3 -c 'import json,sys; print(json.load(sys.stdin)["name"])')
-URL="${HR_CHECK_URL:-http://127.0.0.1:${HR_HTTP_PORT:-8480}}/api/health/ready"
+URL="${HR_CHECK_URL:-http://127.0.0.1:${HR_HTTP_PORT:-8481}}/api/health/ready"
 fail() { echo "FEHLER: $*" >&2; exit 1; }
 ok() { echo "ok  – $*"; }
 

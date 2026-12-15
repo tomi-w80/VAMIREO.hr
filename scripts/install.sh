@@ -8,7 +8,7 @@
 #   --test     Testinstallation ohne TLS: HR_ENVIRONMENT=test, Sitzungs-Cookie auch über HTTP,
 #              Port im Netz erreichbar (0.0.0.0). Nie für den Produktivbetrieb.
 #   --demo     fiktive Demodaten anlegen (nur zusammen mit --test)
-#   --bind, --port   Adresse und Port der Veröffentlichung (Standard 127.0.0.1:8480, mit --test 0.0.0.0:8480)
+#   --bind, --port   Adresse und Port der Veröffentlichung (Standard 127.0.0.1:8481, mit --test 0.0.0.0:8481)
 #   --no-build Images nicht bauen (bereits vorhanden, z. B. aus einer eigenen Registry)
 #   --admin    Benutzername des ersten Administrators (Standard: admin); Vor- und Nachname und
 #              Passwort werden abgefragt
@@ -60,7 +60,7 @@ else
   [ "$TEST" -eq 1 ] && : "${BIND:=0.0.0.0}"
   sed -e "s/^HR_VERSION=.*/HR_VERSION=$VERSION/" \
       -e "s/^HR_HTTP_BIND=.*/HR_HTTP_BIND=${BIND:-127.0.0.1}/" \
-      -e "s/^HR_HTTP_PORT=.*/HR_HTTP_PORT=${PORT:-8480}/" .env.example > "$ENV_FILE"
+      -e "s/^HR_HTTP_PORT=.*/HR_HTTP_PORT=${PORT:-8481}/" .env.example > "$ENV_FILE"
   if [ "$TEST" -eq 1 ]; then
     sed -i -e 's/^HR_ENVIRONMENT=.*/HR_ENVIRONMENT=test/' \
            -e 's/^HR_SESSION_COOKIE_SECURE=.*/HR_SESSION_COOKIE_SECURE=false/' "$ENV_FILE"
@@ -76,6 +76,13 @@ SECRETS_DIR="$(sed -n 's/^HR_SECRETS_DIR=//p' "$ENV_FILE" | tail -n 1)"
 SECRETS_DIR="${SECRETS_DIR:-./secrets}"
 case "$SECRETS_DIR" in /*) ;; *) SECRETS_DIR="$ROOT/${SECRETS_DIR#./}" ;; esac
 scripts/generate-secrets.sh "$SECRETS_DIR"
+
+# Port frei? (belegt z. B. durch eine andere VAMIREO-Anwendung; der eigene laufende Proxy zählt nicht)
+PORT_CHECK="$(sed -n 's/^HR_HTTP_PORT=//p' "$ENV_FILE" | tail -n 1)"
+PORT_CHECK="${PORT_CHECK:-8481}"
+if ! service_running proxy && (exec 3<>"/dev/tcp/127.0.0.1/$PORT_CHECK") 2>/dev/null; then
+  fail "Port $PORT_CHECK ist bereits belegt (z. B. durch eine andere VAMIREO-Anwendung). Bitte HR_HTTP_PORT in $ENV_FILE ändern oder bei der Erstinstallation --port angeben."
+fi
 
 info "Images bauen (Version $VERSION; dauert beim ersten Mal einige Minuten)"
 if [ "$BUILD" -eq 1 ]; then dc build; else echo "übersprungen (--no-build)"; fi
@@ -104,7 +111,7 @@ PORT_NOW="$(sed -n 's/^HR_HTTP_PORT=//p' "$ENV_FILE" | tail -n 1)"
 HOST="${BIND_NOW:-127.0.0.1}"
 [ "$HOST" = "0.0.0.0" ] && HOST="$(hostname -f 2>/dev/null || hostname)"
 echo
-echo "VAMIREO.hr $VERSION läuft: http://$HOST:${PORT_NOW:-8480}/app/"
+echo "VAMIREO.hr $VERSION läuft: http://$HOST:${PORT_NOW:-8481}/app/"
 if [ "$TEST" -eq 1 ]; then
   echo "  TESTINSTALLATION ohne TLS – nicht für echte Beschäftigtendaten verwenden."
 else
