@@ -124,7 +124,7 @@ Vor jedem neuen Lauf muss der Stack mit frischer Datenbank starten, weil der Adm
 | Neue Konten ohne Rechte | `test_admin.py::test_new_local_user_has_no_rights_and_must_change_password`, `test_ldap.py::test_first_login_creates_profile_without_rights`, `test_kerberos.py::test_windows_login_creates_domain_user_without_rights` |
 | LDAP: Zertifikat ungültig, falscher Hostname, nicht in Gruppe | `test_ldap.py::test_untrusted_certificate_is_rejected`, `::test_hostname_mismatch_is_rejected`, `::test_user_without_group_is_rejected`, `test_ldap_tls.py::test_expired_server_certificate_is_rejected` |
 | Zwei-Faktor | `test_auth_local.py::test_admin_without_mfa_must_set_it_up`, `::test_totp_code_cannot_be_replayed`, `::test_recovery_code_single_use`, E2E `phase1.spec.ts` |
-| Windows-Anmeldung | `tests/ldap/test_kerberos.py` (14 Fälle) |
+| Windows-Anmeldung | `tests/ldap/test_kerberos.py` (14 Fälle); große Tickets bis 48 000 Byte passieren den Proxy: E2E `sys-grundausstattung.spec.ts` |
 | E-Mail-Versand | `test_mail.py` (Warteschlange, Wiederholung, Zertifikatsprüfung, kein Passwort in Antworten) |
 | Update-Mitteilung aus dem Changelog | `test_release_notes.py` |
 | Audit-Protokoll unveränderlich | `test_admin.py::test_audit_chain_and_immutability`, `::test_audit_tampering_detected` |
