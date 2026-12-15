@@ -5,6 +5,27 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [Unveröffentlicht]
 
+## [0.6.0] – 2026-12-15
+
+Phase 6 des Pflichtenhefts, Teil im Repository: **Betriebsskripte, verschlüsselte Datensicherung, automatisierter Wiederherstellungstest, Abnahmeprotokoll**. **Nicht produktionsbereit.** Die Abnahme in der Umgebung des Auftraggebers (Active Directory, Mailserver, Terminalserver, Smartphones, Druck, Last- und Penetrationstest) steht aus.
+
+### Hinzugefügt
+
+- **Installation** mit `scripts/install.sh`: prüft Docker, erzeugt Secrets und `.env`, baut und startet, legt den ersten Administrator an. `--test` richtet eine Testinstallation ohne TLS ein, `--demo` lädt fiktive Demodaten.
+- **Verschlüsselte Datensicherung** mit `scripts/backup.sh`: Datenbank und Löschjournal, AES-256-GCM mit eigenem Schlüssel `backup_key`, im laufenden Betrieb, ohne Klartext auf der Platte; jede Sicherung wird nach dem Schreiben vollständig geprüft. `--keep` begrenzt die Zahl der Generationen.
+- **Wiederherstellung** mit `scripts/restore.sh`: prüft die Sicherung vollständig, ersetzt die Datenbank, meldet alle Benutzer ab, ergänzt das Löschjournal, migriert, wiederholt alle Löschungen, prüft die Audit-Kette und gibt die Dauer aus. `--verify-only` prüft nur.
+- **Update** mit `scripts/update.sh`: ergänzt fehlende Secrets, baut die Images, sichert den laufenden Stand und startet mit Datenbankmigration neu; Downgrades werden abgewiesen.
+- **Deinstallation** mit `scripts/uninstall.sh`; `--purge` löscht zusätzlich alle Daten nach Eingabe des Projektnamens.
+- **Wiederherstellungstest** `scripts/check-restore.sh` (nur Testumgebungen): manipulierte Sicherung, Datenbankverlust bei erhaltenem Löschjournal, Totalverlust; Vergleich aller Tabellen und gemessene Dauer. Läuft in der CI bei jedem Commit.
+- **Abnahmeprotokoll** `docs/ABNAHMEPROTOKOLL.md` für die Prüfung in der Umgebung des Auftraggebers.
+- `hr-cli backup-encrypt`, `backup-decrypt`, `journal-export`, `journal-import` und der Werkzeugdienst `backup-tool` (ohne Netz, nur mit `docker compose run`).
+
+### Geändert
+
+- `scripts/generate-secrets.sh` erzeugt zusätzlich `backup_key`. **Beim Update von 0.5.0** ergänzt `scripts/update.sh` ihn automatisch; wer von Hand aktualisiert, ruft vorher `scripts/generate-secrets.sh` auf, sonst startet Compose nicht.
+- Das Löschjournal ist jetzt Teil jeder Sicherung (verschlüsselt). Eine Wiederherstellung ergänzt das vorhandene Journal nur und entfernt nie Einträge.
+- Installationsanleitung und Administrationshandbuch (§15) beschreiben Sicherung, Wiederherstellung, Update und Deinstallation; neue offene Entscheidung OE-27 (Datensicherung).
+
 ## [0.5.0] – 2026-12-15
 
 Phase 5 des Pflichtenhefts: **Berichte und Exporte, Auszug der Vorsorgekartei, Lösch- und Aufbewahrungskonzept, Prüfeinsicht des Datenschutzes**. **Nicht produktionsbereit.** Die Aufbewahrungsfristen sind Vorschläge und wirken erst nach Freigabe durch den Datenschutz; Abnahme in der Umgebung des Auftraggebers folgt in Phase 6.

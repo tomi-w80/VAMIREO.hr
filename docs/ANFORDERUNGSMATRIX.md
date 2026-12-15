@@ -100,8 +100,8 @@
 | ID | Status | Nachweis / Bemerkung |
 |---|---|---|
 | TA-B01–B04 | umgesetzt | Compose-Datei, `.env.example`, `scripts/generate-secrets.sh`, Health-Endpunkte |
-| TA-B05 | teilweise | Installation dokumentiert; Skripte für Update, Backup, Wiederherstellung, Deinstallation fehlen (Phase 6) |
-| TA-B06 | offen | Phase 6 |
+| TA-B05 | umgesetzt, getestet | `scripts/install.sh`, `update.sh` (mit Sicherung und Migration), `backup.sh`, `restore.sh`, `uninstall.sh`; dokumentiert in `INSTALLATION.md` §3, §7–§9. Installation, Update, Sicherung, Wiederherstellung und Deinstallation in einer Testumgebung ausgeführt (`TESTREPORT.md` §2.3); in der Umgebung des Auftraggebers ausstehend |
+| TA-B06 | umgesetzt, getestet | Sicherungen AES-256-GCM-verschlüsselt (`backup_crypto.py`, `tests/unit/test_backup.py`); Wiederherstellung mit gemessener Dauer automatisiert getestet (`scripts/check-restore.sh`, zwei Schadensfälle, Datenvergleich aller Tabellen; in der CI bei jedem Commit). Messung mit echter Datenmenge auf der Zielhardware bei der Abnahme |
 | TA-B07 | umgesetzt | Trivy-Scan in der CI; lokal nicht ausgeführt |
 | TA-B08 | getestet | `test_secret_roundtrip_and_context_binding` |
 

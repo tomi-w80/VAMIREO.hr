@@ -4,7 +4,7 @@
 |---|---|
 | Dokumentstatus | fortgeschrieben mit jeder Phase |
 | Stand | 15.12.2026 |
-| Aktueller Projektstatus | **Phase 5 – Berichte, Exporte und Löschkonzept: umgesetzt als Version 0.5.0** (Berichte mit Vorschau und Download als CSV, XLSX und PDF im Geltungsbereich; Export des freigegebenen Jahresplans; Auszug der Vorsorgekartei, Verzicht und Behördenexport; Aufbewahrungsfristen je Kategorie mit Vier-Augen-Freigabe und täglicher Anwendung; Löschprüfung und Löschung der Kartei durch die Personalabteilung; Löschprotokoll ohne Personenbezug und Löschjournal für Rücksicherungen; Prüfeinsicht des Datenschutzes mit Anlass; aufbauend auf Phase 1 bis 4). Automatisierte Tests bestanden, einschließlich LDAP und Kerberos gegen das Test-AD; Test-AD, SMTP-Testserver und die Kamera im Browser-Test sind **Simulationen** (siehe `TESTREPORT.md`). Die Aufbewahrungsfristen sind Vorschläge und wirken erst nach Freigabe (OE-05). Nicht geprüft: Scan mit echten Smartphones und gedruckten Schreiben. Pflichtenheft v1.1 ist ein Entwurf zur fachlichen Freigabe; die mitgelieferten Textvorlagen sind Entwürfe. Nächste Phase: 6 – Qualitätssicherung und Abnahme in der Umgebung des Auftraggebers. Die Anwendung ist **nicht produktionsbereit**. |
+| Aktueller Projektstatus | **Phase 6 – Qualitätssicherung und Abnahme: Teil im Repository umgesetzt als Version 0.6.0** (Skripte für Installation, Update, verschlüsselte Datensicherung, Wiederherstellung und Deinstallation; automatisierter Wiederherstellungstest mit gemessener Dauer in der CI; Abnahmeprotokoll für die Umgebung des Auftraggebers; aufbauend auf Phase 1 bis 5). Automatisierte Tests bestanden; Test-AD, SMTP-Testserver und die Kamera im Browser-Test sind **Simulationen** (siehe `TESTREPORT.md`). **Offen:** Abnahme in der Umgebung des Auftraggebers (AD, Mailserver, Terminalserver, Smartphones, Druck, Wiederherstellung mit echter Datenmenge, Last- und Penetrationstest) nach `ABNAHMEPROTOKOLL.md`, Entscheidungen in `OFFENE_ENTSCHEIDUNGEN.md`. Pflichtenheft v1.1 ist ein Entwurf zur fachlichen Freigabe. Die Anwendung ist **nicht produktionsbereit**. |
 
 ## 1. Vorgehen
 
@@ -23,7 +23,7 @@
 | 3 | 0.3.0 | Mobile Quittierung: QR-Code je Einladung (nicht sprechende, widerrufbare Referenz), Kamera-Scanner in der App, Gültigkeitsdauer, gesperrte Codes; Upload der arbeitgeberseitigen Vorsorgebescheinigung mit Virenprüfung | A18 (mobil), A19 (QR), A20 (Scan), A21 (Einladung), A29 | **umgesetzt** |
 | 4 | 0.4.0 | Anpassbare Jahresplanung: Planstände, Vorschläge von Betriebsarzt, Arbeitsschutz und Bereichsleitung, dokumentierte Abstimmung, Freigabe, Änderungshistorie, Praxistage und Ersatztermine | A24, A25 (Planseite), A26 | **umgesetzt** |
 | 5 | 0.5.0 | Berichte und Exporte (CSV/XLSX/PDF, auch Jahresplan), Auszug der Vorsorgekartei beim Ausscheiden, Export für Behörden, Lösch- und Aufbewahrungskonzept, Betroffenenrechte, anlassbezogenes Lesen für Datenschutz | A10 (Export), A12, A28 (Export) | **umgesetzt** |
-| 6 | 0.6.0 | Qualitätssicherung und Abnahme in der Umgebung des Auftraggebers (reales AD, SMTP, Geräte), Last- und Wiederherstellungstests | alle | geplant |
+| 6 | 0.6.0 | Qualitätssicherung und Abnahme in der Umgebung des Auftraggebers (reales AD, SMTP, Geräte), Last- und Wiederherstellungstests | alle | **teilweise umgesetzt**: Betriebsskripte, verschlüsselte Sicherung, automatisierter Wiederherstellungstest, Abnahmeprotokoll; Abnahme beim Auftraggeber offen |
 
 „Später (KANN)“ laut Pflichtenheft §12, nicht Bestandteil des Erstauftrags ohne Freigabe: Mitarbeiterportal mit Rückmeldung, Kalenderintegration, HR-Stammdatenschnittstelle, weitere HR-Module.
 
@@ -114,6 +114,17 @@ Nicht in 0.3.0: Test mit echten Smartphones und gedruckten Schreiben (Phase 6), 
 | P5-08 | Oberfläche Auswertungen, Planexport, Auszug, Aufbewahrung, Löschprüfung, Prüfeinsicht; Navigationsgruppe „Auswertung und Datenschutz“ | `frontend/src/pages/hr/privacy/` | erledigt |
 | P5-09 | Tests A10 (Export), A12, A28, Rechte, Formate, Browser-Test mit axe, Dokumentation | `backend/tests/api/test_privacy.py`, `e2e/tests/vorsorgeverwaltung-datenschutz.spec.ts`, `docs/` | erledigt |
 
-## 8. Voraussetzungen vor Produktivbetrieb
+## 8. Phase 6 – Aufgaben (Version 0.6.0)
+
+| ID | Aufgabe | Ergebnis | Status |
+|---|---|---|---|
+| P6-01 | Verschlüsselung der Datensicherung (AES-256-GCM, Datenstrom, Manipulations- und Abschneideerkennung), Löschjournal sichern und vereinigen | `app/services/backup_crypto.py`, `hr-cli backup-encrypt`, `backup-decrypt`, `journal-export`, `journal-import` | erledigt |
+| P6-02 | Werkzeugdienst ohne Netz, eigenes Secret `backup_key` | `compose.yaml` (`backup-tool`, Profil `tools`), `scripts/generate-secrets.sh` | erledigt |
+| P6-03 | Skripte für Installation, Update, Sicherung, Wiederherstellung, Deinstallation (TA-B05) | `scripts/install.sh`, `update.sh`, `backup.sh`, `restore.sh`, `uninstall.sh`, `scripts/lib/common.sh` | erledigt |
+| P6-04 | Wiederherstellungstest mit Dauer (TA-B06): Manipulation, Datenbankverlust bei erhaltenem Journal, Totalverlust; in der CI | `scripts/check-restore.sh`, `.github/workflows/ci.yml` | erledigt |
+| P6-05 | Dokumentation Installation, Betrieb, Datenschutz; Abnahmeprotokoll für die Umgebung des Auftraggebers | `docs/INSTALLATION.md`, `ADMINISTRATION.md` §15, `ABNAHMEPROTOKOLL.md` | erledigt |
+| P6-06 | Abnahme in der Umgebung des Auftraggebers: AD, Kerberos, Mailserver, Terminalserver, Smartphones, Druck, Wiederherstellung mit echter Datenmenge, Lasttest nach Mengengerüst, OWASP ZAP | `ABNAHMEPROTOKOLL.md` | offen (Auftraggeber) |
+
+## 9. Voraussetzungen vor Produktivbetrieb
 
 Siehe `OFFENE_ENTSCHEIDUNGEN.md` und Pflichtenheft §12: tatsächliche Tätigkeitsprofile und Gefährdungsbeurteilungen, Vorsorgekatalog und Fristen mit Betriebsarzt und Arbeitsschutz, konkrete Rechte, Versandweg und Briefpapier, Prüfung und Freigabe der Textvorlagen, Aufbewahrungs- und Löschfristen, Importquelle und führende Personal-ID, Zugang externer Betriebsärzte, mobile Bereitstellung, Datenschutz-Folgenabschätzung.

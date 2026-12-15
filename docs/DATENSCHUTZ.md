@@ -27,7 +27,7 @@ Organisatorische Vorsorgekartei des Arbeitgebers nach § 3 Abs. 4 ArbMedVV: ob, 
 
 Die Schnittstelle lehnt Eingaben mit zusätzlichen, nicht vorgesehenen Feldern ab (z. B. „befund“, „grund“).
 
-## 3. Schutzmaßnahmen (umgesetzt bis 0.5.0)
+## 3. Schutzmaßnahmen (umgesetzt bis 0.6.0)
 
 - Rollen- und objektbezogene Rechte nach dem Minimalprinzip; Administration ohne Zugriff auf Vorsorgedaten; Bereichsleitungen nur mit Handlungsstatus bei Pflichtvorsorge; Betriebsärzte nur für Fälle des eigenen Dienstes und bis zum Ende der Beauftragung (`ROLLEN_RECHTE.md`).
 - Vergabe von Rechten mit Zugriff auf Vorsorgedaten nur mit Begründung; jede Vergabe und jeder Entzug im Audit-Protokoll.
@@ -46,6 +46,7 @@ Die Schnittstelle lehnt Eingaben mit zusätzlichen, nicht vorgesehenen Feldern a
 - **Bescheinigungen:** Abruf nur durch die Personalabteilung, jeder Abruf protokolliert; der hochladende Betriebsarzt kann die Datei danach nicht mehr abrufen. Fotos werden neu kodiert, Metadaten (EXIF, z. B. Ort und Gerät) entfallen. Fehlabgelegte Befunde werden über „Als Fehlablage entfernen“ sofort inhaltlich gelöscht (§9).
 
 - **Berichte und Exporte (ab 0.5.0):** Berichte zeigen nur den eigenen Geltungsbereich. Personenbezogene Berichte erfordern ein eigenes Recht; die Angebotsübersicht, die Jahresvorschau, die Bereichsübersicht und der Jahresplan enthalten nur Anzahlen bzw. organisatorische Angaben. Rückmeldungen zu Angeboten (Teilnahme, Ablehnung) erscheinen in keinem Bericht. Jeder Download (CSV, XLSX, PDF) wird mit Format, Filtern und Zeilenzahl protokolliert, ohne Inhalte. Exportdateien werden nicht auf dem Server gespeichert; Tabellenzellen werden gegen Formel-Ausführung in Tabellenprogrammen geschützt. PDF-Exporte mit Personenbezug tragen den Hinweis „Vertraulich“.
+- **Datensicherung (ab 0.6.0):** Sicherungen sind mit AES-256-GCM verschlüsselt (Schlüssel `backup_key`, getrennt vom Master-Key und von den Sicherungen aufzubewahren) und werden nach dem Schreiben vollständig geprüft. Die Wiederherstellung meldet alle Benutzer ab, wiederholt alle im Löschjournal verzeichneten Löschungen und prüft die Hash-Kette des Audit-Protokolls. Gelöschte Personen bleiben in älteren Sicherungen enthalten, bis diese nach der festgelegten Aufbewahrung entfernt werden (OE-27).
 - **Auszug und Behördenexport:** Der Auszug für die beschäftigte Person enthält Anlässe, Durchführungen (ohne Befunde) und Angebote einschließlich ihrer eigenen Rückmeldungen; der Export für eine Behörde nur mit Angabe von Behörde und Aktenzeichen und ohne Rückmeldungen. Gespeichert wird nur ein Nachweis (Art, Zweck, Person, Zeitpunkt, SHA-256-Prüfsumme), nicht die Datei.
 
 ## 4. Lösch- und Aufbewahrungskonzept (ab 0.5.0)
@@ -76,5 +77,6 @@ Die Schnittstelle lehnt Eingaben mit zusätzlichen, nicht vorgesehenen Feldern a
 
 - Konkrete Aufbewahrungsfristen und deren Freigabe (OE-05); Mindestgröße für Zählwerte in Berichten ohne Personenbezug (OE-23).
 - Inhalt des Auszugs und Umfang des Behördenexports (OE-25).
+- Häufigkeit, Speicherort und Aufbewahrung der Datensicherungen sowie Verwahrung des Sicherungsschlüssels (OE-27).
 - Nutzung privater Geräte durch externe Betriebsärzte für die mobile Quittierung (OE-14).
 - Kleine Zählwerte in aggregierten Auswertungen (z. B. „1“ in einem Monat und Standort) können in kleinen Einheiten Rückschlüsse auf Personen zulassen. Eine Mindestgröße für die Anzeige ist nicht umgesetzt (OE-23).

@@ -2,8 +2,8 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.4.0 (Phase 4) |
-| Stand | 14.12.2026 |
+| Version | 0.6.0 (Phase 6) |
+| Stand | 15.12.2026 |
 | Umfang | Bereich sys: Benutzer, Rollen, Organisation, Verzeichnisdienst und Windows-Anmeldung, E-Mail-Versand, E-Mail-Vorlagen, Einstellungen, Audit-Protokoll, Systeminformationen, Info. Einrichtung der Fachrollen für Personalabteilung, Bereichsleitungen, Betriebsärzte und Arbeitsschutz. |
 
 Jede Änderung wird serverseitig geprüft und im Audit-Protokoll festgehalten. Installation und Betriebsbefehle: `INSTALLATION.md`.
@@ -290,8 +290,8 @@ Die fachliche Bedienung (Fristen, Löschprüfung, Prüfeinsicht) beschreibt das 
 
   Der Befehl gibt die Anzahl je Kategorie und die Zahl der Personen aus, deren Löschprüfung fällig ist. Die Vorsorgekartei selbst löscht nur die Personalabteilung nach der Löschprüfung.
 - **Löschprotokoll:** Die Datenbankrolle der Anwendung darf Einträge nur anlegen und lesen, nicht ändern oder löschen.
-- **Löschjournal:** Jede gelöschte Kartei wird zusätzlich mit interner Kennung und Zeitpunkt in `deletion-journal.jsonl` im Volume `deletion_journal` (`/data/journal`) eingetragen. Das Volume ist bewusst **nicht** Teil der Datenbanksicherung. Bewahren Sie es so auf, dass es eine Rücksicherung der Datenbank überdauert (eigene Sicherung mit kurzer Aufbewahrung oder eigener Speicherort).
-- **Nach einer Rücksicherung** der Datenbank immer:
+- **Löschjournal:** Jede gelöschte Kartei wird zusätzlich mit interner Kennung und Zeitpunkt (ohne Namen) in `deletion-journal.jsonl` im Volume `deletion_journal` (`/data/journal`) eingetragen. Das Volume liegt außerhalb der Datenbank und überdauert deren Wiederherstellung. Ab 0.6.0 enthält jede Sicherung (`scripts/backup.sh`) eine verschlüsselte Kopie; `scripts/restore.sh` **ergänzt** das vorhandene Journal damit nur und entfernt nie Einträge. So bleiben auch Löschungen erhalten, die nach der Sicherung geschehen sind – solange das Volume selbst nicht verloren ist.
+- **Nach einer Rücksicherung** führt `scripts/restore.sh` den folgenden Befehl selbst aus. Nur nach einer Rücksicherung von Hand (ohne Skript) immer:
 
   ```bash
   docker compose exec backend hr-cli reapply-deletions
@@ -299,3 +299,22 @@ Die fachliche Bedienung (Fristen, Löschprüfung, Prüfeinsicht) beschreibt das 
 
   Der Befehl löscht alle Personen erneut, die laut Journal bereits gelöscht waren, und protokolliert das als „Wiederholung nach Rücksicherung“. Ohne Journal-Einträge ändert er nichts.
 - **Exporte** werden nicht auf dem Server gespeichert; für heruntergeladene Dateien gelten die Regeln des Verantwortlichen für Arbeitsplatzrechner.
+
+## 15. Datensicherung, Wiederherstellung, Update und Deinstallation
+
+Die Befehle und Abläufe stehen in `INSTALLATION.md` §7 bis §9. Für den Betrieb wichtig:
+
+| Aufgabe | Befehl | Hinweis |
+|---|---|---|
+| Sicherung | `scripts/backup.sh --keep 14` | im laufenden Betrieb, verschlüsselt mit `secrets/backup_key`, jede Sicherung wird geprüft |
+| Sicherung prüfen | `scripts/restore.sh DATEI.hrbak --verify-only` | verändert nichts |
+| Wiederherstellung | `scripts/restore.sh DATEI.hrbak` | ersetzt die Datenbank, meldet alle Benutzer ab, wiederholt Löschungen, prüft die Audit-Kette |
+| Wiederherstellungstest | `scripts/check-restore.sh --yes` | **nur Testumgebung**, löscht Daten |
+| Update | `scripts/update.sh --git-pull` | sichert vorher automatisch |
+| Deinstallation | `scripts/uninstall.sh` bzw. `--purge` | `--purge` löscht alle Daten |
+
+- **Schlüssel:** `secrets/backup_key` und `secrets/master_key` getrennt vom Server und von den Sicherungen aufbewahren. Wer den Sicherungsschlüssel besitzt, kann jede Sicherung lesen; Zugriff entsprechend beschränken (`OFFENE_ENTSCHEIDUNGEN.md` OE-27).
+- **Sicherungsdateien** enthalten Gesundheitsdaten (verschlüsselt). Ablage nur auf Speicher, der den Vorgaben des Verantwortlichen genügt; Aufbewahrung nach OE-27.
+- **Dauer** wird bei jeder Wiederherstellung ausgegeben (gesamt und Datenbank). Gemessene Werte aus Test und CI stehen in `TESTREPORT.md`; mit der echten Datenmenge auf der Zielhardware ist die Messung bei der Abnahme zu wiederholen.
+- **Nach einer Wiederherstellung** sind Änderungen seit dem Sicherungszeitpunkt verloren. Bereits versandte E-Mails und Schreiben werden nicht erneut versandt; die Personalabteilung prüft die Vorgänge seit dem Sicherungszeitpunkt.
+- **Update von 0.5.0:** `scripts/update.sh` ergänzt den neuen Schlüssel `backup_key` und erstellt die erste Sicherung mit dem neuen Werkzeug-Image, bevor die Dienste neu starten.

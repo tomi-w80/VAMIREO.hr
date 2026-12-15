@@ -15,6 +15,8 @@ gen master_key 32
 gen db_owner_password 24
 gen db_app_password 24
 gen redis_password 24
+# Schlüssel der verschlüsselten Datensicherung (scripts/backup.sh, TA-B06)
+gen backup_key 32
 # Keytab der Windows-Anmeldung (Kerberos): wird von der IT erzeugt und hier abgelegt; leer = nicht eingerichtet.
 if [ ! -e "$DIR/kerberos.keytab" ]; then : > "$DIR/kerberos.keytab"; echo "erzeugt:   kerberos.keytab (leer)"; fi
 # Schutz über das Verzeichnis (0700): Auf dem Host kann nur der Eigentümer hineinsehen.
@@ -22,7 +24,8 @@ if [ ! -e "$DIR/kerberos.keytab" ]; then : > "$DIR/kerberos.keytab"; echo "erzeu
 # sie über die Docker-Secret-Einbindung lesen können.
 chmod 700 "$DIR"
 chmod 644 "$DIR"/master_key "$DIR"/db_owner_password "$DIR"/db_app_password "$DIR"/redis_password \
-  "$DIR"/kerberos.keytab
+  "$DIR"/backup_key "$DIR"/kerberos.keytab
 echo
 echo "Secrets liegen in $DIR (Verzeichnis nur für den Eigentümer zugänglich)."
-echo "Bitte den Master-Key zusätzlich sicher und getrennt vom Backup aufbewahren."
+echo "Bitte master_key und backup_key zusätzlich sicher und getrennt vom Server und von den"
+echo "Sicherungen aufbewahren. Ohne backup_key lässt sich keine Sicherung wiederherstellen."

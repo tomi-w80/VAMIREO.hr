@@ -114,6 +114,12 @@ jobs:
           npx playwright test --trace off
       - name: Parallelbetrieb (AT-35)
         run: scripts/check-parallel.sh -f compose.yaml -f compose.test.yaml
+      - name: Datensicherung und Wiederherstellung (TA-B06, Dauer gemessen)
+        run: |
+          # zusätzliche fiktive Personen, damit der Test sicher genug Datensätze hat
+          docker compose -f compose.yaml -f compose.test.yaml exec -T backend hr-cli seed-demo || true
+          scripts/check-restore.sh --yes -f compose.yaml -f compose.test.yaml | tee restore-test.log
+          grep -A3 "Wiederherstellungstest bestanden" restore-test.log >> "$GITHUB_STEP_SUMMARY"
       - name: Protokolle bei Fehler
         if: failure()
         run: docker compose -f compose.yaml -f compose.test.yaml logs --no-color --tail 200

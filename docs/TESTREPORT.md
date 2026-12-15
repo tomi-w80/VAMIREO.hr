@@ -2,10 +2,10 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.5.0 (Phase 5) |
+| Version | 0.6.0 (Phase 6) |
 | Stand | 15.12.2026 |
 | Testplan | `TESTPLAN.md` |
-| Gesamtbewertung | Alle ausgeführten automatisierten Tests bestanden. **Nicht produktionsbereit:** Phase 6 steht aus, die Aufbewahrungsfristen sind nicht freigegeben (OE-05), der Nachweis in der Umgebung des Auftraggebers fehlt. |
+| Gesamtbewertung | Alle ausgeführten automatisierten Tests bestanden, ebenso Installation, Sicherung, Wiederherstellung (mit gemessener Dauer), Update und Deinstallation in einer Testumgebung. **Nicht produktionsbereit:** Die Abnahme in der Umgebung des Auftraggebers (`ABNAHMEPROTOKOLL.md`) fehlt, die Aufbewahrungsfristen sind nicht freigegeben (OE-05). |
 
 ## 1. Ausführungsumgebung
 
@@ -21,6 +21,7 @@ Die Tests liefen am 15.12.2026 in einer Entwicklungsumgebung (Linux-Container), 
 | SMTP | lokaler Testserver (`tests/smtp_server.py`) mit eigener Test-CA – **Simulation** |
 | Browser | Chromium (Chrome for Testing 158), Playwright 1.63.0, @axe-core/playwright 4.14.1 |
 | Kamera | Chromium-Testkamera (`--use-file-for-fake-video-capture`) mit einem Testbild des Vorschau-QR-Codes aus `e2e/support/fake-camera.ts` – **Simulation**; kein echtes Smartphone, kein gedrucktes Schreiben |
+| Betriebsskripte | Docker 29 mit Compose v2, vollständiger Stack aus `compose.yaml` (PostgreSQL 17, Redis 7, ClamAV 1.4). Die Anwendungs-Images waren hier **Ersatz-Images** aus derselben Python-Umgebung und demselben Frontend-Build (die Paketquellen für den echten Image-Bau sind in dieser Umgebung gesperrt); die echten Images verwendet die CI. |
 | E2E-Stack | Backend (uvicorn) und Celery-Worker mit Beat direkt auf dem Host, davor der Proxy-Container `nginx:1.30-alpine` mit der Konfiguration aus `deploy/nginx` und dem gebauten Frontend. Die Anwendungs-Images wurden lokal **nicht** gebaut, weil die Paketquellen für den Image-Bau in dieser Umgebung gesperrt sind. Der vollständige Compose-Stack läuft in der CI. |
 
 ## 2. Ergebnisse
@@ -28,19 +29,21 @@ Die Tests liefen am 15.12.2026 in einer Entwicklungsumgebung (Linux-Container), 
 | Prüfung | Ergebnis |
 |---|---|
 | Backend Lint (`ruff check`, `ruff format --check`) | bestanden |
-| Backend Typprüfung (`mypy app`, 118 Dateien) | bestanden |
-| Backend-Tests (pytest, `HR_TEST_REQUIRE_LDAP=1`, `HR_TEST_REQUIRE_CLAMAV=1`) | **208 bestanden**, 0 fehlgeschlagen, 0 übersprungen |
+| Backend Typprüfung (`mypy app`, 119 Dateien) | bestanden |
+| Backend-Tests (pytest, `HR_TEST_REQUIRE_LDAP=1`, `HR_TEST_REQUIRE_CLAMAV=1`) | **224 bestanden**, 0 fehlgeschlagen, 0 übersprungen (1 Hinweis der Testbibliothek zu einer veralteten Schnittstelle, ohne Bezug zur Anwendung) |
 | davon LDAP und Windows-Anmeldung gegen das Test-AD | 33 bestanden – **Simulation** |
 | davon SMTP gegen den Testserver | 13 bestanden (9 Grundausstattung, 4 Schreiben) – **Simulation** |
 | davon Virenprüfung gegen ClamAV | 4 Briefpapier-Tests und 5 Bescheinigungs-Tests bestanden (EICAR wird abgewiesen und nicht gespeichert; Scanner nicht erreichbar → Upload abgelehnt) |
 | Frontend Lint (ESLint, Prettier), Typprüfung (tsc), Build | bestanden |
 | Frontend-Tests (Vitest) | **20 bestanden** in 5 Dateien (inkl. 3 Kontrasttests der Navigationsfarbe, Sichtbarkeit der Menüpunkte je Recht, Erkennung von QR-Inhalten) |
-| End-to-End (Playwright, Chromium) | **13 bestanden**, 0 fehlgeschlagen |
-| Barrierefreiheit (axe, WCAG 2.2 AA) | 38 Seitenzustände im hellen und 10 im dunklen Modus ohne Befund (davon 6 im Smartphone-Format 390 × 844) |
+| End-to-End (Playwright, Chromium) | lokal **nicht erneut ausgeführt** (0.6.0 ändert die Oberfläche nicht); letzter lokaler Lauf 0.5.0: 13 bestanden; in der CI für 0.6.0 siehe §2.4 |
+| Barrierefreiheit (axe, WCAG 2.2 AA) | unverändert seit 0.5.0: 38 Seitenzustände hell, 10 dunkel ohne Befund |
+| Shellcheck der Betriebsskripte (`install`, `update`, `backup`, `restore`, `uninstall`, `check-restore`, `lib/common.sh`) | ohne Befund |
 | `npm audit --omit=dev --audit-level=high` | 0 Schwachstellen |
 | `pip-audit` | keine bekannten Schwachstellen |
 | Image-Bau und Trivy-Scan | **nicht ausgeführt** (lokal; Teil der CI) |
 | Parallelbetrieb (`scripts/check-parallel.sh`) | **nicht ausgeführt** (lokal; Teil der CI) |
+| Betriebsskripte und Wiederherstellungstest | bestanden, siehe §2.3 |
 | Nginx-Konfiguration (`nginx -t` mit der Vorlage) | bestanden |
 
 ### 2.1 Backend-Tests je Datei
@@ -52,6 +55,7 @@ Die Tests liefen am 15.12.2026 in einer Entwicklungsumgebung (Linux-Container), 
 | `tests/unit/test_kerberos_keytab.py` | 4 | bestanden |
 | `tests/unit/test_ldap_tls.py` | 2 | bestanden |
 | `tests/unit/test_lettertext.py` | 4 | bestanden |
+| `tests/unit/test_backup.py` | 16 | bestanden |
 | `tests/api/test_admin.py` | 18 | bestanden |
 | `tests/api/test_auth_local.py` | 12 | bestanden |
 | `tests/api/test_authorization.py` | 10 | bestanden |
@@ -86,6 +90,27 @@ Die Tests liefen am 15.12.2026 in einer Entwicklungsumgebung (Linux-Container), 
 | Jahresplanung: Plan anlegen, Serie von drei monatlichen Praxistagen, Monatsansicht, Abstimmung beginnen, externe Abstimmung des Arbeitsschutzes erfassen, Zustimmung des Betriebsarztes mit eigenem Konto, Freigabe mit Bestätigung, Beteiligte, Stand und Änderungshistorie, dunkler Modus (A24) | bestanden |
 | Auswertungen und Datenschutz: Bericht mit Vorschau und XLSX-Download, Angebotsübersicht ohne Namen, PDF-Export des freigegebenen Jahresplans, Auszug der Vorsorgekartei als PDF, Aufbewahrungsfrist ändern (ohne Freigaberecht), Löschprüfung, Einsichtsprotokoll, dunkler Modus (A10, A12, A28) | bestanden |
 
+### 2.3 Betriebsskripte (TA-B05, TA-B06)
+
+Testumgebung wie in §1 („Betriebsskripte“), Projektname `hrtest`, fiktive Demodaten (6 Personen).
+
+| Schritt | Ergebnis |
+|---|---|
+| `scripts/install.sh --test --demo --no-build --port 18480` ohne Terminal | bestanden: Secrets und `.env` erzeugt, alle Dienste `healthy`, Demodaten angelegt, Hinweis statt Administrator-Abfrage; 39 s (ohne Image-Bau, Virenscanner mit Signaturen aus dem Image) |
+| `scripts/backup.sh` | bestanden: Sicherung 200 KB, geprüft, Datei 0600 in Verzeichnis 0700; 10 s |
+| `scripts/check-restore.sh --yes` | **bestanden**: manipulierte Sicherung abgewiesen; Fall A (Datenbankverlust, Löschjournal erhalten, eine Person nach der Sicherung gelöscht) – Löschung wiederholt, 50 Tabellen identisch, **Dauer 54 s, davon Datenbank 4 s**; Fall B (Totalverlust aller Volumes) – Stand der Sicherung, 50 Tabellen identisch, **Dauer 49 s, davon Datenbank 4 s**; Audit-Kette unverändert; Anwendung bereit |
+| `scripts/update.sh --no-build` | bestanden: Sicherung vor dem Neustart, Neustart mit Migration; 16 s |
+| `scripts/uninstall.sh` | bestanden: Container und Netze entfernt, alle Volumes erhalten |
+| `scripts/uninstall.sh --purge` ohne Terminal | bestanden: Abbruch mit Hinweis, nichts gelöscht |
+| `scripts/uninstall.sh --purge --yes` | bestanden: Volumes gelöscht, Secrets und Sicherungen erhalten |
+| Interaktive Rückfragen (Administrator anlegen, Projektname bei `restore.sh` und `--purge`) | **nicht ausgeführt** (kein Terminal in dieser Umgebung) |
+
+Die gemessenen Zeiten bestehen überwiegend aus dem Warten auf die Gesundheitsprüfungen der Dienste; die Datenbank selbst war in 4 s ersetzt. Mit echter Datenmenge auf der Zielhardware ist die Messung zu wiederholen (`ABNAHMEPROTOKOLL.md` B-05).
+
+### 2.4 CI
+
+Die CI (GitHub Actions) baut die echten Images, führt alle Prüfungen aus und im Job `e2e` nach den Browser-Tests und dem Parallelbetrieb auch `scripts/check-restore.sh` gegen den vollständigen Stack mit Test-AD und Mailpit (Simulation). Die gemessene Dauer steht in der Zusammenfassung des Laufs.
+
 ## 3. Abnahmetests (Pflichtenheft §11)
 
 | Nr. | Ergebnis |
@@ -99,6 +124,14 @@ Die Tests liefen am 15.12.2026 in einer Entwicklungsumgebung (Linux-Container), 
 | A10, A12, A28 | bestanden (automatisiert, API und Browser) |
 
 ## 4. Während der Phase gefundene und behobene Mängel
+
+### Phase 6 (0.6.0)
+
+| Mangel | Behebung |
+|---|---|
+| Wiederherstellungstest meldete eine Abweichung in `ldap_config`: die Zeile wird beim ersten Zugriff mit Standardwerten angelegt, hier durch eine geplante Aufgabe kurz nach der Sicherung (kein Fehler der Wiederherstellung) | Der Test legt die Konfigurationszeilen vor der Sicherung an, statt Tabellen vom Vergleich auszunehmen |
+| `scripts/uninstall.sh --purge` sollte die gebauten Images entfernen, `--rmi local` lässt Images mit festem Namen aber stehen | Images werden nicht mehr gelöscht; das Skript nennt den Befehl zum Entfernen |
+| Update von 0.5.0: die Sicherung vor dem Update hätte das alte Image ohne Sicherungswerkzeug benutzt | `update.sh` baut zuerst die neuen Images (laufende Dienste unverändert), sichert dann und startet erst danach neu |
 
 ### Phase 5 (0.5.0)
 
@@ -148,7 +181,7 @@ Die Tests liefen am 15.12.2026 in einer Entwicklungsumgebung (Linux-Container), 
 
 - Nachweis gegen das Active Directory, den Kerberos-Bereich und den Mailserver des Auftraggebers.
 - App-Installation auf echten Geräten (TA-W04); Scan gedruckter Schreiben mit echten Smartphones und Kamera-Apps; Lesbarkeit des QR-Codes auf dem Briefpapier des Auftraggebers.
-- Backup, Wiederherstellung (einschließlich `hr-cli reapply-deletions`), Update, Deinstallation (Phase 6).
+- Installation, Sicherung, Wiederherstellung (Dauer mit echter Datenmenge), Update und Deinstallation auf der Zielhardware; interaktive Rückfragen der Skripte (`ABNAHMEPROTOKOLL.md` §1).
 - Freigabe der Aufbewahrungsfristen durch den Auftraggeber (OE-05); Öffnen der Exporte in der Büro-Software des Auftraggebers.
 - Hauptbundle der Oberfläche liegt mit 499,9 kB knapp unter der Warnschwelle von 500 kB.
 - Jahresplanung mit den echten Planungsregeln, Praxistagen und Beteiligten des Auftraggebers (OE-24); Mindestgröße für Zählungen ohne Personenbezug (OE-23).

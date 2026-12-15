@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.5.0 (Phase 5) |
+| Version | 0.6.0 (Phase 6) |
 | Stand | 15.12.2026 |
 | Bezug | Pflichtenheft v1.1 §11 (Abnahmekriterien A01–A29), Technische Anforderungen VAMIREO 1.3 §13 |
 | Ergebnisse | `TESTREPORT.md` |
@@ -30,6 +30,7 @@
 | Policy-Abdeckung | pytest | `backend/tests/api/test_policy_coverage.py` | – |
 | Statische Prüfung | ruff, mypy, ESLint, Prettier, tsc | – | – |
 | Abhängigkeiten / Images | pip-audit, npm audit, Trivy | CI | – |
+| Betriebsskripte (B) | bash, shellcheck | `scripts/*.sh`, `scripts/check-restore.sh` | vollständiger Compose-Stack (CI, Testumgebung) |
 
 **Policy-Abdeckungstest (TA-R03):** Er durchläuft alle registrierten Routen. Jeder interne Endpunkt muss eine Berechtigungsprüfung aus `app/authz` tragen; Verwaltungsendpunkte verlangen Systemrechte, Endpunkte für Beschäftigte, Fälle und den Betriebsarztzugang objektbezogene Rechte mit Geltungsbereich. Ein neuer Endpunkt ohne Prüfung lässt den Test fehlschlagen.
 
@@ -130,6 +131,10 @@ Vor jedem neuen Lauf muss der Stack mit frischer Datenbank starten, weil der Adm
 | Kontrast der Navigationsfarbe | `contrast.test.ts` |
 | Barrierefreiheit hell und dunkel | axe in `sys-grundausstattung.spec.ts` und `vorsorge.spec.ts` (11 Seitenzustände); dunkler Modus in `vorsorge.spec.ts` (Übersicht, Fallakte, Jahresvorschau) |
 | App-Installation | E2E `sys-grundausstattung.spec.ts` (Manifest mit Themenfarbe, Symbole, Service Worker ohne API, Offline-Seite) |
+| Verschlüsselung der Sicherung (TA-B06): Rundlauf für Blockgrenzen, eigenes Salz je Datei, falscher Schlüssel, Manipulation, Abschneiden (auch an Blockgrenzen), angehängte und vertauschte Blöcke, Schlüsselformate | `tests/unit/test_backup.py` |
+| Löschjournal sichern und vereinigen (nichts wird entfernt), Kommandozeile | `test_backup.py::test_merge_journal_never_removes_entries`, `::test_cli_encrypt_decrypt_and_journal` |
+| Wiederherstellung mit Dauer (TA-B06): manipulierte Sicherung abgewiesen; Fall A Datenbankverlust mit erhaltenem Löschjournal – Löschung nach der Sicherung wird wiederholt; Fall B Totalverlust – Stand der Sicherung; Vergleich aller Tabellen (Zeilen und Inhalts-Prüfsumme), Audit-Kette, Bereitschaft | `scripts/check-restore.sh` (CI-Job `e2e`) |
+| Installation, Update, Deinstallation (TA-B05) | manuell in der Testumgebung, Ergebnis in `TESTREPORT.md` §2.3; in der Umgebung des Auftraggebers `ABNAHMEPROTOKOLL.md` B-01 bis B-09 |
 
 ## 6. Ergänzende Fachtests
 
@@ -203,7 +208,7 @@ Vor jedem neuen Lauf muss der Stack mit frischer Datenbank starten, weil der Adm
 - Nachweis gegen das Active Directory und den Mailserver des Auftraggebers (R).
 - Windows-Anmeldung auf dem Terminalserver mit einem Windows-Browser (R).
 - App-Installation auf Android, iOS/iPadOS und Windows/macOS (TA-W04, manuell).
-- Backup, Wiederherstellung, Update, Deinstallation (TA-B05, TA-B06): Skripte fehlen noch (Phase 6).
+- Installation, Update, Sicherung, Wiederherstellung und Deinstallation auf der Zielhardware mit echter Datenmenge (TA-B05, TA-B06; `ABNAHMEPROTOKOLL.md` §1).
 - Schwachstellenscan der laufenden Anwendung mit OWASP ZAP (TA-X07): vor der Freigabe.
 - Druck der Schreiben auf dem Briefpapier des Auftraggebers und Lage des Anschriftfelds im Fensterumschlag (manuell).
 - Versand von Schreiben über den Mailserver des Auftraggebers, Größe der Anhänge (R).
@@ -211,5 +216,4 @@ Vor jedem neuen Lauf muss der Stack mit frischer Datenbank starten, weil der Adm
 - Scan gedruckter Schreiben mit echten Smartphones (Android, iOS) und Kamera-Apps; Lesbarkeit des QR-Codes auf dem Briefpapier des Auftraggebers (manuell, Phase 6).
 - Bescheinigungsfotos echter Geräte (Größe, Ausrichtung) (manuell).
 - Öffnen der XLSX- und CSV-Exporte in Excel bzw. LibreOffice beim Auftraggeber (manuell; automatisiert nur Struktur und Inhalt geprüft).
-- Rücksicherung einer Datensicherung mit anschließendem `hr-cli reapply-deletions` im Compose-Stack (Phase 6).
 - Jahresplanung mit realem Mengengerüst (Anzahl Fälle, Standorte, Praxistage) und fachliche Prüfung der Abdeckungsregel durch Personalabteilung und Betriebsarzt (manuell, OE-24).

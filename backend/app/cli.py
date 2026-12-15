@@ -6,11 +6,18 @@ hr-cli seed-demo         (nur development/test; ausschließlich fiktive Daten)
 hr-cli run-retention     (Löschroutine nach freigegebenen Fristen sofort ausführen)
 hr-cli reapply-deletions (nach Wiederherstellung: Löschungen aus dem Löschjournal erneut anwenden)
 hr-cli purge-audit-log   (Audit-Einträge älter als die Aufbewahrungsfrist entfernen; Eigentümerrolle)
+hr-cli backup-encrypt | backup-decrypt | journal-export | journal-import
+                         (Werkzeuge für scripts/backup.sh und scripts/restore.sh; Datenstrom über STDIN/STDOUT)
 """
 
 import argparse
 import getpass
+import json
+import os
 import sys
+import tempfile
+from collections.abc import Callable
+from pathlib import Path
 
 from sqlalchemy import select
 
@@ -175,6 +182,115 @@ def reapply_deletions(_: argparse.Namespace) -> int:
     return 0
 
 
+DEFAULT_BACKUP_KEY = "/run/secrets/hr_backup_key"
+JOURNAL_FILE = "deletion-journal.jsonl"
+
+
+def _journal_dir(args: argparse.Namespace) -> Path:
+    return Path(args.journal_dir or os.environ.get("HR_DELETION_JOURNAL_DIR") or "/data/journal")
+
+
+def _parse_journal(text: str) -> list[dict]:
+    entries = []
+    for raw in text.splitlines():
+        if not raw.strip():
+            continue
+        try:
+            item = json.loads(raw)
+        except ValueError:
+            continue
+        if isinstance(item, dict) and item.get("employee_id"):
+            entries.append(item)
+    return entries
+
+
+def _crypto_errors(func: Callable[[argparse.Namespace], int]) -> Callable[[argparse.Namespace], int]:
+    def wrapper(args: argparse.Namespace) -> int:
+        from app.services.backup_crypto import BackupCryptoError
+
+        try:
+            return func(args)
+        except BackupCryptoError as exc:
+            print(f"FEHLER: {exc}", file=sys.stderr)
+            return 2
+
+    return wrapper
+
+
+@_crypto_errors
+def backup_encrypt(args: argparse.Namespace) -> int:
+    """STDIN verschlüsselt nach STDOUT schreiben (Sicherungsschlüssel aus dem Docker-Secret)."""
+    from app.services import backup_crypto
+
+    key = backup_crypto.load_key(Path(args.key_file))
+    backup_crypto.encrypt_stream(sys.stdin.buffer, sys.stdout.buffer, key)
+    return 0
+
+
+@_crypto_errors
+def backup_decrypt(args: argparse.Namespace) -> int:
+    """STDIN entschlüsseln und prüfen; Klartext nach STDOUT (mit --verify-only nur prüfen)."""
+    from app.services import backup_crypto
+
+    key = backup_crypto.load_key(Path(args.key_file))
+    size = backup_crypto.decrypt_stream(sys.stdin.buffer, None if args.verify_only else sys.stdout.buffer, key)
+    if args.verify_only:
+        print(f"Prüfung bestanden ({size} Byte Inhalt).", file=sys.stderr)
+    return 0
+
+
+@_crypto_errors
+def journal_export(args: argparse.Namespace) -> int:
+    """Löschjournal verschlüsselt nach STDOUT (Teil der Datensicherung)."""
+    import io
+
+    from app.services import backup_crypto
+
+    key = backup_crypto.load_key(Path(args.key_file))
+    path = _journal_dir(args) / JOURNAL_FILE
+    data = path.read_bytes() if path.exists() else b""
+    backup_crypto.encrypt_stream(io.BytesIO(data), sys.stdout.buffer, key)
+    print(f"Löschjournal gesichert ({len(_parse_journal(data.decode('utf-8')))} Einträge).", file=sys.stderr)
+    return 0
+
+
+@_crypto_errors
+def journal_import(args: argparse.Namespace) -> int:
+    """Verschlüsseltes Löschjournal von STDIN mit dem vorhandenen vereinigen. Es wird nichts entfernt."""
+    import io
+
+    from app.services import backup_crypto
+
+    key = backup_crypto.load_key(Path(args.key_file))
+    buf = io.BytesIO()
+    backup_crypto.decrypt_stream(sys.stdin.buffer, buf, key)
+    incoming = _parse_journal(buf.getvalue().decode("utf-8"))
+    directory = _journal_dir(args)
+    path = directory / JOURNAL_FILE
+    current = _parse_journal(path.read_text(encoding="utf-8")) if path.exists() else []
+    merged = backup_crypto.merge_journal(current, incoming)
+    added = len(merged) - len(current)
+    if added:
+        directory.mkdir(parents=True, exist_ok=True, mode=0o700)
+        fd, tmp = tempfile.mkstemp(dir=directory, prefix=".journal-")
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                for entry in merged:
+                    fh.write(json.dumps(entry, separators=(",", ":")) + "\n")
+                fh.flush()
+                os.fsync(fh.fileno())
+            os.chmod(tmp, 0o600)
+            os.replace(tmp, path)
+        except BaseException:
+            Path(tmp).unlink(missing_ok=True)
+            raise
+    print(
+        f"Löschjournal: {len(current)} vorhanden, {len(incoming)} in der Sicherung, {added} ergänzt.",
+        file=sys.stderr,
+    )
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="hr-cli", description="VAMIREO.hr – Betriebskommandos")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -198,6 +314,19 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser(
         "reapply-deletions", help="Nach Wiederherstellung: Löschungen aus dem Löschjournal erneut anwenden"
     ).set_defaults(func=reapply_deletions)
+    for name, func, text in (
+        ("backup-encrypt", backup_encrypt, "STDIN verschlüsselt nach STDOUT (Datensicherung)"),
+        ("backup-decrypt", backup_decrypt, "Sicherungsdatei von STDIN prüfen und entschlüsseln"),
+        ("journal-export", journal_export, "Löschjournal verschlüsselt nach STDOUT"),
+        ("journal-import", journal_import, "Löschjournal aus der Sicherung ergänzen (nichts wird entfernt)"),
+    ):
+        p = sub.add_parser(name, help=text)
+        p.add_argument("--key-file", default=DEFAULT_BACKUP_KEY, help="Sicherungsschlüssel (Standard: Docker-Secret)")
+        if name.startswith("journal"):
+            p.add_argument("--journal-dir", help="Verzeichnis des Löschjournals (Standard: /data/journal)")
+        if name == "backup-decrypt":
+            p.add_argument("--verify-only", action="store_true", help="Nur prüfen, nichts ausgeben")
+        p.set_defaults(func=func)
     args = parser.parse_args(argv)
     return args.func(args)
 

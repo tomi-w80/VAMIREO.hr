@@ -42,10 +42,13 @@ Wie Technische Anforderungen VAMIREO §2.1 (Muster VAMIREO.recruiting, TA-OE-09)
 | `db` | PostgreSQL 17 | `internal` | `db_data` |
 | `redis` | Redis 7 mit Passwort | `internal` | `redis_data` (unkritisch) |
 | `clamav` | ClamAV 1.4 (clamd, freshclam) | `internal`, `clamav_update` | `clamav_db` (Signaturen, unkritisch) |
+| `backup-tool` | ab 0.6.0, nur über `docker compose run` (Profil `tools`): verschlüsselt und prüft Sicherungen, liest und ergänzt das Löschjournal; einziges Secret ist `backup_key` | keins (`network_mode: none`) | `deletion_journal` |
 
 `internal` ist ohne Internetzugang. `egress` erlaubt nur `backend` und `worker` ausgehende Verbindungen zu LDAP und SMTP. Veröffentlicht wird nur der Port des `proxy` (Standard `127.0.0.1:8480`, über `HR_HTTP_BIND`/`HR_HTTP_PORT` änderbar).
 
 **Dateien:** Hochgeladenes PDF-Briefpapier und die bei der Freigabe eingefrorenen PDF-Schreiben liegen in der Datenbank (Spalten `letterheads.data`, `letters.pdf_data`, verzögert geladen, mit SHA-256). Damit sind sie Teil jeder Datenbanksicherung, und es gibt kein zusätzliches Dokumenten-Volume. Uploads prüft vor jeder Verarbeitung der Dienst `clamav` über clamd (INSTREAM); ist er nicht erreichbar, wird der Upload abgelehnt (fail closed). `clamav_update` erlaubt nur dem Scanner das Laden von Signaturen. Der CSV-Import wird weiterhin nur als Text gelesen und verworfen. Seit 0.3.0 liegen auch hochgeladene Vorsorgebescheinigungen in der Datenbank (`certificates.data`, Vorschlag OE-07); Fotos werden vor dem Speichern mit Pillow als JPEG ohne EXIF neu kodiert, PDFs mit pypdf auf Verschlüsselung und Seitenzahl geprüft. Beim Entfernen als Fehlablage wird der Inhalt gelöscht.
+
+**Datensicherung (ab 0.6.0):** `scripts/backup.sh` streamt `pg_dump` (Custom-Format) aus dem Dienst `db` direkt in `hr-cli backup-encrypt` im Dienst `backup-tool`; Klartext entsteht nie auf der Platte. Format `VHRBAK1` (`app/services/backup_crypto.py`): AES-256-GCM in Blöcken zu 1 MiB, Dateischlüssel per HKDF-SHA256 aus `backup_key` und einem Salz je Datei, Blockzähler und Endkennzeichen in der Nonce, Kopf als zusätzliche authentifizierte Daten – Veränderung, Vertauschung und Abschneiden werden erkannt. `scripts/restore.sh` prüft vollständig, bevor die Datenbank ersetzt wird, ergänzt das Löschjournal (Vereinigung, nie Entfernen) und wiederholt danach alle Löschungen. Der Sicherungsschlüssel ist vom Master-Key getrennt, damit Sicherungen ohne Zugriff auf die Anwendungsgeheimnisse wiederhergestellt bzw. geprüft werden können und ein kompromittierter Sicherungsschlüssel nicht die Anwendungsgeheimnisse preisgibt.
 
 **Uploadgrenzen im Nginx:** allgemein 2 MB, CSV-Import 3 MB, Briefpapier 6 MB, Bescheinigungen 11 MB (je etwas über der Grenze der Anwendung). **Kamera:** `Permissions-Policy: camera=(self)` – nur die eigene Anwendung darf die Kamera anfragen.
 
@@ -174,5 +177,6 @@ frontend/src/pages/admin/    sys-Bereich (Vorlage)
 e2e/tests/                   Playwright-Tests (phase1, sys-grundausstattung, vorsorge, vorsorgemobil, vorsorgeschreiben)
 e2e/support/                 Simulierte Kamera (Testbild mit Vorschau-QR-Code)
 deploy/                      Nginx, Test-AD
-scripts/                     Secrets, App-Symbole, Parallelbetrieb
+scripts/                     Installation, Update, Sicherung, Wiederherstellung, Deinstallation, Prüfskripte (Parallelbetrieb, Wiederherstellung), Secrets, App-Symbole
+scripts/lib/common.sh        gemeinsame Hilfen der Betriebsskripte
 ```

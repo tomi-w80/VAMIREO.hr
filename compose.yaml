@@ -3,7 +3,7 @@
 name: ${COMPOSE_PROJECT_NAME:-vamireo-hr}
 
 x-backend: &backend
-  image: ${HR_IMAGE_BACKEND:-vamireo-hr-backend:${HR_VERSION:-0.5.0}}
+  image: ${HR_IMAGE_BACKEND:-vamireo-hr-backend:${HR_VERSION:-0.6.0}}
   build: { context: ., dockerfile: backend/Dockerfile }
   restart: unless-stopped
   environment: &backend-env
@@ -36,7 +36,7 @@ x-backend: &backend
 
 services:
   proxy:
-    image: ${HR_IMAGE_PROXY:-vamireo-hr-proxy:${HR_VERSION:-0.5.0}}
+    image: ${HR_IMAGE_PROXY:-vamireo-hr-proxy:${HR_VERSION:-0.6.0}}
     build: { context: ., dockerfile: frontend/Dockerfile }
     restart: unless-stopped
     environment:
@@ -116,6 +116,19 @@ services:
       retries: 3
       start_period: 30s
     deploy: { resources: { limits: { cpus: "0.25", memory: "256M" } } }
+
+  # Werkzeug für scripts/backup.sh und scripts/restore.sh: verschlüsselt/entschlüsselt Datenströme und
+  # liest bzw. ergänzt das Löschjournal. Ohne Netz, ohne Datenbankzugang; startet nur mit "docker compose run".
+  backup-tool:
+    <<: *backend
+    profiles: [tools]
+    restart: "no"
+    command: ["hr-cli", "--help"]
+    secrets:
+      - { source: backup_key, target: hr_backup_key }
+    network_mode: none
+    healthcheck: { disable: true }
+    deploy: { resources: { limits: { cpus: "1.0", memory: "256M" } } }
 
   db:
     image: postgres:17-alpine
@@ -210,3 +223,6 @@ secrets:
     file: ${HR_SECRETS_DIR:-./secrets}/redis_password
   kerberos_keytab:
     file: ${HR_SECRETS_DIR:-./secrets}/kerberos.keytab
+  # Schlüssel der Datensicherung: zusätzlich getrennt vom Server und von den Sicherungen aufbewahren
+  backup_key:
+    file: ${HR_SECRETS_DIR:-./secrets}/backup_key
