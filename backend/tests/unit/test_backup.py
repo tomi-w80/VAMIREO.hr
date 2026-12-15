@@ -32,7 +32,8 @@ def test_roundtrip_sizes(size: int) -> None:
     data = os.urandom(size)
     blob = _enc(data)
     assert blob.startswith(bc.MAGIC)
-    assert data[:64] not in blob or size == 0
+    if size >= 64:  # kürzere Zufallsdaten können zufällig im Chiffrat vorkommen
+        assert data[:64] not in blob
     assert _dec(blob) == data
     assert bc.decrypt_stream(io.BytesIO(blob), None, KEY) == size
 

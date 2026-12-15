@@ -131,6 +131,7 @@ Die CI (GitHub Actions) baut die echten Images, führt alle Prüfungen aus und i
 |---|---|
 | Wiederherstellungstest meldete eine Abweichung in `ldap_config`: die Zeile wird beim ersten Zugriff mit Standardwerten angelegt, hier durch eine geplante Aufgabe kurz nach der Sicherung (kein Fehler der Wiederherstellung) | Der Test legt die Konfigurationszeilen vor der Sicherung an, statt Tabellen vom Vergleich auszunehmen |
 | `scripts/uninstall.sh --purge` sollte die gebauten Images entfernen, `--rmi local` lässt Images mit festem Namen aber stehen | Images werden nicht mehr gelöscht; das Skript nennt den Befehl zum Entfernen |
+| Test der Verschlüsselung schlug in der CI zufällig fehl: bei 1 Byte Zufallsdaten kann dieses Byte auch im Chiffrat vorkommen (Fehler im Test, nicht in der Verschlüsselung) | Klartextprüfung im Test erst ab 64 Byte |
 | Update von 0.5.0: die Sicherung vor dem Update hätte das alte Image ohne Sicherungswerkzeug benutzt | `update.sh` baut zuerst die neuen Images (laufende Dienste unverändert), sichert dann und startet erst danach neu |
 
 ### Phase 5 (0.5.0)
