@@ -56,6 +56,10 @@ class Settings(BaseSettings):
     clamav_port: int = 3310
     clamav_timeout: int = Field(default=120, ge=5, le=600)
 
+    # Löschjournal außerhalb der Datenbank (eigenes Volume, nicht im Datenbank-Backup): Löschungen der
+    # Vorsorgekartei werden nach einer Wiederherstellung damit erneut angewendet
+    deletion_journal_dir: Path = Path("/data/journal")
+
     # Maximale Dauer einer LDAP-Anfrage während einer Benutzeranfrage (Sekunden)
     ldap_request_timeout: int = Field(default=5, ge=1, le=30)
 

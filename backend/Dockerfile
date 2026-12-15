@@ -37,6 +37,8 @@ COPY backend/alembic.ini /app/alembic.ini
 COPY backend/migrations /app/migrations
 # Lesbar für den Laufzeitbenutzer, unabhängig von den Dateirechten im Checkout
 RUN chmod -R u=rwX,go=rX /app
+# Löschjournal (Wiederholung von Löschungen nach einer Rücksicherung), eigenes Volume außerhalb der Datenbank
+RUN mkdir -p /data/journal && chown hr:hr /data/journal && chmod 0700 /data/journal
 USER hr
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \

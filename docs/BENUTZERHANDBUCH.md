@@ -2,10 +2,10 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.4.0 (Phase 4) |
-| Stand | 14.12.2026 |
-| Zielgruppe | Personalabteilung, Bereichsleitungen, Betriebsärztinnen und Betriebsärzte, interner Arbeitsschutz |
-| Umfang | Anmeldung und Oberfläche, Vorsorgefälle mit Fristen und Arbeitslisten, Angebote und Veranlassungen, Quittierung durch Personalabteilung und Betriebsarzt, Beschäftigte und CSV-Import, Katalog, Status für Bereichsleitungen, Jahresvorschau, Jahresplanung mit Abstimmung und Freigabe, Termine, Textvorlagen, PDF-Briefpapier, Schreiben mit Einzel- und Serienversand, Papierübergabe, Rückläufer, Terminänderungen, QR-Code in Schreiben, mobile Quittierung (Scan, Referenzsuche, Terminliste), Upload der Vorsorgebescheinigung |
+| Version | 0.5.0 (Phase 5) |
+| Stand | 15.12.2026 |
+| Zielgruppe | Personalabteilung, Bereichsleitungen, Betriebsärztinnen und Betriebsärzte, interner Arbeitsschutz, Datenschutz |
+| Umfang | Anmeldung und Oberfläche, Vorsorgefälle mit Fristen und Arbeitslisten, Angebote und Veranlassungen, Quittierung durch Personalabteilung und Betriebsarzt, Beschäftigte und CSV-Import, Katalog, Status für Bereichsleitungen, Jahresvorschau, Jahresplanung mit Abstimmung und Freigabe, Termine, Textvorlagen, PDF-Briefpapier, Schreiben mit Einzel- und Serienversand, Papierübergabe, Rückläufer, Terminänderungen, QR-Code in Schreiben, mobile Quittierung (Scan, Referenzsuche, Terminliste), Upload der Vorsorgebescheinigung, Auswertungen und Exporte (CSV, XLSX, PDF), Export des Jahresplans, Auszug der Vorsorgekartei, Behördenexport, Aufbewahrungsfristen, Löschprüfung, Prüfeinsicht des Datenschutzes |
 
 Administrative Einstellungen beschreibt `ADMINISTRATION.md`. Beide Handbücher sind in der Anwendung unter **sys → Info → Handbuch** abrufbar und werden mit jeder Version fortgeschrieben.
 
@@ -151,6 +151,7 @@ Quittierungen erscheinen als Zeitleiste mit Herkunft (Betriebsarzt, Betriebsarzt
 - **Profil zuordnen:** freigegebenes Tätigkeitsprofil und **Beginn der Tätigkeit** wählen. Die Fälle entstehen sofort. Liegt der Beginn in der Vergangenheit, entsteht der Klärfall „Historie unbekannt“. **Beenden** einer Zuordnung (letzter Tag der Tätigkeit) beendet Fälle, die nur aus diesem Profil kamen; bisherige Nachweise bleiben erhalten, nachgehende Vorsorge wird als „nachgehend“ weitergeführt.
 - **Individuellen Fall anlegen:** für Wunschvorsorge, geänderte Gefährdung oder anlassbezogene Vorsorge ohne Profil. Ein Anlass (Begründung) ist Pflicht – organisatorisch, nicht medizinisch.
 - **Beschäftigungsende eintragen:** Mit dem Status „ausgeschieden“ werden offene Fälle beendet.
+- **Auszug der Vorsorgekartei:** Unten auf der Seite der Person (Abschnitt 13.1). Bei ausgeschiedenen Personen führt ein Verweis zur Löschprüfung.
 
 ### 5.1 CSV-Import
 
@@ -291,6 +292,10 @@ Mit **Vorschlag einreichen** (oder **Vorschlag** an einem Eintrag) schlagen Sie 
 
 Die Personalabteilung **entscheidet**: übernehmen und den Plan automatisch anpassen, als übernommen markieren (wenn sie den Plan selbst angepasst hat) oder nicht übernehmen (mit Begründung). Jede Entscheidung steht in der Änderungshistorie.
 
+### 9.9 Jahresplan exportieren
+
+Im Abschnitt **Export** eines Jahresplans laden Sie den **freigegebenen Stand** als PDF, Excel (XLSX) oder CSV herunter – Betriebsarzt und Arbeitsschutz ebenso wie die Personalabteilung (A28). Der Export enthält die Planeinträge und Zählwerte je Monat, aber keine Personen. Änderungen nach der Freigabe erscheinen erst nach der nächsten Freigabe. Die Personalabteilung kann zusätzlich den **aktuellen Arbeitsstand** exportieren; er ist im Dokument als nicht freigegeben gekennzeichnet. Vor der ersten Freigabe gibt es keinen Export des freigegebenen Stands.
+
 ## 10. Termine und Schreiben
 
 Einladungen, Angebote und Terminmitteilungen erstellt VAMIREO.hr als PDF-Schreiben. **Nichts wird automatisch verschickt:** Das System schlägt vor, die Personalabteilung wählt aus, prüft und gibt frei (Pflichtenheft §8.3).
@@ -377,3 +382,73 @@ In der Ansicht eines freigegebenen Schreibens zeigt **QR-Code** den Zustand:
 - Der QR-Code enthält keine personenbezogenen Daten, keine Anlässe und keine Zugangsberechtigung. Wer ihn scannt, sieht nur nach Anmeldung und nur als zuständiger Betriebsarzt etwas.
 - Die Jahresplanung enthält keine Personen. Abstimmungen, Rückmeldungen und Vorschläge sind rein organisatorisch.
 - Hochgeladen wird nur die arbeitgeberseitige Vorsorgebescheinigung. Versehentlich hochgeladene Befunde sofort als **Fehlablage entfernen** (4.3) – der Inhalt wird dabei gelöscht.
+
+## 12. Auswertungen und Exporte
+
+**Auswertung und Datenschutz → Auswertungen**
+
+1. **Bericht** wählen. Angeboten werden nur Berichte, für die Sie das Recht haben:
+   - **Offene und überfällige Pflichtvorsorge** und **Noch offene Angebotsfälle** – mit Namen, Personalnummer, Bereich, Fälligkeit und Status (Personalabteilung).
+   - **Fristgerechte Angebotsunterbreitung** – je Maßnahme die Anzahl fristgerecht, demnächst fällig, überfällig und Klärfall sowie die im Zeitraum unterbreiteten Angebote; ohne Namen und **ohne Rückmeldungen**.
+   - **Terminplanung** – Termine mit Kapazität und Belegung; Teilnehmerlisten mit Namen nur für die Personalabteilung (Häkchen „Teilnehmerlisten mit Namen aufnehmen“).
+   - **Jahresvorschau** – fällige Anlässe je Monat und Maßnahme, nur Anzahlen.
+   - **Bereichsübersicht Pflichtvorsorge** – je Organisationseinheit Beschäftigte und Handlungsbedarf, ohne Namen. Die Bereichsleitung sieht nur ihren Bereich.
+2. **Filter** setzen (je nach Bericht Zeitraum, Organisationseinheit, Maßnahme, Kalenderjahr). Die Vorschau aktualisiert sich sofort.
+3. **Herunterladen** als PDF, Excel (XLSX) oder CSV. Die Datei enthält dieselben Angaben wie die Vorschau und auf einem eigenen Blatt bzw. im Kopf die Filter und den Stand.
+
+Jeder Download wird protokolliert (Bericht, Format, Filter, Zeilenzahl). Dateien mit Personenbezug tragen den Hinweis „Vertraulich“; verwenden Sie sie nur für die jeweilige Aufgabe und löschen Sie sie danach. Ob Angebote angenommen oder abgelehnt wurden, steht in keinem Bericht.
+
+CSV-Dateien sind für Excel vorbereitet (Semikolon, UTF-8). Werte, die mit `=`, `+`, `-` oder `@` beginnen, werden mit einem vorangestellten Apostroph geschützt.
+
+## 13. Auszug, Aufbewahrung und Löschung
+
+### 13.1 Auszug der Vorsorgekartei (Personalabteilung)
+
+Auf der Seite einer Person unter **Auszug der Vorsorgekartei**:
+
+- **Auszug erstellen (PDF):** für die beschäftigte Person, z. B. beim Ausscheiden oder auf Anfrage. Enthält Stammdaten, Anlässe, durchgeführte Vorsorge (ohne Befunde) und Angebote mit der eigenen Rückmeldung der Person.
+- **Verzicht dokumentieren:** wenn die Person keinen Auszug möchte – mit Vermerk, wann und wie der Verzicht erklärt wurde.
+- **Export für Behörde:** nur auf Anordnung, mit Behörde und Aktenzeichen. Enthält keine Rückmeldungen zu Angeboten.
+
+Gespeichert wird nur ein Nachweis (Zeitpunkt, Art, Person, Prüfsumme), nicht die Datei.
+
+### 13.2 Aufbewahrungsfristen
+
+**Auswertung und Datenschutz → Aufbewahrung und Löschung**
+
+Die Tabelle zeigt je Kategorie Frist, Beginn, Grundlage und Status. Fristen im Status **Entwurf** sind Vorschläge und werden **nicht angewendet**.
+
+- **Ändern** (Personalabteilung): Monate und Grundlage. Danach ist die Frist wieder ein Entwurf.
+- **Freigeben** (Datenschutz): macht die Frist wirksam. Wer zuletzt geändert hat, kann nicht freigeben.
+- Freigegebene Fristen für Schreiben, Versandnachweise, Bescheinigungen und Importprotokolle werden jeden Morgen automatisch angewendet. Die Vorsorgekartei wird nie automatisch gelöscht (13.3).
+- **Weitere Speicherorte** nennt Audit-Protokoll, Benachrichtigungen, Exporte und Datensicherungen mit ihrer Regelung.
+- Das **Löschprotokoll** zeigt jede Löschung mit Umfang, aber ohne Namen.
+
+### 13.3 Löschprüfung (Personalabteilung)
+
+**Auswertung und Datenschutz → Löschprüfung** listet ausgeschiedene Beschäftigte, standardmäßig nur die mit abgelaufener Frist. In der Detailansicht prüft das System:
+
+1. Beschäftigung beendet
+2. Frist für die Vorsorgekartei freigegeben
+3. Frist abgelaufen
+4. Auszug übergeben oder Verzicht dokumentiert
+5. keine nachgehende Vorsorge mehr offen (sonst den Anlass nach Klärung beenden)
+6. keine Löschsperre
+7. keine Schreiben in Bearbeitung oder im Versand
+8. keine künftigen Termine
+
+Sind alle Punkte erfüllt, erscheint **Vorsorgekartei löschen**. Zur Bestätigung geben Sie die Personalnummer ein. Gelöscht werden Stammdaten, Anlässe, Quittierungen, Angebote, Bescheinigungen und Schreiben der Person; das lässt sich nicht rückgängig machen.
+
+**Löschsperre setzen:** bei einer abweichenden Aufbewahrungspflicht (z. B. laufendes Verfahren), mit Grund und Datum der erneuten Prüfung. **Aufheben** mit Begründung.
+
+## 14. Prüfeinsicht (Datenschutz)
+
+**Auswertung und Datenschutz → Prüfeinsicht**
+
+Die Rolle Datenschutz sieht keine Fälle und keine Listen. Für eine konkrete Prüfung (z. B. Auskunftsersuchen, Beschwerde, Kontrolle) nehmen Sie Einsicht in die Kartei **einer** Person:
+
+1. **Personalnummer** genau eingeben.
+2. **Anlass** angeben (mindestens 5 Zeichen), optional ein **Aktenzeichen**.
+3. **Einsicht nehmen:** Die Kartei erscheint lesend.
+
+Jede Einsicht wird mit Anlass protokolliert. Das **Protokoll der Prüfeinsichten** sehen Datenschutz und Personalabteilung; es nennt keine Namen der eingesehenen Personen. Außerdem gibt der Datenschutz die Aufbewahrungsfristen frei (13.2) und liest das Löschprotokoll.

@@ -3,7 +3,7 @@
 name: ${COMPOSE_PROJECT_NAME:-vamireo-hr}
 
 x-backend: &backend
-  image: ${HR_IMAGE_BACKEND:-vamireo-hr-backend:${HR_VERSION:-0.4.0}}
+  image: ${HR_IMAGE_BACKEND:-vamireo-hr-backend:${HR_VERSION:-0.5.0}}
   build: { context: ., dockerfile: backend/Dockerfile }
   restart: unless-stopped
   environment: &backend-env
@@ -26,6 +26,8 @@ x-backend: &backend
     - { source: redis_password, target: hr_redis_password }
   read_only: true
   tmpfs: [/tmp]
+  # Löschjournal: getrennt von der Datenbanksicherung aufbewahren (siehe Administrationshandbuch)
+  volumes: [deletion_journal:/data/journal]
   security_opt: [no-new-privileges:true]
   cap_drop: [ALL]
   logging: &logging
@@ -34,7 +36,7 @@ x-backend: &backend
 
 services:
   proxy:
-    image: ${HR_IMAGE_PROXY:-vamireo-hr-proxy:${HR_VERSION:-0.4.0}}
+    image: ${HR_IMAGE_PROXY:-vamireo-hr-proxy:${HR_VERSION:-0.5.0}}
     build: { context: ., dockerfile: frontend/Dockerfile }
     restart: unless-stopped
     environment:
@@ -194,6 +196,8 @@ volumes:
     name: ${COMPOSE_PROJECT_NAME:-vamireo-hr}_redis_data
   clamav_db:
     name: ${COMPOSE_PROJECT_NAME:-vamireo-hr}_clamav_db
+  deletion_journal:
+    name: ${COMPOSE_PROJECT_NAME:-vamireo-hr}_deletion_journal
 
 secrets:
   master_key:

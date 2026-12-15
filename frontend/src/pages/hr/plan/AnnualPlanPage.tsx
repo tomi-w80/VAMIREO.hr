@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Fragment, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
-import { api } from "../../../api/client";
+import { API, api } from "../../../api/client";
 import { useAction, useUnitOptions } from "../../../api/hooks";
 import type {
   PlanAnalysis,
@@ -161,6 +161,7 @@ export function AnnualPlanPage() {
       </div>
       <ErrorAlert error={actionError} />
       {notice && <Alert kind="ok">{notice}</Alert>}
+      {(p.can.export || p.can.export_current) && <PlanExport plan={p} />}
 
       <section className="card" aria-labelledby="h-abstimmung">
         <h2 id="h-abstimmung">Abstimmung</h2>
@@ -1428,5 +1429,46 @@ function DecideDialog({
         </div>
       </form>
     </Dialog>
+  );
+}
+
+/** Export des Jahresplans (A28): freigegebener Stand für alle Beteiligten, aktueller Stand für die Planung. */
+function PlanExport({ plan }: { plan: PlanDetail }) {
+  const href = (fmt: string, stand: string) => `${API}/plans/${plan.id}/export?format=${fmt}&stand=${stand}`;
+  const formats = [
+    { key: "pdf", label: "PDF" },
+    { key: "xlsx", label: "Excel (XLSX)" },
+    { key: "csv", label: "CSV" },
+  ];
+  return (
+    <section className="card" aria-labelledby="h-export">
+      <h2 id="h-export">Export</h2>
+      <p className="muted small">
+        Ohne Personenbezug: Planeinträge und Zählwerte je Monat. Jeder Export wird protokolliert.
+      </p>
+      {plan.can.export &&
+        (plan.released_revision ? (
+          <div className="row" role="group" aria-label={`Freigegebener Stand ${plan.released_revision}`}>
+            <span>Freigegebener Stand {plan.released_revision}:</span>
+            {formats.map((f) => (
+              <a key={f.key} className="btn small" href={href(f.key, "freigegeben")} download>
+                {f.label}
+              </a>
+            ))}
+          </div>
+        ) : (
+          <p className="muted">Noch kein freigegebener Stand vorhanden.</p>
+        ))}
+      {plan.can.export_current && plan.released_revision !== plan.revision && (
+        <div className="row" role="group" aria-label={`Aktueller Stand ${plan.revision}`}>
+          <span>Aktueller Arbeitsstand {plan.revision} (nicht freigegeben):</span>
+          {formats.map((f) => (
+            <a key={f.key} className="btn small" href={href(f.key, "aktuell")} download>
+              {f.label}
+            </a>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }

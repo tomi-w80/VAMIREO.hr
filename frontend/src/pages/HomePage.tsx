@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import type { DashboardData } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
-import { ADMIN_NAV } from "../components/shell/nav";
+import { ADMIN_NAV, REPORT_PERMS, allowed } from "../components/shell/nav";
 import { LIGHT_SHORT, SCOPE_LABELS } from "../components/format";
 import { Alert, ErrorAlert, Loading } from "../components/ui";
 
@@ -90,7 +90,7 @@ function Dashboard() {
 export function HomePage() {
   const { me, can } = useAuth();
   if (!me) return null;
-  const adminItems = ADMIN_NAV.filter((i) => !i.perm || can(i.perm));
+  const adminItems = ADMIN_NAV.filter((i) => allowed(i.perm, can));
   const quick = [
     { to: "/bereichsstatus", label: "Status meines Bereichs", perm: "case.read_status" },
     {
@@ -101,7 +101,10 @@ export function HomePage() {
     { to: "/jahresplanung", label: "Jahresplanung abstimmen und Vorschläge einreichen", perm: "plan.read" },
     { to: "/planung", label: "Jahresvorschau der anstehenden Maßnahmen", perm: "planning.aggregate" },
     { to: "/katalog/massnahmen", label: "Maßnahmenkatalog", perm: "catalog.read" },
-  ].filter((q) => can(q.perm));
+    { to: "/auswertungen", label: "Auswertungen und Exporte", perm: REPORT_PERMS },
+    { to: "/pruefeinsicht", label: "Prüfeinsicht in die Vorsorgekartei", perm: "privacy.inspect" },
+    { to: "/aufbewahrung", label: "Aufbewahrungsfristen prüfen und freigeben", perm: "retention.release" },
+  ].filter((q) => allowed(q.perm, can));
   return (
     <>
       <div className="page-head">

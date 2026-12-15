@@ -60,6 +60,8 @@ class AnnualPlan(Base):
     released_revision: Mapped[int | None] = mapped_column(Integer)
     released_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     released_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    # Planeinträge des zuletzt freigegebenen Stands (Export für Rollen ohne Bearbeitungsrecht, A28)
+    released_snapshot: Mapped[list | None] = mapped_column(JSONB)
     created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = created_at()
     updated_at: Mapped[datetime] = updated_at()

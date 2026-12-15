@@ -202,3 +202,30 @@ export const PLAN_ACTIONS: Record<string, string> = {
   freigegeben: "Freigabe",
   vorschlag_entschieden: "Vorschlag entschieden",
 };
+
+export const RETENTION_STATUS: Record<string, { label: string; kind: Kind }> = {
+  entwurf: { label: "Entwurf – nicht wirksam", kind: "warn" },
+  freigegeben: { label: "Freigegeben", kind: "ok" },
+};
+export const EXTRACT_KINDS: Record<string, string> = {
+  auszug: "Auszug für die beschäftigte Person",
+  behoerde: "Export für eine Behörde",
+  verzicht: "Verzicht auf den Auszug",
+};
+export const DELETION_KINDS: Record<string, string> = {
+  kartei: "Vorsorgekartei",
+  schreiben: "Inhalt von Schreiben",
+  versandnachweise: "Schreiben und Versandnachweise",
+  bescheinigungen: "Bescheinigungsdateien",
+  importprotokolle: "Importprotokolle",
+  journal: "Wiederholung nach Rücksicherung",
+};
+export const DELETION_ITEMS: Record<string, string> = {
+  anlaesse: "Anlässe",
+  quittierungen: "Quittierungen",
+  angebote: "Angebote",
+  bescheinigungen: "Bescheinigungen",
+  schreiben: "Schreiben",
+  emails: "E-Mails",
+  anzahl: "Anzahl",
+};

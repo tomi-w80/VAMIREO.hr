@@ -2,14 +2,14 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.4.0 (Phase 4) |
-| Stand | 14.12.2026 |
+| Version | 0.5.0 (Phase 5) |
+| Stand | 15.12.2026 |
 | Testplan | `TESTPLAN.md` |
-| Gesamtbewertung | Alle ausgeführten automatisierten Tests bestanden. **Nicht produktionsbereit:** Phasen 5 und 6 stehen aus, der Nachweis in der Umgebung des Auftraggebers fehlt. |
+| Gesamtbewertung | Alle ausgeführten automatisierten Tests bestanden. **Nicht produktionsbereit:** Phase 6 steht aus, die Aufbewahrungsfristen sind nicht freigegeben (OE-05), der Nachweis in der Umgebung des Auftraggebers fehlt. |
 
 ## 1. Ausführungsumgebung
 
-Die Tests liefen am 14.12.2026 in einer Entwicklungsumgebung (Linux-Container), nicht in der Umgebung des Auftraggebers.
+Die Tests liefen am 15.12.2026 in einer Entwicklungsumgebung (Linux-Container), nicht in der Umgebung des Auftraggebers.
 
 | Komponente | Version / Hinweis |
 |---|---|
@@ -28,15 +28,15 @@ Die Tests liefen am 14.12.2026 in einer Entwicklungsumgebung (Linux-Container), 
 | Prüfung | Ergebnis |
 |---|---|
 | Backend Lint (`ruff check`, `ruff format --check`) | bestanden |
-| Backend Typprüfung (`mypy app`, 109 Dateien) | bestanden |
-| Backend-Tests (pytest, `HR_TEST_REQUIRE_LDAP=1`, `HR_TEST_REQUIRE_CLAMAV=1`) | **197 bestanden**, 0 fehlgeschlagen, 0 übersprungen |
+| Backend Typprüfung (`mypy app`, 118 Dateien) | bestanden |
+| Backend-Tests (pytest, `HR_TEST_REQUIRE_LDAP=1`, `HR_TEST_REQUIRE_CLAMAV=1`) | **208 bestanden**, 0 fehlgeschlagen, 0 übersprungen |
 | davon LDAP und Windows-Anmeldung gegen das Test-AD | 33 bestanden – **Simulation** |
 | davon SMTP gegen den Testserver | 13 bestanden (9 Grundausstattung, 4 Schreiben) – **Simulation** |
 | davon Virenprüfung gegen ClamAV | 4 Briefpapier-Tests und 5 Bescheinigungs-Tests bestanden (EICAR wird abgewiesen und nicht gespeichert; Scanner nicht erreichbar → Upload abgelehnt) |
 | Frontend Lint (ESLint, Prettier), Typprüfung (tsc), Build | bestanden |
 | Frontend-Tests (Vitest) | **20 bestanden** in 5 Dateien (inkl. 3 Kontrasttests der Navigationsfarbe, Sichtbarkeit der Menüpunkte je Recht, Erkennung von QR-Inhalten) |
-| End-to-End (Playwright, Chromium) | **12 bestanden**, 0 fehlgeschlagen |
-| Barrierefreiheit (axe, WCAG 2.2 AA) | 34 Seitenzustände im hellen und 9 im dunklen Modus ohne Befund (davon 6 im Smartphone-Format 390 × 844) |
+| End-to-End (Playwright, Chromium) | **13 bestanden**, 0 fehlgeschlagen |
+| Barrierefreiheit (axe, WCAG 2.2 AA) | 38 Seitenzustände im hellen und 10 im dunklen Modus ohne Befund (davon 6 im Smartphone-Format 390 × 844) |
 | `npm audit --omit=dev --audit-level=high` | 0 Schwachstellen |
 | `pip-audit` | keine bekannten Schwachstellen |
 | Image-Bau und Trivy-Scan | **nicht ausgeführt** (lokal; Teil der CI) |
@@ -62,6 +62,7 @@ Die Tests liefen am 14.12.2026 in einer Entwicklungsumgebung (Linux-Container), 
 | `tests/api/test_mobile.py` | 15 | bestanden (5 davon mit ClamAV) |
 | `tests/api/test_planning.py` | 10 | bestanden |
 | `tests/api/test_policy_coverage.py` | 7 | bestanden |
+| `tests/api/test_privacy.py` | 11 | bestanden |
 | `tests/api/test_release_notes.py` | 7 | bestanden |
 | `tests/api/test_smoke.py` | 3 | bestanden |
 | `tests/ldap/test_ldap.py` | 19 | bestanden (Simulation) |
@@ -83,6 +84,7 @@ Die Tests liefen am 14.12.2026 in einer Entwicklungsumgebung (Linux-Container), 
 | Schreiben: Textvorlage freigeben, Termin anlegen, Entwurf aus der Vorschlagsliste, Freigabe, Papierübergabe, eingefrorenes PDF abrufbar; Textvorlagen, Briefpapier, Termine und Schreiben im dunklen Modus (A07, A08, A11) | bestanden |
 | Mobile Quittierung im Smartphone-Format: QR-Status im Schreiben, Scan mit simulierter Kamera (Vorschau-Code wird erkannt und quittiert nicht), unbekannter Code ohne Offenlegung, Referenzsuche, Quittierung je Anlass, Foto der Bescheinigung hochladen, eigene Terminliste, Fallakte mit Herkunft und Bescheinigung, QR-Code sperren, Sperrhinweis, dunkler Modus (A18, A19, A29) | bestanden (Kamera: Simulation) |
 | Jahresplanung: Plan anlegen, Serie von drei monatlichen Praxistagen, Monatsansicht, Abstimmung beginnen, externe Abstimmung des Arbeitsschutzes erfassen, Zustimmung des Betriebsarztes mit eigenem Konto, Freigabe mit Bestätigung, Beteiligte, Stand und Änderungshistorie, dunkler Modus (A24) | bestanden |
+| Auswertungen und Datenschutz: Bericht mit Vorschau und XLSX-Download, Angebotsübersicht ohne Namen, PDF-Export des freigegebenen Jahresplans, Auszug der Vorsorgekartei als PDF, Aufbewahrungsfrist ändern (ohne Freigaberecht), Löschprüfung, Einsichtsprotokoll, dunkler Modus (A10, A12, A28) | bestanden |
 
 ## 3. Abnahmetests (Pflichtenheft §11)
 
@@ -93,11 +95,20 @@ Die Tests liefen am 14.12.2026 in einer Entwicklungsumgebung (Linux-Container), 
 | A25 | bestanden (automatisiert) für Einzeltermine und für verschobene Praxistage der Jahresplanung (Konflikt mit Hinweis, rechtzeitige Alternative) |
 | A18, A19, A20, A21, A29 | bestanden (automatisiert, API und Browser). Der Scan im Browser-Test nutzt eine **simulierte Kamera**; der Scan gedruckter Schreiben mit echten Smartphones steht aus (Phase 6) |
 | A07, A08, A09 | bestanden (automatisiert); E-Mail-Versand gegen den SMTP-Testserver – **Simulation**, Nachweis mit dem Mailserver des Auftraggebers steht aus |
-| A11 | bestanden für „historisches PDF unverändert abrufbar“; „solange zulässig“ hängt vom Löschkonzept ab (Phase 5, OE-05) |
-| A10, A12 | teilweise bestanden: der umgesetzte Teil ist getestet; Exporte und Löschprozess folgen (Phase 5) |
-| A28 | nicht ausgeführt – Export noch nicht umgesetzt (Phase 5) |
+| A11 | bestanden; nach Ablauf einer freigegebenen Frist wird der Inhalt entfernt (getestet); die Fristdauer entscheidet der Auftraggeber (OE-05) |
+| A10, A12, A28 | bestanden (automatisiert, API und Browser) |
 
 ## 4. Während der Phase gefundene und behobene Mängel
+
+### Phase 5 (0.5.0)
+
+| Mangel | Behebung |
+|---|---|
+| Downloads hießen im Browser „download“: Chromium übernahm den Dateinamen aus `filename*=UTF-8''…` nicht | Dateinamen sind reines ASCII (Umlaute als ae/oe/ue), nur `filename="…"`; im Test geprüft |
+| Behördenexport war für eine Personalabteilung mit Bereichs-Geltungsbereich auch für Personen außerhalb ihres Bereichs möglich | Wer Auszüge erstellen darf, bleibt auch beim Behördenexport an den Geltungsbereich gebunden (404 außerhalb) |
+| Spalten des Planexports im PDF zu schmal (Datum und „Plätze“ umbrachen mitten im Wort) | Spaltenbreiten angepasst |
+| Schaltflächen „Ändern“/„Freigeben“ je Zeile hatten durch versteckten Text einen uneinheitlichen zugänglichen Namen | Zugänglicher Name über `aria-label` („Ändern: ‹Kategorie›“) |
+| Formelschutz im Test zunächst am Nachnamen geprüft, der in Berichten nicht am Zellanfang steht | Test prüft den Vornamen am Zellanfang; CSV und XLSX enthalten nur die entschärfte Form |
 
 ### Phase 4 (0.4.0)
 
@@ -137,7 +148,9 @@ Die Tests liefen am 14.12.2026 in einer Entwicklungsumgebung (Linux-Container), 
 
 - Nachweis gegen das Active Directory, den Kerberos-Bereich und den Mailserver des Auftraggebers.
 - App-Installation auf echten Geräten (TA-W04); Scan gedruckter Schreiben mit echten Smartphones und Kamera-Apps; Lesbarkeit des QR-Codes auf dem Briefpapier des Auftraggebers.
-- Backup, Wiederherstellung, Update, Deinstallation (Phase 6).
+- Backup, Wiederherstellung (einschließlich `hr-cli reapply-deletions`), Update, Deinstallation (Phase 6).
+- Freigabe der Aufbewahrungsfristen durch den Auftraggeber (OE-05); Öffnen der Exporte in der Büro-Software des Auftraggebers.
+- Hauptbundle der Oberfläche liegt mit 499,9 kB knapp unter der Warnschwelle von 500 kB.
 - Jahresplanung mit den echten Planungsregeln, Praxistagen und Beteiligten des Auftraggebers (OE-24); Mindestgröße für Zählungen ohne Personenbezug (OE-23).
 - Druck der Papierschreiben auf echtem Briefpapier und Fensterumschlag (Lage des Anschriftfelds) beim Auftraggeber.
 - Virenprüfung mit aktuellen Signaturen im Netz des Auftraggebers (freshclam oder Spiegel, OE-07).

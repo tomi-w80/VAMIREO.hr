@@ -3,8 +3,8 @@
 | Merkmal | Wert |
 |---|---|
 | Dokumentstatus | fortgeschrieben mit jeder Phase |
-| Stand | 14.12.2026 |
-| Implementierungsstand | Version 0.4.0 (Phase 4). Ergebnisse und Simulationskennzeichnung: `TESTREPORT.md`. **Nicht produktionsbereit.** |
+| Stand | 15.12.2026 |
+| Implementierungsstand | Version 0.5.0 (Phase 5). Ergebnisse und Simulationskennzeichnung: `TESTREPORT.md`. **Nicht produktionsbereit.** |
 | Grundlagen | Pflichtenheft v1.1 (fachlich), Technische Anforderungen VAMIREO 1.3 (Repository VAMIREO.sys, technisch) |
 
 ## Lesehilfe
@@ -30,7 +30,7 @@
 | §7 | Angebote und Veranlassungen dokumentieren, Rückmeldung, Storno | P1-08 | getestet |
 | §7 | Erinnerungen 90/60/30 Tage, Überfälligkeit, Wochenübersicht | P1-13 | umgesetzt |
 | §7.1 | Anpassbare, freigegebene Jahresplanung: Planstände, Praxistage, Serien, Zeitfenster, Ersatztermine, Aufteilen/Zusammenfassen, Abstimmung mit Betriebsarzt und Arbeitsschutz, Freigabe, Änderungshistorie, Vorschläge, Fälligkeit/Plan/Durchführung getrennt, Konflikte; Jahresvorschau | P4-01 bis P4-07, P1-12 | getestet; Abdeckungsregel fachlich zu bestätigen (OE-24) |
-| §7.1 | Export des Jahresplans (PDF/CSV/XLSX) | Phase 5 | offen |
+| §7.1 | Export des Jahresplans (PDF/CSV/XLSX) | P5-04 | getestet (freigegebener Stand für Betriebsarzt und Arbeitsschutz, aktueller Stand nur Personalabteilung, ohne Personenbezug; API und Browser) |
 | §7.2 | Mobile Quittierung per QR-Code | Phase 3 | getestet (API; Browser mit simulierter Kamera); Scan mit echten Smartphones offen (Phase 6) |
 | §8.1 | PDF-Briefpapier je Organisationseinheit/Standort, Layout, Virenprüfung | P2-03 | getestet |
 | §8.2 | Textvorlagen mit Variablen, Fassungen, Freigabe, AMR-5.1-Checkliste | P2-02 | getestet |
@@ -38,8 +38,9 @@
 | §8.4 | Standardtexte für sieben Arten | P2-02 | umgesetzt als Entwurf; Inhalt durch Auftraggeber zu prüfen (OE-18) |
 | §9 | Vorsorgekartei ohne medizinische Inhalte, Historie, Berichtigung als neuer Eintrag | P1-03, P1-09 | getestet |
 | §9 | Upload von Vorsorgebescheinigungen | Phase 3 | getestet (Virenprüfung, EXIF-Entfernung, Rechte, Fehlablage entfernen); Aufbewahrungsfrist offen (OE-05) |
-| §9 | Löschkonzept, Auszug bei Ausscheiden | Phase 5 | offen |
-| §10 | Berichte und Exporte | Phase 5 | offen |
+| §9 | Löschkonzept, Auszug bei Ausscheiden | P5-05, P5-06 | getestet (Fristen mit Vier-Augen-Freigabe, Löschprüfung, Löschsperre, Löschung mit Protokoll ohne Personenbezug, Löschjournal, tägliche Anwendung nur freigegebener Fristen, Auszug, Verzicht, Behördenexport); konkrete Fristen offen (OE-05) |
+| §9/§4 | Datenschutz: anlassbezogen protokolliert lesen | P5-07 | getestet (Prüfeinsicht über Personalnummer mit Anlass, Protokoll ohne Namen, keine Fall-Listen) |
+| §10 | Berichte und Exporte | P5-02, P5-03 | getestet (CSV, XLSX, PDF; Geltungsbereich; Download protokolliert; Formelschutz; keine Rückmeldungen in Berichten) |
 | §6/§4 | Status des eigenen Bereichs für Bereichsleitungen, datensparsam | P1-11 | getestet |
 
 ## 2. Abnahmekriterien (Pflichtenheft §11)
@@ -55,9 +56,9 @@
 | A07 | Serienversand mit fünf PDFs | getestet (Simulation SMTP) |
 | A08 | Fehlende Pflichtvariable blockiert Versand | getestet |
 | A09 | Fehlgeschlagener Versand, Rückläufer | getestet (Simulation SMTP) |
-| A10 | Bereichsleitung ohne fremden Bereich und Ablehnungen | teilweise: Oberfläche und API getestet; Exporte Phase 5 |
-| A11 | Historisches PDF bleibt unverändert | getestet; Aufbewahrungsdauer offen (Phase 5) |
-| A12 | Beschäftigung endet | teilweise: Fälle werden beendet (getestet); Auszug und Löschprozess Phase 5 |
+| A10 | Bereichsleitung ohne fremden Bereich und Ablehnungen | getestet (Oberfläche, API und Exporte: nur Bereichsübersicht des eigenen Bereichs, ohne Namen und Rückmeldungen) |
+| A11 | Historisches PDF bleibt unverändert | getestet; nach Ablauf einer freigegebenen Frist wird der Inhalt entfernt (getestet), Fristdauer offen (OE-05) |
+| A12 | Beschäftigung endet | getestet (Fälle beendet, Auszug, Prüfung nachgehender Vorsorge, Löschprozess) |
 | A13 | Zwei Anlässe in einem Termin | getestet |
 | A14 | Unbekannte Historie → Klärfall | getestet |
 | A15 | Individuelles Anliegen ohne Profil | getestet |
@@ -73,7 +74,7 @@
 | A25 | Termin hinter gesetzlicher Fälligkeit | getestet (Einzeltermine und Jahresplanung) |
 | A26 | Neueinstellung nach Freigabe der Planung | getestet |
 | A27 | Quittierung ohne Bescheinigung | getestet |
-| A28 | Export Jahresplan für Arbeitsschutz | offen (Phase 5) |
+| A28 | Export Jahresplan für Arbeitsschutz | getestet (API und Browser) |
 | A29 | QR-Code ersetzt oder widerrufen | getestet |
 
 ## 3. Technische Anforderungen VAMIREO (Fassung 1.3)
@@ -188,7 +189,7 @@
 | TA-X03 | umgesetzt | `app/services/richtext.py` |
 | TA-X04 | getestet | `test_audit_chain_and_immutability`, `test_audit_tampering_detected` |
 | TA-X05 | umgesetzt | `app/core/logging.py` |
-| TA-X06 | teilweise | `DATENSCHUTZ.md` (Entwurf); Löschkonzept offen |
+| TA-X06 | teilweise | `DATENSCHUTZ.md` mit Löschkonzept (Entwurf); Fristen und Datenschutz-Folgenabschätzung durch den Auftraggeber offen |
 | TA-X07 | offen | vor der Freigabe |
 | TA-T01 | umgesetzt | CI-Jobs backend, frontend, e2e, images; lokale Ergebnisse im Testreport |
 | TA-T02 | getestet | Testplan §5 |

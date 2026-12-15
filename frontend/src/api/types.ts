@@ -660,6 +660,8 @@ export interface LetterDetail extends LetterListItem {
   handover_note: string | null;
   cancel_reason: string | null;
   has_pdf: boolean;
+  /** Inhalt nach Ablauf der Aufbewahrungsfrist gelöscht (Phase 5) */
+  content_removed_at?: string | null;
   qr: LetterQr | null;
 }
 export interface LetterCheck {
@@ -898,6 +900,8 @@ export interface PlanDetail {
     review_safety: boolean;
     analysis: boolean;
     appointments: boolean;
+    export: boolean;
+    export_current: boolean;
   };
   version: number;
 }
@@ -942,4 +946,105 @@ export interface PlanAnalysis {
   overdue: number;
   load: Record<string, number>;
   overlaps: [string, string][];
+}
+
+// --- Phase 5: Berichte, Exporte, Aufbewahrung, Löschprüfung, Prüfeinsicht ---------------------------------
+
+export interface ReportInfo {
+  key: string;
+  title: string;
+  description: string;
+  personal: boolean;
+  filters: string[];
+}
+export interface ReportTable {
+  title: string;
+  columns: string[];
+  rows: (string | number | null)[][];
+  empty_text: string;
+}
+export interface ReportDocument {
+  title: string;
+  lines: string[];
+  tables: ReportTable[];
+}
+export interface RetentionRule {
+  category: string;
+  label: string;
+  start: string;
+  months: number;
+  min_months: number;
+  basis: string;
+  status: "entwurf" | "freigegeben";
+  released_at: string | null;
+  released_by_name: string | null;
+  updated_at: string;
+  updated_by_name: string | null;
+  version: number;
+}
+export interface RetentionOverview {
+  rules: RetentionRule[];
+  info: { label: string; value: string; where: string }[];
+  can_manage: boolean;
+  can_release: boolean;
+}
+export interface RecordExtract {
+  id: string;
+  kind: "auszug" | "behoerde" | "verzicht";
+  authority: string | null;
+  reference: string | null;
+  note: string | null;
+  sha256: string | null;
+  created_at: string;
+  created_by_name: string | null;
+}
+export interface DeletionCandidate {
+  employee_id: string;
+  name: string;
+  personnel_number: string;
+  org_unit_name: string | null;
+  employment_end: string | null;
+  due_on: string | null;
+  ready: boolean;
+  open_checks: string[];
+}
+export interface DeletionReview {
+  employee_id: string;
+  name: string;
+  personnel_number: string;
+  org_unit_name: string | null;
+  employment_end: string | null;
+  due_on: string | null;
+  ready: boolean;
+  checks: { key: string; label: string; ok: boolean; detail: string }[];
+  holds: {
+    id: string;
+    reason: string;
+    review_on: string;
+    created_at: string;
+    created_by_name: string | null;
+  }[];
+  extracts: RecordExtract[];
+  can_manage_holds: boolean;
+}
+export interface DeletionLogEntry {
+  id: string;
+  employee_id: string | null;
+  deleted_at: string;
+  kind: string;
+  rule: string;
+  executed_by_name: string | null;
+  items: Record<string, number>;
+}
+export interface Inspection {
+  id: string;
+  created_at: string;
+  user_name: string | null;
+  employee_id: string | null;
+  reason: string;
+  reference: string | null;
+}
+export interface InspectionResult {
+  inspection: Inspection;
+  record: ReportDocument;
 }

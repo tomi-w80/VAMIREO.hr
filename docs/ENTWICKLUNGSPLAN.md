@@ -3,8 +3,8 @@
 | Merkmal | Wert |
 |---|---|
 | Dokumentstatus | fortgeschrieben mit jeder Phase |
-| Stand | 14.12.2026 |
-| Aktueller Projektstatus | **Phase 4 – Anpassbare Jahresplanung: umgesetzt als Version 0.4.0** (Jahresplan je Kalenderjahr mit Praxistagen, Serien, Zeitfenstern und Ersatzterminen; Aufteilen und Zusammenfassen; Planstände mit Status Entwurf, in Abstimmung, abgestimmt, freigegeben, geändert; dokumentierte Abstimmung mit Betriebsarzt und Arbeitsschutz über eigenes Konto oder durch HR erfasst; Freigabe nur nach beiden Zustimmungen seit der letzten wesentlichen Änderung; Vorschläge von Betriebsarzt, Arbeitsschutz und Bereichsleitung; Änderungshistorie; aggregierte Auswertung von Fälligkeit, Planung und Durchführung mit Lücken und Konflikten; Termine aus dem Plan mit kontrollierter Änderungsmitteilung; aufbauend auf Phase 1 bis 3). Automatisierte Tests bestanden, einschließlich LDAP und Kerberos gegen das Test-AD; Test-AD, SMTP-Testserver und die Kamera im Browser-Test sind **Simulationen** (siehe `TESTREPORT.md`). Nicht geprüft: Scan mit echten Smartphones und gedruckten Schreiben. Pflichtenheft v1.1 ist ein Entwurf zur fachlichen Freigabe; die mitgelieferten Textvorlagen sind Entwürfe. Nächste Phase: 5 – Berichte, Exporte, Löschkonzept. Die Anwendung ist **nicht produktionsbereit**. |
+| Stand | 15.12.2026 |
+| Aktueller Projektstatus | **Phase 5 – Berichte, Exporte und Löschkonzept: umgesetzt als Version 0.5.0** (Berichte mit Vorschau und Download als CSV, XLSX und PDF im Geltungsbereich; Export des freigegebenen Jahresplans; Auszug der Vorsorgekartei, Verzicht und Behördenexport; Aufbewahrungsfristen je Kategorie mit Vier-Augen-Freigabe und täglicher Anwendung; Löschprüfung und Löschung der Kartei durch die Personalabteilung; Löschprotokoll ohne Personenbezug und Löschjournal für Rücksicherungen; Prüfeinsicht des Datenschutzes mit Anlass; aufbauend auf Phase 1 bis 4). Automatisierte Tests bestanden, einschließlich LDAP und Kerberos gegen das Test-AD; Test-AD, SMTP-Testserver und die Kamera im Browser-Test sind **Simulationen** (siehe `TESTREPORT.md`). Die Aufbewahrungsfristen sind Vorschläge und wirken erst nach Freigabe (OE-05). Nicht geprüft: Scan mit echten Smartphones und gedruckten Schreiben. Pflichtenheft v1.1 ist ein Entwurf zur fachlichen Freigabe; die mitgelieferten Textvorlagen sind Entwürfe. Nächste Phase: 6 – Qualitätssicherung und Abnahme in der Umgebung des Auftraggebers. Die Anwendung ist **nicht produktionsbereit**. |
 
 ## 1. Vorgehen
 
@@ -22,7 +22,7 @@
 | 2 | 0.2.0 | Termine (Ort, Dienst, Kapazität, Bündelung mehrerer Anlässe, Überschneidungen), Textvorlagen mit Variablen und Freigabe, PDF-Briefpapier, personalisierte PDFs, Einzel- und Serienversand nach Freigabe, Papierübergabe, Versandnachweis, Rückläufer als Klärfall, Änderungsmitteilungen und Absagen | A07, A08, A09, A11, A13, A17 (Termin), A25 | **umgesetzt** |
 | 3 | 0.3.0 | Mobile Quittierung: QR-Code je Einladung (nicht sprechende, widerrufbare Referenz), Kamera-Scanner in der App, Gültigkeitsdauer, gesperrte Codes; Upload der arbeitgeberseitigen Vorsorgebescheinigung mit Virenprüfung | A18 (mobil), A19 (QR), A20 (Scan), A21 (Einladung), A29 | **umgesetzt** |
 | 4 | 0.4.0 | Anpassbare Jahresplanung: Planstände, Vorschläge von Betriebsarzt, Arbeitsschutz und Bereichsleitung, dokumentierte Abstimmung, Freigabe, Änderungshistorie, Praxistage und Ersatztermine | A24, A25 (Planseite), A26 | **umgesetzt** |
-| 5 | 0.5.0 | Berichte und Exporte (CSV/XLSX/PDF, auch Jahresplan), Auszug der Vorsorgekartei beim Ausscheiden, Export für Behörden, Lösch- und Aufbewahrungskonzept, Betroffenenrechte, anlassbezogenes Lesen für Datenschutz | A12, A28 (Export) | geplant |
+| 5 | 0.5.0 | Berichte und Exporte (CSV/XLSX/PDF, auch Jahresplan), Auszug der Vorsorgekartei beim Ausscheiden, Export für Behörden, Lösch- und Aufbewahrungskonzept, Betroffenenrechte, anlassbezogenes Lesen für Datenschutz | A10 (Export), A12, A28 (Export) | **umgesetzt** |
 | 6 | 0.6.0 | Qualitätssicherung und Abnahme in der Umgebung des Auftraggebers (reales AD, SMTP, Geräte), Last- und Wiederherstellungstests | alle | geplant |
 
 „Später (KANN)“ laut Pflichtenheft §12, nicht Bestandteil des Erstauftrags ohne Freigabe: Mitarbeiterportal mit Rückmeldung, Kalenderintegration, HR-Stammdatenschnittstelle, weitere HR-Module.
@@ -100,6 +100,20 @@ Nicht in 0.3.0: Test mit echten Smartphones und gedruckten Schreiben (Phase 6), 
 | P4-06 | Oberfläche Jahresplanung mit Listen-, Monats- und Quartalsansicht, Abstimmung, Vorschlägen, Historie; Navigation „Planung“ | `frontend/src/pages/hr/plan/` | erledigt |
 | P4-07 | Tests A24–A26, Rechte und Geltungsbereiche, Browser-Test mit axe, Dokumentation | `backend/tests/api/test_planning.py`, `e2e/tests/vorsorgeplanung.spec.ts`, `docs/` | erledigt |
 
-## 7. Voraussetzungen vor Produktivbetrieb
+## 7. Phase 5 – Aufgaben (Version 0.5.0)
+
+| ID | Aufgabe | Ergebnis | Status |
+|---|---|---|---|
+| P5-01 | Datenmodell Fristen, Löschsperren, Auszugsnachweise, Prüfeinsichten, Löschprotokoll; eingefrorener Planstand; neun neue Rechte und Ergänzung der Standardrollen | `app/models/privacy.py`, Migration `0005`, `app/authz/permissions.py` | erledigt |
+| P5-02 | Gemeinsames Dokumentmodell und Export als CSV, XLSX, PDF mit Formelschutz | `app/services/tabular.py` | erledigt |
+| P5-03 | Berichte im Geltungsbereich, protokollierter Download; Bereichsübersicht ohne Namen | `app/services/reports.py`, `app/api/internal/reports.py` | erledigt |
+| P5-04 | Export des Jahresplans (freigegebener und aktueller Stand) | `app/services/plan_export.py` | erledigt |
+| P5-05 | Auszug, Verzicht, Behördenexport | `app/services/records.py` | erledigt |
+| P5-06 | Fristen mit Vier-Augen-Freigabe, Löschprüfung, Löschung, Löschsperren, tägliche Anwendung, Löschjournal, CLI | `app/services/retention.py`, `app/cli.py`, `compose.yaml` | erledigt |
+| P5-07 | Prüfeinsicht des Datenschutzes mit Protokoll | `app/api/internal/privacy.py` | erledigt |
+| P5-08 | Oberfläche Auswertungen, Planexport, Auszug, Aufbewahrung, Löschprüfung, Prüfeinsicht; Navigationsgruppe „Auswertung und Datenschutz“ | `frontend/src/pages/hr/privacy/` | erledigt |
+| P5-09 | Tests A10 (Export), A12, A28, Rechte, Formate, Browser-Test mit axe, Dokumentation | `backend/tests/api/test_privacy.py`, `e2e/tests/vorsorgeverwaltung-datenschutz.spec.ts`, `docs/` | erledigt |
+
+## 8. Voraussetzungen vor Produktivbetrieb
 
 Siehe `OFFENE_ENTSCHEIDUNGEN.md` und Pflichtenheft §12: tatsächliche Tätigkeitsprofile und Gefährdungsbeurteilungen, Vorsorgekatalog und Fristen mit Betriebsarzt und Arbeitsschutz, konkrete Rechte, Versandweg und Briefpapier, Prüfung und Freigabe der Textvorlagen, Aufbewahrungs- und Löschfristen, Importquelle und führende Personal-ID, Zugang externer Betriebsärzte, mobile Bereitstellung, Datenschutz-Folgenabschätzung.

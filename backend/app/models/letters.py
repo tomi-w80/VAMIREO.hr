@@ -265,6 +265,8 @@ class Letter(Base):
     email_body: Mapped[str | None] = mapped_column(Text)
     pdf_data: Mapped[bytes | None] = mapped_column(LargeBinary, deferred=True)
     pdf_sha256: Mapped[str | None] = mapped_column(String(64))
+    # Inhalt (PDF, E-Mail-Text) nach Ablauf der Aufbewahrungsfrist entfernt; Versandnachweis bleibt (Phase 5)
+    content_removed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     released_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     released_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     email_message_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("email_messages.id", ondelete="SET NULL"))

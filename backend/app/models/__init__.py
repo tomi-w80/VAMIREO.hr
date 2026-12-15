@@ -43,8 +43,14 @@ from app.models.mail import EmailMessage, EmailTemplate, SmtpConfig
 from app.models.notifications import Notification
 from app.models.org import OrgUnit, OrgUnitMember
 from app.models.planning import AnnualPlan, PlanChange, PlanItem, PlanProposal, PlanReview
+from app.models.privacy import DeletionLog, LegalHold, PrivacyInspection, RecordExtract, RetentionRule
 
 __all__ = [
+    "RetentionRule",
+    "RecordExtract",
+    "PrivacyInspection",
+    "LegalHold",
+    "DeletionLog",
     "ActivityProfile",
     "AnnualPlan",
     "Appointment",

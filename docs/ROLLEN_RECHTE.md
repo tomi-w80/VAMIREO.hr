@@ -61,8 +61,17 @@ Objekte außerhalb des Geltungsbereichs werden behandelt, als gäbe es sie nicht
 | `letter.send` | Objekt | Schreiben freigeben, per E-Mail versenden, Rückläufer erfassen, erneut senden, stornieren, QR-Code sperren |
 | `lettertemplate.manage` | System | Textvorlagen (Entwürfe) und PDF-Briefpapier pflegen, Absender und Rückmeldefrist |
 | `lettertemplate.release` | System | Textvorlagen fachlich freigeben (bei Angebotsvorsorge mit Bestätigung AMR 5.1) |
+| `plan.export` | System | Freigegebenen Stand des Jahresplans exportieren (PDF, XLSX, CSV, ohne Personenbezug); den aktuellen, nicht freigegebenen Stand nur zusammen mit `plan.manage` |
+| `report.read` | Objekt | Personenbezogene Berichte (offene Pflicht- und Angebotsvorsorge, Teilnehmerlisten von Terminen) und die Angebotsübersicht je Maßnahme im Geltungsbereich anzeigen und exportieren |
+| `report.area` | Objekt | Bereichsübersicht der Pflichtvorsorge je Organisationseinheit – Anzahlen, ohne Namen, ohne Angebote und Rückmeldungen |
+| `record.extract` | Objekt | Auszug der Vorsorgekartei für die beschäftigte Person erstellen, Verzicht dokumentieren |
+| `record.authority` | System | Vorsorgekartei für eine Behörde exportieren (nur mit Behörde und Aktenzeichen; ohne Rückmeldungen); wer zugleich `record.extract` hat, bleibt an dessen Geltungsbereich gebunden |
+| `retention.manage` | System | Aufbewahrungsfristen ändern (danach wieder Entwurf), Löschsperren setzen und aufheben, Lösch- und Einsichtsprotokoll lesen |
+| `retention.release` | System | Aufbewahrungsfristen freigeben – nicht durch die Person, die sie zuletzt geändert hat |
+| `deletion.execute` | Objekt | Löschprüfung ausgeschiedener Beschäftigter einsehen und die Vorsorgekartei nach erfüllter Prüfung löschen (Bestätigung mit der Personalnummer) |
+| `privacy.inspect` | System | Anlassbezogene Prüfeinsicht in die Vorsorgekartei einer Person über die Personalnummer, mit Anlass; jede Einsicht protokolliert |
 
-Die Vergabe von `case.read`, `completion.confirm_hr`, `completion.confirm_physician` und `certificate.manage` erfordert eine **Begründung**, die im Audit-Protokoll steht.
+Die Vergabe von `case.read`, `completion.confirm_hr`, `completion.confirm_physician`, `certificate.manage`, `report.read`, `record.extract`, `record.authority`, `deletion.execute` und `privacy.inspect` erfordert eine **Begründung**, die im Audit-Protokoll steht.
 
 ## 4. Standardrollen
 
@@ -73,8 +82,8 @@ Die Rollen werden bei der Installation angelegt und können unter sys → Rollen
 | Benutzer, Rechte, Organisation | ja (`system.*`) | – | – | – | – | – |
 | Katalog lesen | – | ja | ja | ja | ja | ja |
 | Katalog pflegen | – | – | ja | – (Vorschläge: später) | – (Vorschläge: später) | – (Vorschläge: später) |
-| Beschäftigte und Profilzuordnung | – | – (prüfbezogen: später) | pflegen, Import | eigener Bereich lesen | – | – |
-| Fristen und Vorsorgekartei | – | – (anlassbezogen: später) | ja | nur Handlungsstatus Pflichtvorsorge | nur Fälle des eigenen Dienstes | – |
+| Beschäftigte und Profilzuordnung | – | – | pflegen, Import | eigener Bereich lesen | – | – |
+| Fristen und Vorsorgekartei | – | Prüfeinsicht je Person mit Anlass, protokolliert | ja | nur Handlungsstatus Pflichtvorsorge | nur Fälle des eigenen Dienstes | – |
 | Angebote und Rückmeldungen | – | – | ja | – | – | – |
 | Durchführung quittieren/berichtigen | – | – | ja, mit Nachweis | – | ja, eigene Fälle | – (nie) |
 | Ärztliches Folgedatum | – | – | ja, aus Nachweis | – | ja | – |
@@ -91,8 +100,17 @@ Die Rollen werden bei der Installation angelegt und können unter sys → Rollen
 | Schreiben erstellen, freigeben, versenden, QR-Code sperren | – | – | ja | – | – | – |
 | Textvorlagen und Briefpapier | – | – | ja | – | – | – |
 | Versandprotokoll (nur technisch, Schreiben maskiert) | ja (`system.smtp.manage`) | – | – | – | – | – |
+| Berichte mit Personenbezug (CSV, XLSX, PDF) | – | – | ja | – | – | – |
+| Bereichsübersicht Pflichtvorsorge (Anzahlen) | – | – | ja | eigener Bereich | – | – |
+| Jahresplan exportieren | – | – | ja, auch aktueller Stand | – | freigegebener Stand | freigegebener Stand |
+| Auszug der Vorsorgekartei, Verzicht | – | – | ja | – | – | – |
+| Export für Behörden | – | – | ja | – | – | – |
+| Aufbewahrungsfristen ändern, Löschsperren | – | – | ja | – | – | – |
+| Aufbewahrungsfristen freigeben | – | ja | – | – | – | – |
+| Löschprüfung und Löschung der Kartei | – | – | ja | – | – | – |
+| Lösch- und Einsichtsprotokoll | – | ja | ja | – | – | – |
 
-„später“: im Pflichtenheft vorgesehen, in 0.4.0 noch nicht umgesetzt (Vorschläge zum Katalog, prüfbezogenes und anlassbezogen protokolliertes Lesen für Datenschutz, Exporte). Siehe `ENTWICKLUNGSPLAN.md`.
+„später“: im Pflichtenheft vorgesehen, in 0.5.0 noch nicht umgesetzt (Vorschläge zum Katalog). Seit 0.5.0 ergänzt das Update die Standardrollen um die Rechte für Berichte, Exporte, Auszug, Aufbewahrung und Prüfeinsicht wie oben; vorhandene Rechte bleiben, selbst angelegte Rollen bleiben unverändert. Das Audit-Recht der Administration gibt **keinen** Zugang zum Lösch- und Einsichtsprotokoll. Siehe `ENTWICKLUNGSPLAN.md`.
 
 ## 5. Durchsetzung
 

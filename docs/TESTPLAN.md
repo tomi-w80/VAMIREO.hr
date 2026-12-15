@@ -2,8 +2,8 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.4.0 (Phase 4) |
-| Stand | 14.12.2026 |
+| Version | 0.5.0 (Phase 5) |
+| Stand | 15.12.2026 |
 | Bezug | Pflichtenheft v1.1 §11 (Abnahmekriterien A01–A29), Technische Anforderungen VAMIREO 1.3 §13 |
 | Ergebnisse | `TESTREPORT.md` |
 
@@ -95,8 +95,8 @@ Vor jedem neuen Lauf muss der Stack mit frischer Datenbank starten, weil der Adm
 | A09 | Versandfehler/Rückläufer: Klärfall, kontrollierter erneuter Versand | `test_letters.py::test_a09_failure_keeps_clarification_and_controlled_resend` (Simulation) | A | 2 |
 | A11 | Vorlage/Briefpapier geändert: historisches PDF unverändert | `test_letters.py::test_a11_released_pdf_unchanged_after_template_change`, E2E `vorsorgeschreiben.spec.ts` | A, E | 2 (Aufbewahrungsdauer: Phase 5) |
 | A13 | Zwei Anlässe in einem Termin, getrennt verwaltet | `test_letters.py::test_a13_two_occasions_one_appointment` | A | 2 |
-| A10 | Bereichsleitung: kein fremder Bereich, keine Ablehnungen | `test_authorization.py::test_area_lead_sees_only_own_unit_and_only_status`, `::test_area_lead_status_excludes_offer_measures` (Exporte: Phase 5) | A | 1 (teilweise) |
-| A12 | Ausscheiden | `test_cases.py::test_leaving_employee_ends_cases` (Auszug und Löschprozess: Phase 5) | A | 1 (teilweise) |
+| A10 | Bereichsleitung: kein fremder Bereich, keine Ablehnungen | `test_authorization.py::test_area_lead_sees_only_own_unit_and_only_status`, `::test_area_lead_status_excludes_offer_measures`; Exporte: `test_privacy.py::test_area_manager_only_area_report_in_own_unit`, `::test_offer_status_report_has_no_responses`, `::test_reports_formats_and_audit` | A | 1, 5 |
+| A12 | Ausscheiden | `test_cases.py::test_leaving_employee_ends_cases`; `test_privacy.py::test_a12_extract_review_and_deletion`, `::test_deletion_blocked_by_subsequent_care_and_scope`, E2E `vorsorgeverwaltung-datenschutz.spec.ts` | A, E | 1, 5 |
 | A14 | Unbekannte Historie → Klärfall | `test_deadlines.py::test_unknown_history_is_clarification_not_fiction`, `test_cases.py::test_unknown_history_becomes_clarification` | U, A | 1 |
 | A15 | Individueller Fall ohne Profil | `test_cases.py::test_individual_case_requires_reason` | A | 1 |
 | A16 | Administrator ohne HR-Rolle sieht keine Kartei | `test_authorization.py::test_admin_without_business_role_has_no_access_to_records`, E2E `phase1.spec.ts`, `vorsorge.spec.ts` | A, E | 1 |
@@ -111,7 +111,7 @@ Vor jedem neuen Lauf muss der Stack mit frischer Datenbank starten, weil der Adm
 | A26 | Unterjährige Neueinstellung nach Planfreigabe rechtzeitig einplanbar | `test_planning.py::test_a26_new_hire_planned_without_waiting` | A | 4 |
 | A25 | Termin hinter gesetzlicher Fälligkeit: Fälligkeit unverändert, Hinweis, Alternative möglich | `test_letters.py::test_a25_appointment_after_due_date_warns_and_alternative`; Jahresplanung: `test_planning.py::test_a25_moved_practice_day_conflict_and_timely_alternative` | A | 2, 4 |
 | A27 | Quittierung ohne Bescheinigung | `test_cases.py::test_physician_next_date_earlier_wins`, E2E `vorsorge.spec.ts` | A, E | 1 |
-| A28 | Export Jahresplan | – | – | 5 |
+| A28 | Export Jahresplan | `test_privacy.py::test_a28_plan_export_released_stand`, E2E `vorsorgeverwaltung-datenschutz.spec.ts` | A, E | 5 |
 | A29 | QR-Code ersetzt oder widerrufen: alter Code nicht quittierbar, autorisierte Suche möglich | `test_mobile.py::test_a29_revoked_code_not_usable_but_search_works`, `::test_a29_cancel_and_expiry_block_code`, E2E `vorsorgemobil.spec.ts` | A, E | 3 |
 
 ## 5. Pflichttests der Grundausstattung (TA-T02)
@@ -185,6 +185,19 @@ Vor jedem neuen Lauf muss der Stack mit frischer Datenbank starten, weil der Adm
 | Auswertung ohne Namen oder Personalnummern | `test_planning.py::test_a25_moved_practice_day_conflict_and_timely_alternative` |
 | Barrierefreiheit der Jahresplanung (Entwurf, Betriebsarzt, freigegeben, dunkel) | axe in `vorsorgeplanung.spec.ts` |
 
+### 6.4 Ergänzende Tests Phase 5
+
+| Prüfung | Testfall |
+|---|---|
+| Behördenexport nur mit Behörde und Aktenzeichen, ohne Rückmeldungen; Geltungsbereich der Personalabteilung | `test_privacy.py::test_authority_export_without_responses` |
+| Fristen: Ausgangszustand Entwurf, Versandnachweise nicht kürzer als Schreiben, Versionsprüfung | `test_privacy.py::test_rule_validation` |
+| Tägliche Anwendung nur freigegebener Fristen: Inhalt von Schreiben entfernt, danach Schreiben gelöscht, alte Importprotokolle gelöscht, Löschprotokoll | `test_privacy.py::test_daily_run_respects_released_rules` |
+| Löschjournal nach Rücksicherung | `test_privacy.py::test_reapply_journal_after_restore` |
+| Prüfeinsicht: Anlass Pflicht, unbekannte Personalnummer, Protokoll ohne Namen, kein Fallzugriff des Datenschutzes, keine Prüfeinsicht für HR | `test_privacy.py::test_privacy_inspection_is_logged` |
+| Administration ohne Berichte, Lösch- und Einsichtsprotokoll | `test_privacy.py::test_area_manager_only_area_report_in_own_unit` |
+| Policy-Abdeckung der neuen Endpunkte | `test_policy_coverage.py` |
+| Barrierefreiheit der Seiten Auswertungen (hell, dunkel), Person mit Auszug, Aufbewahrung, Löschprüfung | axe in `vorsorgeverwaltung-datenschutz.spec.ts` |
+
 ## 7. Nicht automatisiert / ausstehend
 
 - Nachweis gegen das Active Directory und den Mailserver des Auftraggebers (R).
@@ -197,4 +210,6 @@ Vor jedem neuen Lauf muss der Stack mit frischer Datenbank starten, weil der Adm
 - Lasttests: nicht geplant, bis der Auftraggeber Mengengerüste nennt.
 - Scan gedruckter Schreiben mit echten Smartphones (Android, iOS) und Kamera-Apps; Lesbarkeit des QR-Codes auf dem Briefpapier des Auftraggebers (manuell, Phase 6).
 - Bescheinigungsfotos echter Geräte (Größe, Ausrichtung) (manuell).
+- Öffnen der XLSX- und CSV-Exporte in Excel bzw. LibreOffice beim Auftraggeber (manuell; automatisiert nur Struktur und Inhalt geprüft).
+- Rücksicherung einer Datensicherung mit anschließendem `hr-cli reapply-deletions` im Compose-Stack (Phase 6).
 - Jahresplanung mit realem Mengengerüst (Anzahl Fälle, Standorte, Praxistage) und fachliche Prüfung der Abdeckungsregel durch Personalabteilung und Betriebsarzt (manuell, OE-24).

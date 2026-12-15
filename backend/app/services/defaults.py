@@ -6,9 +6,10 @@
   und freizugeben – sie werden deshalb nie automatisch freigegeben)
 """
 
-from sqlalchemy import Connection, text
+from sqlalchemy import Connection, inspect, text
 
 from app.core.ids import uuid7
+from app.models.privacy import RETENTION_DEFAULTS
 
 TEMPLATES = (
     (
@@ -45,6 +46,15 @@ def ensure_defaults(conn: Connection) -> None:
         )
     )
     ensure_letter_templates(conn)
+    if inspect(conn).has_table("retention_rules"):
+        for category, (months, basis) in RETENTION_DEFAULTS.items():
+            conn.execute(
+                text(
+                    "INSERT INTO retention_rules (category, months, basis, status, version) "
+                    "VALUES (:c, :m, :b, 'entwurf', 1) ON CONFLICT (category) DO NOTHING"
+                ),
+                {"c": category, "m": months, "b": basis},
+            )
 
 
 _TERMIN_HTML = (

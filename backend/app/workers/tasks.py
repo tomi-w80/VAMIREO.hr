@@ -116,3 +116,13 @@ def notifications_purge() -> int:
         removed = notifications.purge_read(db, get_system_settings(db).notification_retention_days)
         db.commit()
     return removed
+
+
+@celery_app.task(name="hr.retention_daily")
+def retention_daily() -> dict[str, int]:
+    """Löschkonzept: nach freigegebenen Fristen Inhalte von Schreiben, Versandnachweise, Bescheinigungsdateien und
+    Importprotokolle entfernen. Die Vorsorgekartei wird nicht automatisch gelöscht (Löschprüfung durch HR)."""
+    from app.services import retention
+
+    with get_sessionmaker()() as db:
+        return retention.run_daily(db)

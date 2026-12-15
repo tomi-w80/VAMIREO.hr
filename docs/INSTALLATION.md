@@ -41,7 +41,7 @@ Browser ──HTTPS──▶ externer Reverse-Proxy ──HTTP──▶ proxy (n
 - Alle Namen beginnen mit dem Compose-Projektnamen (Standard `vamireo-hr`). Andere VAMIREO-Anwendungen auf demselben Host kollidieren nicht, solange Projektname und Port verschieden sind.
 - Container laufen mit schreibgeschütztem Dateisystem und `no-new-privileges`.
 - `clamav_update` erlaubt nur dem Virenscanner das Laden von Signaturen (freshclam). Ohne Internetzugang: `HR_CLAMAV_NO_FRESHCLAMD=true` und Signaturen anderweitig bereitstellen.
-- Volumes: `db_data` (Datenbank, gehört in jede Datensicherung; enthält ab 0.2.0 auch Briefpapier und freigegebene PDF-Schreiben), `redis_data` (unkritisch), `clamav_db` (Signaturen, unkritisch). Ein Dokumenten-Volume gibt es nicht; Dateien liegen in der Datenbank (`ARCHITEKTUR.md` §3).
+- Volumes: `db_data` (Datenbank, gehört in jede Datensicherung; enthält ab 0.2.0 auch Briefpapier und freigegebene PDF-Schreiben), `redis_data` (unkritisch), `clamav_db` (Signaturen, unkritisch), `deletion_journal` (ab 0.5.0: Löschjournal; bewusst getrennt von der Datenbanksicherung aufbewahren, siehe `ADMINISTRATION.md` §14). Ein Dokumenten-Volume gibt es nicht; Dateien liegen in der Datenbank (`ARCHITEKTUR.md` §3).
 
 ## 3. Installation
 
@@ -153,6 +153,8 @@ Unter sys → Anbindungen → Verzeichnisdienst (LDAP), ohne Neustart wirksam (`
 | Fristen sofort neu berechnen | `docker compose exec backend hr-cli recompute` |
 | Integrität des Audit-Protokolls prüfen | `docker compose exec backend hr-cli verify-audit` |
 | Alte Audit-Einträge entfernen (Vorschau, dann ausführen) | `docker compose run --rm migrate hr-cli purge-audit-log --dry-run` bzw. ohne `--dry-run` |
+| Freigegebene Aufbewahrungsfristen sofort anwenden | `docker compose exec backend hr-cli run-retention` |
+| Nach Rücksicherung der Datenbank: Löschungen wiederholen | `docker compose exec backend hr-cli reapply-deletions` |
 
 Technische Protokolle enthalten keine Beschäftigten- oder Vorsorgedaten und keine Passwörter.
 
@@ -168,4 +170,4 @@ Die Beispieldaten sind fiktiv (Adressen unter `example.invalid`, Personalnummern
 
 ## 7. Noch nicht enthalten
 
-Backup/Restore-, Update- und Deinstallationsskripte (Phase 6). Bis dahin: Datenbank mit `pg_dump` sichern und den Master-Key getrennt aufbewahren.
+Backup/Restore-, Update- und Deinstallationsskripte (Phase 6). Bis dahin: Datenbank mit `pg_dump` sichern, den Master-Key getrennt aufbewahren und nach jeder Rücksicherung `hr-cli reapply-deletions` ausführen.

@@ -163,6 +163,7 @@ class LetterOut(LetterListItem):
     handover_note: str | None
     cancel_reason: str | None
     has_pdf: bool
+    content_removed_at: datetime | None = None
     qr: QrOut | None = None
 
 

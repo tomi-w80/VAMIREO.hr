@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Stand | 14.12.2026 (Version 0.4.0) |
+| Stand | 15.12.2026 (Version 0.5.0) |
 | Grundlage | `PFLICHTENHEFT_VAMIREO_hr.md` (fachlich, v1.1) und „Technische Anforderungen VAMIREO“ (Repository VAMIREO.sys, `TECHNISCHE_ANFORDERUNGEN_VAMIREO.md`, Fassung 1.3) |
 | Vorlage | Grundausstattung aus VAMIREO.recruiting 0.5.5 übernommen (TA-Z01) |
 
@@ -78,6 +78,11 @@ Schichten wie in der Vorlage: dünne Router (`app/api/internal`) → Autorisieru
 | Mobile Quittierung | `app/api/internal/physician.py` | QR-Auflösung, Referenzsuche, Tagesliste eigener Termine; Bestätigung je Anlass (1–20 in einer Transaktion, alles oder nichts) über `completions.confirm(mobile=True)` mit Bezug zum Schreiben. |
 | Schreiben | `app/services/letters.py` | Vorschlagsliste, Entwürfe je Person und Art, Prüfung (A08), Freigabe mit Einfrieren von PDF/Betreff/Text (A11), E-Mail über die Outbox mit PDF-Anhang, Papierübergabe, Rückläufer (A09), Storno, Änderungsmitteilungen nach Terminänderung. Erst die Übermittlung dokumentiert das Angebot beim Fall (`offers`), ein Rückläufer storniert es wieder. |
 | Jahresplanung | `app/services/planning.py`, `app/api/internal/planning.py` | Jahresplan je Kalenderjahr mit Planeinträgen (Praxistag, Zeitfenster, Ersatztermin), Serien, Aufteilen, Zusammenfassen, Entfall. Status wird aus den Daten abgeleitet (Beginn der Abstimmung, Zustimmungen seit der letzten wesentlichen Änderung, freigegebener Stand); ein eingefrorener Stand (Zustimmung oder Freigabe) wird bei der nächsten Änderung fortgeschrieben. Vorschläge mit Geltungsbereich, externe Abstimmung durch HR, Vier-Augen-Prinzip bei der Freigabe. Auswertung nur lesend und aggregiert: Abdeckung eines Falls, wenn Dienst, Standort, Bereich und Maßnahme passen und der Eintrag zwischen Vorlaufbeginn (frühestens heute) und Fälligkeit liegt; Kapazität wird in der Reihenfolge der Fälligkeiten verteilt. Termine nur über `appointments.py`. |
+| Tabellen-Export | `app/services/tabular.py` | Ein Dokumentmodell (Titel, Hinweiszeilen, Tabellen) für Vorschau und Datei: CSV (Semikolon, UTF-8 mit BOM), XLSX (ohne zusätzliche Abhängigkeit, direkt als Office-Open-XML geschrieben, Blatt „Hinweise“ plus ein Blatt je Tabelle), PDF (reportlab, Fußzeile „Vertraulich“ bzw. „Ohne Personenbezug“). Zellen mit `= + - @` am Anfang werden mit Apostroph entschärft; Dateinamen sind reines ASCII ohne Namen. |
+| Berichte | `app/services/reports.py`, `app/api/internal/reports.py` | Feste Berichtsdefinitionen mit eigenem Recht; Geltungsbereich über `employee_condition`; Download protokolliert (`report.exported`). |
+| Planexport | `app/services/plan_export.py` | Liest für „freigegeben“ die bei der Freigabe eingefrorene Kopie der Einträge (`annual_plans.released_snapshot`), für „aktuell“ den Arbeitsstand (nur mit `plan.manage`). |
+| Kartei und Auszug | `app/services/records.py` | Lädt die Vorsorgekartei einer Person (ersetzte Quittierungen ausgenommen) und erzeugt Auszug bzw. Behördenexport als PDF; speichert nur den Nachweis mit SHA-256. |
+| Aufbewahrung und Löschung | `app/services/retention.py`, `app/api/internal/privacy.py` | Fristen mit Vier-Augen-Freigabe, Löschprüfung (Prüfpunkte als Liste, das System entscheidet nicht), Löschung der Person in einer Transaktion mit Löschprotokoll, Audit und Löschjournal; tägliche Anwendung freigegebener Fristen (`hr.retention_daily`); Wiederholung nach Rücksicherung (`reapply_journal`). Prüfeinsicht des Datenschutzes über die exakte Personalnummer. |
 | Erinnerungen | `app/services/reminders.py` | Täglich 06:43 Uhr: eine zusammengefasste Benachrichtigung je zuständiger Person (Erinnerungsstufen, neu überfällige Fälle, fehlgeschlagene Zustellungen), montags zusätzlich eine E-Mail mit Zählwerten. Texte ohne Namen und Anlässe. |
 
 **Geltungsbereiche:** `global` oder `org_unit` (Organisationseinheit einschließlich untergeordneter Einheiten). Betriebsärztliche Konten sehen Fälle nicht über einen Geltungsbereich, sondern über die Mitgliedschaft im zuständigen Dienst (`provider_members`, mit Ende der Beauftragung `valid_until`). Objekte außerhalb des Geltungsbereichs antworten mit 404.
@@ -143,6 +148,7 @@ Die sys-Gliederung folgt TA §5.1: Benutzer und Rechte · Organisation · Anbind
 | Neuberechnung aller offenen Fälle | täglich 02:17 |
 | Erinnerungen und Wochenmail | täglich 06:43 (Wochenmail montags) |
 | Bereinigung Benachrichtigungen | täglich 03:07 |
+| Aufbewahrungsfristen anwenden (nur freigegebene; Vorsorgekartei nie automatisch) | täglich 03:37 |
 | E-Mail-Versand aus der Outbox, LDAP-Nachprüfung, Update-Mitteilungen | wie Vorlage |
 
 ## 9. Abweichungen von den Technischen Anforderungen VAMIREO

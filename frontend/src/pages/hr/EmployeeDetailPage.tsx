@@ -8,6 +8,7 @@ import { useAuth } from "../../auth/AuthContext";
 import { EMPLOYEE_STATUS, MEASURE_TYPES, formatDate, todayBerlin } from "../../components/format";
 import { Alert, Dialog, ErrorAlert, Field, Loading, SelectField } from "../../components/ui";
 import { EmployeeFields, fromEmployee, toBody } from "./EmployeeForm";
+import { ExtractsSection } from "./privacy/ExtractsSection";
 import { Light, orNull, useProfiles } from "./common";
 
 const INVALIDATE = [["employee"], ["employees"], ["cases"], ["dashboard"]];
@@ -152,6 +153,12 @@ function EmployeeView({ e }: { e: Employee }) {
       </section>
 
       {e.can_read_cases && <EmployeeCases id={e.id} canCreate={can("case.manage")} />}
+      {(can("record.extract") || can("record.authority")) && <ExtractsSection employeeId={e.id} />}
+      {e.status === "ausgeschieden" && can("deletion.execute") && (
+        <p>
+          <Link to={`/loeschpruefung/${e.id}`}>Löschprüfung für diese Person öffnen</Link>
+        </p>
+      )}
       {assignOpen && <AssignDialog e={e} onClose={() => setAssignOpen(false)} />}
       {ending && <EndProfileDialog e={e} ep={ending} onClose={() => setEnding(null)} />}
     </>

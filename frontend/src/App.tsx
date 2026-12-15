@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./auth/AuthContext";
 import { Layout } from "./components/Layout";
+import { REPORT_PERMS, RETENTION_PERMS, allowed } from "./components/shell/nav";
 import { Loading } from "./components/ui";
 import { AccountPage } from "./pages/AccountPage";
 import { HomePage } from "./pages/HomePage";
@@ -61,6 +62,22 @@ const LetterheadsPage = lazy(() =>
   import("./pages/hr/letters/LetterheadsPage").then((m) => ({ default: m.LetterheadsPage })),
 );
 
+// Auswertungen, Aufbewahrung, Löschprüfung, Prüfeinsicht (Phase 5) als eigenes Bundle
+const ReportsPage = lazy(() =>
+  import("./pages/hr/privacy/ReportsPage").then((m) => ({ default: m.ReportsPage })),
+);
+const RetentionPage = lazy(() =>
+  import("./pages/hr/privacy/RetentionPage").then((m) => ({ default: m.RetentionPage })),
+);
+const DeletionsPage = lazy(() =>
+  import("./pages/hr/privacy/DeletionsPage").then((m) => ({ default: m.DeletionsPage })),
+);
+const DeletionDetailPage = lazy(() =>
+  import("./pages/hr/privacy/DeletionsPage").then((m) => ({ default: m.DeletionDetailPage })),
+);
+const InspectionPage = lazy(() =>
+  import("./pages/hr/privacy/InspectionPage").then((m) => ({ default: m.InspectionPage })),
+);
 // Mobile Quittierung mit Kamera-Scanner (Phase 3) als eigenes Bundle
 const MobilePage = lazy(() =>
   import("./pages/hr/mobile/MobilePage").then((m) => ({ default: m.MobilePage })),
@@ -72,9 +89,9 @@ const ReferenceLetterPage = lazy(() =>
   import("./pages/hr/mobile/MobilePage").then((m) => ({ default: m.ReferenceLetterPage })),
 );
 
-function Guard({ perm, children }: { perm: string; children: React.ReactElement }) {
+function Guard({ perm, children }: { perm: string | string[]; children: React.ReactElement }) {
   const { can } = useAuth();
-  return can(perm) ? children : <Navigate to="/" replace />;
+  return allowed(perm, can) ? children : <Navigate to="/" replace />;
 }
 
 export function App() {
@@ -297,6 +314,56 @@ export function App() {
           element={
             <Guard perm="completion.confirm_physician">
               <PhysicianCasePage />
+            </Guard>
+          }
+        />
+        <Route
+          path="auswertungen"
+          element={
+            <Guard perm={REPORT_PERMS}>
+              <Suspense fallback={<Loading />}>
+                <ReportsPage />
+              </Suspense>
+            </Guard>
+          }
+        />
+        <Route
+          path="aufbewahrung"
+          element={
+            <Guard perm={RETENTION_PERMS}>
+              <Suspense fallback={<Loading />}>
+                <RetentionPage />
+              </Suspense>
+            </Guard>
+          }
+        />
+        <Route
+          path="loeschpruefung"
+          element={
+            <Guard perm="deletion.execute">
+              <Suspense fallback={<Loading />}>
+                <DeletionsPage />
+              </Suspense>
+            </Guard>
+          }
+        />
+        <Route
+          path="loeschpruefung/:id"
+          element={
+            <Guard perm="deletion.execute">
+              <Suspense fallback={<Loading />}>
+                <DeletionDetailPage />
+              </Suspense>
+            </Guard>
+          }
+        />
+        <Route
+          path="pruefeinsicht"
+          element={
+            <Guard perm={RETENTION_PERMS}>
+              <Suspense fallback={<Loading />}>
+                <InspectionPage />
+              </Suspense>
             </Guard>
           }
         />

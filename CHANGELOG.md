@@ -5,6 +5,39 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [Unveröffentlicht]
 
+## [0.5.0] – 2026-12-15
+
+Phase 5 des Pflichtenhefts: **Berichte und Exporte, Auszug der Vorsorgekartei, Lösch- und Aufbewahrungskonzept, Prüfeinsicht des Datenschutzes**. **Nicht produktionsbereit.** Die Aufbewahrungsfristen sind Vorschläge und wirken erst nach Freigabe durch den Datenschutz; Abnahme in der Umgebung des Auftraggebers folgt in Phase 6.
+
+### Hinzugefügt
+
+- **Auswertungen** unter „Auswertung und Datenschutz → Auswertungen“ mit Vorschau und Download als PDF, Excel (XLSX) oder CSV:
+  - offene und überfällige Pflichtvorsorge, noch offene Angebotsfälle (mit Personenbezug, Personalabteilung);
+  - fristgerechte Angebotsunterbreitung je Maßnahme (ohne Namen, ohne Rückmeldungen);
+  - Terminplanung mit Kapazität und Belegung, Teilnehmerlisten nur mit Recht für personenbezogene Berichte;
+  - Jahresvorschau und Bereichsübersicht der Pflichtvorsorge (nur Anzahlen; Bereichsleitung nur für den eigenen Bereich).
+- **Export des Jahresplans** (A28): freigegebener Stand für Personalabteilung, Betriebsarzt und Arbeitsschutz; aktueller Arbeitsstand für die Personalabteilung. Ohne Personenbezug.
+- **Auszug der Vorsorgekartei** als PDF beim Ausscheiden oder auf Anfrage, **Verzicht** mit Vermerk, **Export für Behörden** mit Behörde und Aktenzeichen (ohne Rückmeldungen). Gespeichert wird nur ein Nachweis mit Prüfsumme.
+- **Aufbewahrungsfristen** je Kategorie (Vorsorgekartei, Inhalt von Schreiben, Schreiben mit Versandnachweis, Bescheinigungsdateien, Importprotokolle) mit Freigabe im Vier-Augen-Prinzip; tägliche Anwendung freigegebener Fristen um 03:37 Uhr.
+- **Löschprüfung** ausgeschiedener Beschäftigter (A12): Frist, Auszug oder Verzicht, nachgehende Vorsorge, Löschsperre, offene Schreiben und künftige Termine werden geprüft; die Personalabteilung löscht nach Bestätigung mit der Personalnummer. **Löschsperren** mit Grund und Prüfdatum.
+- **Löschprotokoll** ohne Namen und **Löschjournal** im eigenen Volume `deletion_journal`; `hr-cli reapply-deletions` wiederholt Löschungen nach einer Rücksicherung, `hr-cli run-retention` wendet die Fristen von Hand an.
+- **Prüfeinsicht** für die Rolle Datenschutz: Kartei einer Person über die Personalnummer, nur mit Anlass, jede Einsicht protokolliert; Einsichtsprotokoll für Personalabteilung und Datenschutz.
+
+### Geändert
+
+- Neue Navigationsgruppe „Auswertung und Datenschutz“; die Startseite verweist auf Auswertungen, Prüfeinsicht und die Freigabe der Fristen.
+- Die Seite einer Person zeigt den Abschnitt „Auszug der Vorsorgekartei“ und bei ausgeschiedenen Personen einen Verweis zur Löschprüfung.
+- Schreiben, deren Inhalt nach Fristablauf entfernt wurde, sind als solche gekennzeichnet; das PDF ist dann nicht mehr abrufbar.
+- Standardrollen erhalten beim Update zusätzliche Rechte (vorhandene Rechte bleiben, selbst angelegte Rollen bleiben unverändert): Personalabteilung Berichte, Auszug, Behördenexport, Fristen ändern, Löschung, Planexport; Bereichsleitung Bereichsübersicht; Betriebsarzt und Arbeitsschutz Planexport; Datenschutz Freigabe der Fristen und Prüfeinsicht.
+- Compose: neues Volume `deletion_journal` für Backend und Worker.
+
+### Sicherheit
+
+- Neun neue Rechte (`report.*`, `record.*`, `retention.*`, `deletion.execute`, `privacy.inspect`, `plan.export`). Die Vergabe der personenbezogenen Rechte erfordert eine Begründung; das Audit-Recht der Administration öffnet weder Berichte noch Lösch- oder Einsichtsprotokoll.
+- Jeder Download wird mit Format, Filtern und Zeilenzahl protokolliert, ohne Inhalte. Tabellenzellen sind gegen Formel-Ausführung geschützt; Dateinamen enthalten keine Namen.
+- Das Löschprotokoll kann von der Anwendung nur ergänzt, nicht geändert werden.
+
+
 ## [0.4.0] – 2026-12-14
 
 Phase 4 des Pflichtenhefts: **Anpassbare Jahresplanung**. **Nicht produktionsbereit.** Exporte (auch des Jahresplans) und Löschkonzept folgen in Phase 5; der Test in der Umgebung des Auftraggebers steht aus.

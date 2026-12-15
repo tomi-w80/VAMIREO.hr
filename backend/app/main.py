@@ -16,6 +16,8 @@ from app.api.internal import (
     me,
     physician,
     planning,
+    privacy,
+    reports,
 )
 from app.api.internal.admin import (
     audit,
@@ -61,6 +63,8 @@ def create_app() -> FastAPI:
         catalog,
         physician,
         planning,
+        reports,
+        privacy,
         appointments,
         letters,
         lettertemplates,

@@ -99,6 +99,28 @@ CATALOG: tuple[PermissionDef, ...] = (
     ),
     _p("plan.review_physician", "Jahresplanung", "Abstimmung zur Jahresplanung als Betriebsarzt erklären", _SYS),
     _p("plan.review_safety", "Jahresplanung", "Abstimmung zur Jahresplanung als Arbeitsschutz erklären", _SYS),
+    _p("plan.export", "Jahresplanung", "Freigegebenen Jahresplan exportieren (PDF/CSV/XLSX, ohne Personenbezug)", _SYS),
+    _p(
+        "report.read",
+        "Auswertungen",
+        "Personenbezogene Auswertungen und Exporte (CSV/XLSX/PDF) im Geltungsbereich",
+    ),
+    _p(
+        "report.area",
+        "Auswertungen",
+        "Aggregierte Bereichsauswertung ohne Personenbezug und ohne Ablehnungen (Geltungsbereich)",
+    ),
+    _p("record.extract", "Datenschutz", "Auszug der Vorsorgekartei für Beschäftigte erstellen, Verzicht erfassen"),
+    _p("record.authority", "Datenschutz", "Vorsorgekartei auf behördliche Anordnung exportieren", _SYS),
+    _p("retention.manage", "Datenschutz", "Aufbewahrungsfristen pflegen, Löschsperren setzen und aufheben", _SYS),
+    _p("retention.release", "Datenschutz", "Löschkonzept (Aufbewahrungsfristen) freigeben", _SYS),
+    _p("deletion.execute", "Datenschutz", "Löschprüfung durchführen und Vorsorgekartei nach Fristablauf löschen"),
+    _p(
+        "privacy.inspect",
+        "Datenschutz",
+        "Anlassbezogene, protokollierte Einsicht in eine Vorsorgekartei (nur lesen)",
+        _SYS,
+    ),
     _p("audit.read", "Protokoll", "Audit-Log lesen (Referenzen, keine Inhalte)", _SYS),
     _p("audit.export", "Protokoll", "Audit-Log exportieren", _SYS),
 )
@@ -108,7 +130,17 @@ SYSTEM_PERMISSIONS = frozenset(p.key for p in CATALOG if p.kind == "system")
 OBJECT_PERMISSIONS = frozenset(p.key for p in CATALOG if p.kind == "object")
 # Rechte, deren Vergabe Zugriff auf Vorsorgedaten eröffnet – Vergabe erfordert eine Begründung.
 SENSITIVE_DATA_PERMISSIONS = frozenset(
-    {"case.read", "completion.confirm_physician", "completion.confirm_hr", "certificate.manage"}
+    {
+        "case.read",
+        "completion.confirm_physician",
+        "completion.confirm_hr",
+        "certificate.manage",
+        "report.read",
+        "record.extract",
+        "record.authority",
+        "deletion.execute",
+        "privacy.inspect",
+    }
 )
 #: Quittierung tatsächlich durchgeführter Maßnahmen: ausschließlich HR und Betriebsarzt (§4).
 COMPLETION_PERMISSIONS = frozenset({"completion.confirm_hr", "completion.confirm_physician"})
@@ -177,6 +209,13 @@ DEFAULT_ROLES: tuple[RoleDef, ...] = (
                 "plan.read",
                 "plan.manage",
                 "plan.release",
+                "plan.export",
+                "report.read",
+                "report.area",
+                "record.extract",
+                "record.authority",
+                "retention.manage",
+                "deletion.execute",
             }
         ),
     ),
@@ -184,7 +223,7 @@ DEFAULT_ROLES: tuple[RoleDef, ...] = (
         "bereichsleitung",
         "Bereichsleitung",
         "Eigener Bereich: Beschäftigte und notwendiger Handlungsstatus bei Pflichtvorsorge, ohne Ablehnungen.",
-        frozenset({"catalog.read", "employee.read", "case.read_status", "plan.read", "plan.propose"}),
+        frozenset({"catalog.read", "employee.read", "case.read_status", "plan.read", "plan.propose", "report.area"}),
     ),
     RoleDef(
         "betriebsarzt",
@@ -198,6 +237,7 @@ DEFAULT_ROLES: tuple[RoleDef, ...] = (
                 "plan.read",
                 "plan.propose",
                 "plan.review_physician",
+                "plan.export",
             }
         ),
     ),
@@ -205,13 +245,15 @@ DEFAULT_ROLES: tuple[RoleDef, ...] = (
         "arbeitsschutz",
         "Interner Arbeitsschutz",
         "Datensparsame Planungsrolle: Katalog und aggregierte Planung; niemals Quittierungsrechte.",
-        frozenset({"catalog.read", "planning.aggregate", "plan.read", "plan.propose", "plan.review_safety"}),
+        frozenset(
+            {"catalog.read", "planning.aggregate", "plan.read", "plan.propose", "plan.review_safety", "plan.export"}
+        ),
     ),
     RoleDef(
         "datenschutz",
         "Datenschutz",
-        "Prüfbezogenes Lesen des Katalogs und der Protokolle; kein pauschaler Vollzugriff.",
-        frozenset({"catalog.read", "audit.read", "audit.export", "plan.read"}),
+        "Prüfbezogenes Lesen, anlassbezogene protokollierte Einsicht, Freigabe des Löschkonzepts; kein Vollzugriff.",
+        frozenset({"catalog.read", "audit.read", "audit.export", "plan.read", "retention.release", "privacy.inspect"}),
     ),
 )
 

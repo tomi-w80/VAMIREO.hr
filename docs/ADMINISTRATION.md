@@ -66,7 +66,9 @@ Jede Person sieht nur die Seiten, für die sie das Recht hat. Die Gruppe **Info*
 | Bereichsleitung | Beschäftigte des eigenen Bereichs und nur der Handlungsstatus bei Pflichtvorsorge – keine Angebotsvorsorge, keine Ablehnungen, keine Bescheinigungen; Jahresplanung lesen und Vorschläge für den eigenen Bereich |
 | Betriebsarzt | Fälle des eigenen Betriebsarztdienstes quittieren und Folgedatum erfassen – am Arbeitsplatz oder mobil (QR-Code, Referenz, eigene Terminliste); Bescheinigung zur eigenen Quittierung hochladen, aber nicht abrufen; Jahresvorschau, Jahresplanung lesen, Vorschläge einreichen und als Betriebsarzt zustimmen |
 | Interner Arbeitsschutz | Katalog und Jahresvorschau ohne Personenbezug; Jahresplanung lesen, Vorschläge einreichen und als Arbeitsschutz zustimmen; niemals Quittierungsrechte |
-| Datenschutz | Katalog und Audit-Protokoll lesen und exportieren; Jahresplanung lesen (prüfbezogen) |
+| Datenschutz | Katalog und Audit-Protokoll lesen und exportieren; Jahresplanung lesen (prüfbezogen); Aufbewahrungsfristen freigeben; Prüfeinsicht je Person mit Anlass; Lösch- und Einsichtsprotokoll lesen |
+
+**Seit 0.5.0 (Berichte, Exporte, Löschkonzept):** Das Update ergänzt die Standardrollen: Personalabteilung `report.read`, `report.area`, `record.extract`, `record.authority`, `retention.manage`, `deletion.execute`, `plan.export`; Bereichsleitung `report.area` (Geltungsbereich der Zuweisung); Betriebsarzt und Arbeitsschutz `plan.export`; Datenschutz `retention.release` und `privacy.inspect`. Die Vergabe von `report.read`, `record.extract`, `record.authority`, `deletion.execute` und `privacy.inspect` an weitere Personen erfordert eine Begründung. Das Recht `audit.read` der Administration öffnet **nicht** das Lösch- und Einsichtsprotokoll.
 
 **Seit 0.4.0 (Jahresplanung):** Das Update ergänzt die Standardrollen um die Rechte `plan.*` wie oben beschrieben; der Betriebsarzt erhält zusätzlich die aggregierte Planungsübersicht (nur Anzahlen). Die Ergänzung gilt für die Standardrollen auch dann, wenn Sie sie angepasst haben; vorhandene Rechte werden dabei nicht entfernt. Selbst angelegte Rollen werden nicht verändert – vergeben Sie die Rechte dort bei Bedarf selbst. Für Vorschläge der Bereichsleitung gilt der Geltungsbereich der Zuweisung (eigene Organisationseinheit). Die Rechte „Abstimmung als Betriebsarzt“ und „Abstimmung als Arbeitsschutz“ sollten nur Personen erhalten, die diese Funktion tatsächlich ausüben; wer selbst zustimmt, kann denselben Stand nicht freigeben.
 
@@ -275,3 +277,25 @@ Hochgeladenes PDF-Briefpapier und hochgeladene Vorsorgebescheinigungen (PDF, JPE
 - **Start:** Der erste Start lädt die Signaturen und braucht einige Minuten. Bis dahin lehnt VAMIREO.hr Uploads ab; alle anderen Funktionen laufen weiter.
 - **Benachrichtigung bei Versandfehlern:** Wer Schreiben versendet, bekommt einen endgültig fehlgeschlagenen Versand als Benachrichtigung (Glocke) und auf Wunsch zusätzlich per E-Mail (Benutzereinstellungen).
 
+## 14. Aufbewahrung, Löschung und Löschjournal
+
+Die fachliche Bedienung (Fristen, Löschprüfung, Prüfeinsicht) beschreibt das Benutzerhandbuch, Abschnitt 13 und 14. Für den Betrieb wichtig:
+
+- **Fristen wirken erst nach Freigabe.** Nach der Installation bzw. dem Update auf 0.5.0 sind alle Fristen Entwürfe; es wird nichts gelöscht. Die Freigabe erfolgt durch eine Person mit `retention.release` (Datenschutz), die die Frist nicht selbst zuletzt geändert hat.
+- **Tägliche Anwendung:** Der Dienst `scheduler` startet um 03:37 Uhr die Aufgabe `hr.retention_daily` im `worker`. Sie entfernt Inhalte alter Schreiben, löscht alte Schreiben mit Versandnachweis, Bescheinigungsdateien und Importprotokolle – nur nach freigegebenen Fristen – und schreibt je Kategorie einen Eintrag ins Löschprotokoll. Von Hand:
+
+  ```bash
+  docker compose exec backend hr-cli run-retention
+  ```
+
+  Der Befehl gibt die Anzahl je Kategorie und die Zahl der Personen aus, deren Löschprüfung fällig ist. Die Vorsorgekartei selbst löscht nur die Personalabteilung nach der Löschprüfung.
+- **Löschprotokoll:** Die Datenbankrolle der Anwendung darf Einträge nur anlegen und lesen, nicht ändern oder löschen.
+- **Löschjournal:** Jede gelöschte Kartei wird zusätzlich mit interner Kennung und Zeitpunkt in `deletion-journal.jsonl` im Volume `deletion_journal` (`/data/journal`) eingetragen. Das Volume ist bewusst **nicht** Teil der Datenbanksicherung. Bewahren Sie es so auf, dass es eine Rücksicherung der Datenbank überdauert (eigene Sicherung mit kurzer Aufbewahrung oder eigener Speicherort).
+- **Nach einer Rücksicherung** der Datenbank immer:
+
+  ```bash
+  docker compose exec backend hr-cli reapply-deletions
+  ```
+
+  Der Befehl löscht alle Personen erneut, die laut Journal bereits gelöscht waren, und protokolliert das als „Wiederholung nach Rücksicherung“. Ohne Journal-Einträge ändert er nichts.
+- **Exporte** werden nicht auf dem Server gespeichert; für heruntergeladene Dateien gelten die Regeln des Verantwortlichen für Arbeitsplatzrechner.

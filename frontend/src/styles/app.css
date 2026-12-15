@@ -1707,3 +1707,12 @@ tr.group-row th {
 .block {
   display: block;
 }
+
+.checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.checklist li {
+  margin: 0.4rem 0;
+}

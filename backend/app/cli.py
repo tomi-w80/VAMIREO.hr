@@ -3,7 +3,8 @@
 hr-cli create-admin --username admin --first-name … --last-name …   (Passwort über Eingabe/STDIN)
 hr-cli verify-audit
 hr-cli seed-demo         (nur development/test; ausschließlich fiktive Daten)
-hr-cli run-retention     (Löschroutine sofort ausführen)
+hr-cli run-retention     (Löschroutine nach freigegebenen Fristen sofort ausführen)
+hr-cli reapply-deletions (nach Wiederherstellung: Löschungen aus dem Löschjournal erneut anwenden)
 hr-cli purge-audit-log   (Audit-Einträge älter als die Aufbewahrungsfrist entfernen; Eigentümerrolle)
 """
 
@@ -149,6 +150,31 @@ def purge_audit_log(args: argparse.Namespace) -> int:
     return 0
 
 
+def run_retention(_: argparse.Namespace) -> int:
+    """Löschroutine nach den freigegebenen Fristen sofort ausführen (sonst täglich 03:37 Uhr)."""
+    from app.services import retention
+
+    with get_sessionmaker()() as db:
+        result = retention.run_daily(db)
+        due = retention.due_reviews(db)
+    print(
+        "Löschroutine: {schreiben} Schreiben-Inhalte, {versandnachweise} Schreiben mit Versandnachweis, "
+        "{bescheinigungen} Bescheinigungsdateien, {importprotokolle} Importprotokolle entfernt.".format(**result)
+    )
+    print(f"Löschprüfung der Vorsorgekartei fällig für {due} ausgeschiedene Person(en) (Ausführung in der Anwendung).")
+    return 0
+
+
+def reapply_deletions(_: argparse.Namespace) -> int:
+    """Nach einer Wiederherstellung aus der Datensicherung: Löschungen aus dem Löschjournal erneut anwenden."""
+    from app.services import retention
+
+    with get_sessionmaker()() as db:
+        count = retention.reapply_journal(db)
+    print(f"{count} Löschung(en) aus dem Löschjournal erneut angewendet.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="hr-cli", description="VAMIREO.hr – Betriebskommandos")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -166,6 +192,12 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("purge-audit-log", help="Audit-Einträge nach Ablauf der Aufbewahrungsfrist entfernen")
     p.add_argument("--dry-run", action="store_true", help="Nur zählen, nichts löschen")
     p.set_defaults(func=purge_audit_log)
+    sub.add_parser("run-retention", help="Löschroutine nach freigegebenen Fristen sofort ausführen").set_defaults(
+        func=run_retention
+    )
+    sub.add_parser(
+        "reapply-deletions", help="Nach Wiederherstellung: Löschungen aus dem Löschjournal erneut anwenden"
+    ).set_defaults(func=reapply_deletions)
     args = parser.parse_args(argv)
     return args.func(args)
 

@@ -76,6 +76,20 @@ Grundausstattung: Schreiben nutzen die vorhandenen Felder von `email_messages` f
 
 Der Plan verändert keine Vorsorgefälle. Termine entstehen nur ausdrücklich über `appointments`; Änderungen eines Eintrags mit Termin laufen über den Termindienst (Änderungsmitteilung, Absage).
 
+### 2.5 Aufbewahrung, Auszüge, Prüfeinsicht (Phase 5)
+
+| Tabelle | Inhalt | Wichtige Regeln |
+|---|---|---|
+| `retention_rules` | Frist je Kategorie `kartei`/`schreiben`/`versandnachweise`/`bescheinigungen`/`importprotokolle`: Monate, Grundlage, Status `entwurf`/`freigegeben`, Freigabe mit Person und Zeitpunkt, zuletzt geändert von, `version` | Angewendet wird nur eine freigegebene Frist. Jede Änderung setzt den Status auf `entwurf`; freigeben darf nicht, wer zuletzt geändert hat. Versandnachweise nie kürzer als der Inhalt von Schreiben. |
+| `legal_holds` | Löschsperre je Person: Grund, Prüfdatum, gesetzt von/am, Aufhebung mit Person, Zeitpunkt und Begründung | Aktive Sperre verhindert die Löschung der Kartei. Kein medizinischer Inhalt. |
+| `record_extracts` | Nachweis eines Auszugs (`auszug`), Behördenexports (`behoerde`, mit Behörde und Aktenzeichen) oder Verzichts (`verzicht`, mit Vermerk); SHA-256 der erzeugten Datei | Die Datei selbst wird nicht gespeichert. Wird mit der Person gelöscht. |
+| `privacy_inspections` | Prüfeinsicht: Person (Benutzer), eingesehene beschäftigte Person, Anlass, Aktenzeichen, Zeitpunkt | Bleibt nach Löschung der Person ohne Bezug (`employee_id` leer) erhalten. |
+| `deletion_log` | Löschprotokoll: Zeitpunkt, Kategorie, Regel, ausgeführt von, Anzahl je Datensatzart (JSON), interne Kennung der gelöschten Person ohne Fremdschlüssel | Keine Namen, keine Personalnummer. Die Laufzeitrolle darf nur einfügen und lesen (kein UPDATE/DELETE). |
+
+Ergänzt: `letters.content_removed_at` (Inhalt nach Frist gelöscht), `annual_plans.released_snapshot` (eingefrorene Einträge des zuletzt freigegebenen Stands für den Export).
+
+Außerhalb der Datenbank: Das **Löschjournal** (`deletion-journal.jsonl` im Volume `deletion_journal`) enthält je gelöschter Person nur die interne Kennung und den Zeitpunkt; es dient der Wiederholung von Löschungen nach einer Rücksicherung.
+
 ## 3. Datenflüsse
 
 1. **Profil freigeben / Person zuordnen / Maßnahme ändern** → Fallabgleich für alle betroffenen Personen (`app/services/cases.py`): neue Fälle anlegen, Konflikte markieren, wegfallende Fälle beenden, Fristen neu berechnen. Vor Freigabe oder Deaktivierung zeigt die Auswirkungsprüfung, wie viele Personen und Fälle betroffen sind.
@@ -88,6 +102,10 @@ Der Plan verändert keine Vorsorgefälle. Termine entstehen nur ausdrücklich ü
 8. **Mobile Quittierung** → QR-Code bzw. Referenz → Server prüft Anmeldung, Betriebsarztrecht und Zuständigkeit des Dienstes je Anlass (sonst 404 wie unbekannt), beim QR-Code zusätzlich Gültigkeit (410) → Betriebsarzt wählt Anlässe einzeln aus → Quittierung je Anlass mit Herkunft `betriebsarzt_mobil` und Bezug zum Schreiben, alles oder nichts in einer Transaktion → Neuberechnung. Optional Bescheinigung hochladen → Virenprüfung → Status `vorhanden`.
 9. **Jahresplanung** → Einträge anlegen/ändern (Änderungshistorie, ggf. neuer Stand) → Abstimmung beginnen → Zustimmungen je Beteiligtem (eigenes Konto oder extern durch HR erfasst) → Freigabe durch HR, wenn beide dem Stand seit der letzten wesentlichen Änderung zugestimmt haben → „Termin anlegen“ erzeugt einen Termin; Änderung bzw. Entfall eines Eintrags mit Termin ändert bzw. sagt den Termin ab (Änderungsmitteilungen/Absagen als Entwurf). Die Auswertung liest Fälligkeiten, Terminzuordnungen und Quittierungen nur lesend und gibt Anzahlen aus.
 
+10. **Berichte und Exporte** → Bericht im Geltungsbereich lesen → Vorschau (JSON) oder Datei (CSV/XLSX/PDF) → Audit `report.exported` mit Format, Filtern, Zeilenzahl; der Jahresplan-Export liest den eingefrorenen freigegebenen Stand.
+11. **Ausscheiden bis Löschung** → Auszug (PDF, Nachweis mit Prüfsumme) oder Verzicht → Frist läuft ab → Löschprüfung → Bestätigung mit Personalnummer → Löschung der Person mit allen abhängigen Daten in einer Transaktion → Löschprotokoll, Audit `record.deleted`, Eintrag im Löschjournal.
+12. **Täglich (03:37 Uhr)** → nur freigegebene Fristen: Inhalte alter Schreiben entfernen, alte Schreiben mit Versandnachweis löschen, Bescheinigungsdateien nach eigener Frist löschen, alte Importprotokolle löschen → je Kategorie ein Eintrag im Löschprotokoll.
+
 ## 4. Löschung und Aufbewahrung
 
-In 0.1.0 noch nicht umgesetzt: Das Löschkonzept (§9: Löschung der Vorsorgekartei nach Beschäftigungsende, Prüfung nachgehender Vorsorge, Auszug für Beschäftigte) ist für eine spätere Phase geplant (`ENTWICKLUNGSPLAN.md`) und hängt von Entscheidungen des Auftraggebers ab (`OFFENE_ENTSCHEIDUNGEN.md`, OE-05). Beschäftigtendaten werden derzeit nicht automatisch gelöscht.
+Seit 0.5.0 umgesetzt (Pflichtenheft §9), siehe `DATENSCHUTZ.md` §4: Fristen je Kategorie mit Freigabe im Vier-Augen-Prinzip, Löschprüfung und manuelle Löschung der Vorsorgekartei, tägliche Löschung der übrigen Kategorien, Löschprotokoll ohne Personenbezug, Löschjournal für Rücksicherungen. Die Fristen selbst sind Vorschläge, bis der Auftraggeber sie freigibt (OE-05).

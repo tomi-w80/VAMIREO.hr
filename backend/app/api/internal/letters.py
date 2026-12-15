@@ -232,7 +232,8 @@ def _detail(db: Session, letter: Letter) -> LetterOut:
         mail_status=mail_status,
         handover_note=letter.handover_note,
         cancel_reason=letter.cancel_reason,
-        has_pdf=letter.pdf_sha256 is not None,
+        has_pdf=letter.pdf_sha256 is not None and letter.content_removed_at is None,
+        content_removed_at=letter.content_removed_at,
         qr=qr_out,
     )
 
@@ -429,6 +430,8 @@ def letter_pdf(
     """Eingefrorenes PDF eines freigegebenen Schreibens (A11). Der Abruf wird protokolliert."""
     letter = get_letter(db, principal, "letter.manage", letter_id)
     data = db.execute(select(Letter.pdf_data).where(Letter.id == letter.id)).scalar()
+    if not data and letter.content_removed_at is not None:
+        raise not_found("Der Inhalt dieses Schreibens wurde nach Ablauf der Aufbewahrungsfrist gelöscht.")
     if not data:
         raise not_found("Für dieses Schreiben gibt es noch kein freigegebenes PDF.")
     audit.record(db, "letter.pdf_opened", principal.actor, object_type="letter", object_id=letter.id)
@@ -446,6 +449,11 @@ def print_letters(
     for lid in dict.fromkeys(body.letter_ids):
         letter = get_letter(db, principal, "letter.manage", lid)
         data = db.execute(select(Letter.pdf_data).where(Letter.id == letter.id)).scalar()
+        if not data and letter.content_removed_at is not None:
+            raise conflict(
+                f"Der Inhalt des Schreibens {letter.reference} wurde nach Ablauf der Aufbewahrungsfrist gelöscht.",
+                code="letter_content_removed",
+            )
         if not data:
             raise conflict(f"Das Schreiben {letter.reference} ist noch nicht freigegeben.", code="letter_not_released")
         for page in PdfReader(io.BytesIO(data)).pages:

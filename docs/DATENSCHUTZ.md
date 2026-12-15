@@ -27,7 +27,7 @@ Organisatorische Vorsorgekartei des Arbeitgebers nach § 3 Abs. 4 ArbMedVV: ob, 
 
 Die Schnittstelle lehnt Eingaben mit zusätzlichen, nicht vorgesehenen Feldern ab (z. B. „befund“, „grund“).
 
-## 3. Schutzmaßnahmen (umgesetzt bis 0.4.0)
+## 3. Schutzmaßnahmen (umgesetzt bis 0.5.0)
 
 - Rollen- und objektbezogene Rechte nach dem Minimalprinzip; Administration ohne Zugriff auf Vorsorgedaten; Bereichsleitungen nur mit Handlungsstatus bei Pflichtvorsorge; Betriebsärzte nur für Fälle des eigenen Dienstes und bis zum Ende der Beauftragung (`ROLLEN_RECHTE.md`).
 - Vergabe von Rechten mit Zugriff auf Vorsorgedaten nur mit Begründung; jede Vergabe und jeder Entzug im Audit-Protokoll.
@@ -45,10 +45,36 @@ Die Schnittstelle lehnt Eingaben mit zusätzlichen, nicht vorgesehenen Feldern a
 - **Jahresplanung (ab 0.4.0):** Der Plan enthält keine Personen. Die Auswertung (Fälligkeit, Abdeckung, Durchführung, Lücken) gibt nur Anzahlen je Monat, Dienst, Standort und Maßnahme aus und ist nur mit dem Recht „Aggregierte Planungsübersicht“ abrufbar; die Bereichsleitung und der Datenschutz haben es in den Standardrollen nicht. Vorschläge der Bereichsleitung sind auf den eigenen Bereich begrenzt; sie sieht nur ihre eigenen Vorschläge. Abstimmungen, Rückmeldungen und Vorschläge sind als organisatorisch gekennzeichnet; die Oberfläche weist auf das Verbot medizinischer Inhalte hin.
 - **Bescheinigungen:** Abruf nur durch die Personalabteilung, jeder Abruf protokolliert; der hochladende Betriebsarzt kann die Datei danach nicht mehr abrufen. Fotos werden neu kodiert, Metadaten (EXIF, z. B. Ort und Gerät) entfallen. Fehlabgelegte Befunde werden über „Als Fehlablage entfernen“ sofort inhaltlich gelöscht (§9).
 
-## 4. Noch offen (spätere Phasen)
+- **Berichte und Exporte (ab 0.5.0):** Berichte zeigen nur den eigenen Geltungsbereich. Personenbezogene Berichte erfordern ein eigenes Recht; die Angebotsübersicht, die Jahresvorschau, die Bereichsübersicht und der Jahresplan enthalten nur Anzahlen bzw. organisatorische Angaben. Rückmeldungen zu Angeboten (Teilnahme, Ablehnung) erscheinen in keinem Bericht. Jeder Download (CSV, XLSX, PDF) wird mit Format, Filtern und Zeilenzahl protokolliert, ohne Inhalte. Exportdateien werden nicht auf dem Server gespeichert; Tabellenzellen werden gegen Formel-Ausführung in Tabellenprogrammen geschützt. PDF-Exporte mit Personenbezug tragen den Hinweis „Vertraulich“.
+- **Auszug und Behördenexport:** Der Auszug für die beschäftigte Person enthält Anlässe, Durchführungen (ohne Befunde) und Angebote einschließlich ihrer eigenen Rückmeldungen; der Export für eine Behörde nur mit Angabe von Behörde und Aktenzeichen und ohne Rückmeldungen. Gespeichert wird nur ein Nachweis (Art, Zweck, Person, Zeitpunkt, SHA-256-Prüfsumme), nicht die Datei.
 
-- Lösch- und Aufbewahrungskonzept, Auszug der Vorsorgekartei beim Ausscheiden, Export für Behörden (Phase 5, OE-05).
-- Anlassbezogenes, protokolliertes Lesen für die Rolle Datenschutz (Phase 5).
-- Aufbewahrungsdauer der Schreiben, Versandnachweise und hochgeladenen Bescheinigungen (OE-05).
+## 4. Lösch- und Aufbewahrungskonzept (ab 0.5.0)
+
+| Kategorie | Vorschlag (Entwurf, OE-05) | Beginn | Löschung |
+|---|---|---|---|
+| Vorsorgekartei (Stammdaten, Anlässe, Quittierungen, Angebote, Bescheinigungen, Schreiben einer Person) | 3 Monate | Beschäftigungsende | nach Löschprüfung durch die Personalabteilung, nie automatisch |
+| Inhalt von Schreiben (PDF, E-Mail-Text und -Anhang) | 36 Monate | Versand, Übergabe oder Storno | täglich automatisch; der Versandnachweis bleibt |
+| Schreiben und Versandnachweise | 60 Monate | Versand, Übergabe oder Storno | täglich automatisch; der Angebotsnachweis in der Kartei bleibt |
+| Dateien von Bescheinigungen | 0 = mit der Kartei | Hochladen | mit der Kartei bzw. nach eigener Frist täglich |
+| Protokolle des CSV-Imports | 3 Monate | Import | täglich automatisch |
+
+- **Wirksamkeit:** Fristen sind nach der Installation Entwürfe und werden **nicht** angewendet. Erst die Freigabe durch eine zweite Person (Rolle Datenschutz) macht sie wirksam; jede Änderung setzt die Frist wieder auf Entwurf.
+- **Löschprüfung (§9):** Vor der Löschung der Kartei prüft das System: Beschäftigung beendet, Frist freigegeben und abgelaufen, Auszug übergeben oder Verzicht dokumentiert, keine offene nachgehende Vorsorge, keine Löschsperre, keine offenen Schreiben, keine künftigen Termine. Die Personalabteilung löscht nach Bestätigung mit der Personalnummer – das System entscheidet nicht selbst.
+- **Löschsperre:** für abweichende Aufbewahrungspflichten (z. B. laufendes Verfahren) mit Grund und Prüfdatum, ohne medizinische Angaben.
+- **Löschprotokoll:** Zeitpunkt, Kategorie, Regel, Anzahl gelöschter Datensätze und interne Kennung – ohne Namen und Personalnummer. Lesbar für Personalabteilung und Datenschutz, nicht für die Administration.
+- **Datensicherungen:** Nach einer Rücksicherung wiederholt `hr-cli reapply-deletions` alle Löschungen aus dem Löschjournal; das Journal liegt in einem eigenen Volume außerhalb der Datenbanksicherung (`ADMINISTRATION.md`).
+- **Audit-Protokoll:** Einträge enthalten nur Kennungen und bleiben nach der Löschung bestehen (Nachweis der Löschung); Bereinigung nach der Frist unter sys → Einstellungen.
+
+## 5. Betroffenenrechte und Prüfeinsicht
+
+- **Auskunft und Auszug:** Der Auszug der Vorsorgekartei (PDF) dient auch der Auskunft nach Art. 15 DSGVO; ergänzend liefert das Audit-Protokoll die Empfänger (Versand) und Zugriffe.
+- **Berichtigung:** über die Fachdienste (Berichtigung als neuer Eintrag, alte Angabe sichtbar).
+- **Löschung:** über die Löschprüfung nach Fristablauf; vorher nur, wenn keine Aufbewahrungspflicht entgegensteht (Entscheidung des Verantwortlichen, OE-05).
+- **Prüfeinsicht des Datenschutzes:** Die Rolle Datenschutz liest keine Fälle, sondern nimmt Einsicht in die Kartei einer einzelnen Person über die exakte Personalnummer und einen Anlass (mindestens 5 Zeichen, optional Aktenzeichen). Jede Einsicht wird protokolliert; das Einsichtsprotokoll zeigt keine Namen und ist für die Personalabteilung sichtbar.
+
+## 6. Noch offen
+
+- Konkrete Aufbewahrungsfristen und deren Freigabe (OE-05); Mindestgröße für Zählwerte in Berichten ohne Personenbezug (OE-23).
+- Inhalt des Auszugs und Umfang des Behördenexports (OE-25).
 - Nutzung privater Geräte durch externe Betriebsärzte für die mobile Quittierung (OE-14).
 - Kleine Zählwerte in aggregierten Auswertungen (z. B. „1“ in einem Monat und Standort) können in kleinen Einheiten Rückschlüsse auf Personen zulassen. Eine Mindestgröße für die Anzeige ist nicht umgesetzt (OE-23).

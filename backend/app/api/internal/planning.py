@@ -8,10 +8,12 @@ mit Geltungsbereich); Personen ohne Bearbeitungs- oder Abstimmungsrecht sehen nu
 import uuid
 from typing import Any
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
+from fastapi.responses import Response
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.api.internal.reports import download
 from app.authn.deps import require_any_system, require_object_permission, require_system
 from app.authz.principal import Principal
 from app.core.errors import conflict, forbidden, not_found
@@ -54,6 +56,7 @@ from app.schemas.planning import (
     ReviewOut,
     SplitIn,
 )
+from app.services import audit, plan_export, tabular
 from app.services import planning as svc
 
 router = APIRouter(prefix="/plans", tags=["Jahresplanung"])
@@ -64,6 +67,7 @@ _review = require_any_system("plan.manage", "plan.review_physician", "plan.revie
 _propose = require_object_permission(svc.PROPOSE_PERMISSION)
 _analysis = require_system("plan.read", "planning.aggregate")
 _appointment = require_system("plan.manage", "appointment.manage")
+_export = require_system("plan.read", "plan.export")
 
 
 def _names(db: Session, model: Any, ids: set) -> dict[Any, Any]:
@@ -146,6 +150,8 @@ def _can(principal: Principal) -> PlanCan:
         review_safety=principal.has_system("plan.review_safety"),
         analysis=principal.has_system("planning.aggregate"),
         appointments=principal.has_system("appointment.manage"),
+        export=principal.has_system("plan.export"),
+        export_current=principal.has_system("plan.export") and principal.has_system("plan.manage"),
     )
 
 
@@ -308,6 +314,36 @@ def create_plan(body: PlanIn, principal: Principal = Depends(_manage), db: Sessi
     plan = svc.create_plan(db, principal.actor, body.year, body.title)
     db.commit()
     return _plan_out(db, principal, plan)
+
+
+@router.get("/{plan_id}/export", response_model=None)
+def export_plan(
+    plan_id: uuid.UUID,
+    format: str = Query("pdf", pattern="^(pdf|csv|xlsx)$"),  # noqa: A002
+    stand: str = Query("freigegeben", pattern="^(freigegeben|aktuell)$"),
+    principal: Principal = Depends(_export),
+    db: Session = Depends(get_db),
+) -> Response:
+    """Jahresplan exportieren (A28). Ohne Bearbeitungsrecht nur der zuletzt freigegebene Stand."""
+    plan = svc.get_plan(db, plan_id)
+    if stand == "aktuell" and not principal.has_system("plan.manage"):
+        raise forbidden("Der aktuelle Bearbeitungsstand kann nur von der Personalabteilung exportiert werden.")
+    doc = plan_export.document(db, principal, plan, stand)
+    content = tabular.render(doc, format)
+    audit.record(
+        db,
+        "plan.exported",
+        principal.actor,
+        object_type="annual_plan",
+        object_id=plan.id,
+        details={
+            "format": format,
+            "stand": stand,
+            "revision": plan.released_revision if stand == "freigegeben" else plan.revision,
+        },
+    )
+    db.commit()
+    return download(content, format, f"Jahresplan-{plan.year}")
 
 
 @router.get("/{plan_id}", response_model=PlanOut)

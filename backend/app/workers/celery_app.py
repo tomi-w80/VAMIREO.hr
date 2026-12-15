@@ -39,6 +39,8 @@ celery_app.conf.update(
         "cases-recompute": {"task": "hr.cases_recompute", "schedule": crontab(hour=2, minute=17)},
         "reminders-daily": {"task": "hr.reminders_daily", "schedule": crontab(hour=6, minute=43)},
         "notifications-purge": {"task": "hr.notifications_purge", "schedule": crontab(hour=3, minute=7)},
+        # Löschkonzept (Phase 5): nur Kategorien mit freigegebener Frist
+        "retention-daily": {"task": "hr.retention_daily", "schedule": crontab(hour=3, minute=37)},
     },
 )
 

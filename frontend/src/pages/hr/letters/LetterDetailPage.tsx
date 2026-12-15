@@ -189,6 +189,13 @@ export function LetterDetailPage() {
               )
             )}
           </div>
+          {l.content_removed_at && (
+            <p className="muted small">
+              Der Inhalt dieses Schreibens wurde am {formatDateTime(l.content_removed_at)} nach Ablauf der
+              Aufbewahrungsfrist gelöscht. Der Versandnachweis bleibt bis zum Ablauf seiner eigenen Frist
+              erhalten.
+            </p>
+          )}
         </section>
       </div>
       {(check.data?.subject || l.email_subject) && l.channel === "email" && (

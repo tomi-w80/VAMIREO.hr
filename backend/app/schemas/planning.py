@@ -213,6 +213,8 @@ class PlanCan(BaseModel):
     review_safety: bool
     analysis: bool
     appointments: bool
+    export: bool
+    export_current: bool
 
 
 class PlanOut(BaseModel):

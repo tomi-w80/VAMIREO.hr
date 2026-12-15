@@ -304,6 +304,8 @@ def release(db: Session, principal: Principal, plan: AnnualPlan) -> None:
     plan.frozen_revision = plan.revision
     plan.released_at = utcnow()
     plan.released_by = principal.user.id
+    # Stand der Freigabe festhalten: Grundlage des Exports für Rollen ohne Bearbeitungsrecht (A28)
+    plan.released_snapshot = [{"id": str(i.id), **snapshot(i)} for i in _active_items(db, plan)]
     _record(db, principal.actor, plan, "freigegeben", f"Stand {plan.revision} freigegeben", new_revision=False)
 
 

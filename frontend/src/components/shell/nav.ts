@@ -3,7 +3,8 @@ import type { IconName } from "./Icon";
 export interface NavItem {
   to: string;
   label: string;
-  perm?: string;
+  /** Erforderliches Recht; bei einer Liste genügt eines davon. */
+  perm?: string | string[];
   /** Pfade, bei denen der Eintrag zusätzlich als aktiv gilt (z. B. Detailseiten). */
   match?: (path: string) => boolean;
 }
@@ -17,6 +18,10 @@ export interface NavLeaf extends NavItem {
   icon: IconName;
 }
 export type NavEntry = NavLeaf | NavGroup;
+
+/** Rechte einer Liste: eines genügt. */
+export const REPORT_PERMS = ["report.read", "report.area", "appointment.read", "planning.aggregate"];
+export const RETENTION_PERMS = ["retention.manage", "retention.release", "privacy.inspect"];
 
 export const isGroup = (e: NavEntry): e is NavGroup => "items" in e;
 
@@ -102,6 +107,22 @@ export const WORK_NAV: NavEntry[] = [
       { to: "/planung", label: "Jahresvorschau", perm: "planning.aggregate" },
     ],
   },
+  {
+    id: "datenschutz",
+    label: "Auswertung und Datenschutz",
+    icon: "shield",
+    items: [
+      { to: "/auswertungen", label: "Auswertungen", perm: REPORT_PERMS },
+      {
+        to: "/loeschpruefung",
+        label: "Löschprüfung",
+        perm: "deletion.execute",
+        match: (p) => p.startsWith("/loeschpruefung/"),
+      },
+      { to: "/aufbewahrung", label: "Aufbewahrung und Löschung", perm: RETENTION_PERMS },
+      { to: "/pruefeinsicht", label: "Prüfeinsicht", perm: RETENTION_PERMS },
+    ],
+  },
 ];
 
 /** Systembereich „sys“: Verwaltung und Konfiguration (keine fachlichen Rechte, CLAUDE.md Regel 5). */
@@ -170,10 +191,15 @@ SYS_NAV.push(INFO_NAV);
 /** Verwaltungseinträge des Systembereichs als flache Liste (Startseite; ohne die Info-Gruppe). */
 export const ADMIN_NAV: NavItem[] = SYS_NAV.filter((g) => g !== INFO_NAV).flatMap((g) => g.items);
 
+export function allowed(perm: string | string[] | undefined, can: (perm: string) => boolean): boolean {
+  if (!perm) return true;
+  return Array.isArray(perm) ? perm.some(can) : can(perm);
+}
+
 export function visibleEntries(entries: NavEntry[], can: (perm: string) => boolean): NavEntry[] {
   return entries
-    .map((e) => (isGroup(e) ? { ...e, items: e.items.filter((i) => !i.perm || can(i.perm)) } : e))
-    .filter((e) => (isGroup(e) ? e.items.length > 0 : !e.perm || can(e.perm)));
+    .map((e) => (isGroup(e) ? { ...e, items: e.items.filter((i) => allowed(i.perm, can)) } : e))
+    .filter((e) => (isGroup(e) ? e.items.length > 0 : allowed(e.perm, can)));
 }
 
 /** `path` enthält ggf. die Suchparameter; Einträge mit Parametern gelten nur bei genau diesen. */

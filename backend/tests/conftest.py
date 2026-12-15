@@ -14,6 +14,7 @@ Alle Personen- und Beschäftigtendaten in den Tests sind frei erfunden.
 import base64
 import os
 import secrets
+import tempfile
 import uuid
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -44,6 +45,8 @@ os.environ.update(
         "HR_CLAMAV_HOST": os.environ.get("HR_TEST_CLAMAV_HOST", "127.0.0.1"),
         "HR_CLAMAV_PORT": os.environ.get("HR_TEST_CLAMAV_PORT", "3310"),
         "HR_CLAMAV_TIMEOUT": "30",
+        # Löschjournal in ein temporäres Verzeichnis je Testlauf
+        "HR_DELETION_JOURNAL_DIR": os.path.join(tempfile.gettempdir(), f"hr-journal-{os.getpid()}"),
     }
 )
 
