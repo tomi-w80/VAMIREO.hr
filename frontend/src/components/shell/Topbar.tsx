@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { lazy, Suspense } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "../../api/client";
 import { useAction } from "../../api/hooks";
@@ -84,6 +85,9 @@ function Notifications() {
     </Disclosure>
   );
 }
+
+// Hilfe im Kontext (TA-H07) wird nachgeladen, damit die Zuordnungstabelle das Hauptbundle nicht vergrößert.
+const ContextHelp = lazy(() => import("./ContextHelp"));
 
 function UserMenu() {
   const { me, logout } = useAuth();
@@ -172,6 +176,9 @@ export function Topbar({ navOpen, onToggleNav }: { navOpen: boolean; onToggleNav
       </Link>
       <div className="topbar-org">{me?.workspace?.organization_name}</div>
       <div className="topbar-actions">
+        <Suspense fallback={null}>
+          <ContextHelp />
+        </Suspense>
         <Notifications />
         <Link
           to="/konto"

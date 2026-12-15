@@ -5,6 +5,17 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [Unveröffentlicht]
 
+## [0.6.2] – 2026-12-15
+
+### Hinzugefügt
+
+- **Hilfe zur Seite:** Das „?“ in der Kopfzeile öffnet das Handbuch am Abschnitt, der die aktuelle Seite beschreibt (TA-H07). Ein automatischer Test stellt sicher, dass jede Seite einen Verweis hat und alle Verweise auf vorhandene Abschnitte zeigen.
+
+### Geändert
+
+- **Administrationshandbuch nur mit Sys-Rechten** (TA-H09): Konten ohne Recht im Verwaltungsbereich „sys“ sehen nur das Benutzerhandbuch; Reiter, Suchtreffer und Hilfe-Verweise des Administrationshandbuchs entfallen für sie.
+- Audit-Protokoll und Systeminformationen werden erst beim Aufruf geladen; die Oberfläche startet dadurch etwas schneller.
+
 ## [0.6.1] – 2026-12-15
 
 ### Geändert

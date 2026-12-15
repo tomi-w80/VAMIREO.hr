@@ -166,9 +166,9 @@
 | TA-SI01, TA-SI02 | getestet | `test_system_info_shows_version_without_secrets`, `info.test.ts` |
 | TA-C01–C03 | getestet | `info.test.ts`, `test_changelog_sections_and_plain_text` |
 | TA-H01–H06 | getestet | E2E Handbuchsuche, Sprung, Druckansicht |
-| TA-H07 | offen | SOLL: Hilfe-Verweise je Seite fehlen noch |
+| TA-H07 | getestet | 0.6.2: „?“ in der Kopfzeile führt zum Handbuchabschnitt der Seite; Zuordnung `frontend/src/pages/info/help.ts`; `help.test.ts` prüft, dass alle Verweise auf existierende Abschnitte zeigen und jede Route einen Verweis hat; Browser-Tests `vorsorge.spec.ts`, `sys-grundausstattung.spec.ts` |
 | TA-H08 | offen | SOLL: keine Bildschirmfotos im Handbuch |
-| TA-H09 | offen | SOLL: Administrationshandbuch ist für alle Angemeldeten sichtbar |
+| TA-H09 | getestet | 0.6.2: Reiter, Suche, Direktaufruf und Hilfe-Verweise des Administrationshandbuchs nur mit Sys-Rechten (`hasSysRights`); `help.test.ts`, Browser-Test als Betriebsarzt in `vorsorge.spec.ts` |
 
 ### 3.9 App (TA-W)
 

@@ -208,3 +208,11 @@ export function isActive(item: NavItem, path: string): boolean {
   if (item.to.includes("?")) return path === item.to;
   return pathname === item.to || (item.match?.(pathname) ?? false);
 }
+
+/**
+ * Sys-Rechte: mindestens ein Recht eines Verwaltungseintrags im Systembereich.
+ * Nur damit ist das Administrationshandbuch sichtbar (TA-H09).
+ */
+export function hasSysRights(can: (perm: string) => boolean): boolean {
+  return ADMIN_NAV.some((item) => allowed(item.perm, can));
+}

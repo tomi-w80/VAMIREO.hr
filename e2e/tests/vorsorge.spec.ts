@@ -287,6 +287,29 @@ test("Vorsorgeablauf: Person, Profil, Veranlassung, ärztliche Quittierung (A04,
     ),
   ).toBe(403);
 
+  // --- Hilfe im Kontext (TA-H07): „?“ führt zum Abschnitt der aktuellen Seite
+  await dr.page.goto("/app/betriebsarzt");
+  await dr.page
+    .getByRole("link", { name: "Hilfe zu dieser Seite: 7. Betriebsarzt" })
+    .click();
+  await expect(dr.page).toHaveURL(/\/admin\/handbuch#7-betriebsarzt$/);
+  await expect(
+    dr.page.getByRole("heading", { name: "7. Betriebsarzt", level: 2 }),
+  ).toBeInViewport();
+  // Administrationshandbuch nur mit Sys-Rechten (TA-H09): kein Reiter, keine Treffer, kein Direktaufruf
+  await expect(
+    dr.page.getByRole("link", { name: "Administrationshandbuch" }),
+  ).toHaveCount(0);
+  await dr.page
+    .getByRole("searchbox", { name: "Im Handbuch suchen" })
+    .fill("Windows-Anmeldung keytab");
+  await expect(dr.page.getByText("Keine Treffer.")).toBeVisible();
+  await dr.page.goto("/app/admin/handbuch/administration");
+  await expect(
+    dr.page.getByRole("heading", { name: "Benutzerhandbuch", level: 1 }),
+  ).toBeVisible();
+  await axe(dr.page, "Handbuch ohne Sys-Rechte");
+
   // --- Personalabteilung sieht Quittierung und getrennten Bescheinigungsstatus
   await hr.page.goto(caseUrl);
   await expect(durchfuehrung.getByText(/Betriebsarzt/).first()).toBeVisible();

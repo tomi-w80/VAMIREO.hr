@@ -3,7 +3,7 @@
 name: ${COMPOSE_PROJECT_NAME:-vamireo-hr}
 
 x-backend: &backend
-  image: ${HR_IMAGE_BACKEND:-vamireo-hr-backend:${HR_VERSION:-0.6.1}}
+  image: ${HR_IMAGE_BACKEND:-vamireo-hr-backend:${HR_VERSION:-0.6.2}}
   build: { context: ., dockerfile: backend/Dockerfile }
   restart: unless-stopped
   environment: &backend-env
@@ -36,7 +36,7 @@ x-backend: &backend
 
 services:
   proxy:
-    image: ${HR_IMAGE_PROXY:-vamireo-hr-proxy:${HR_VERSION:-0.6.1}}
+    image: ${HR_IMAGE_PROXY:-vamireo-hr-proxy:${HR_VERSION:-0.6.2}}
     build: { context: ., dockerfile: frontend/Dockerfile }
     restart: unless-stopped
     environment:

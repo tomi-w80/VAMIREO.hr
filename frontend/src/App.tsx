@@ -7,12 +7,10 @@ import { Loading } from "./components/ui";
 import { AccountPage } from "./pages/AccountPage";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage, MfaSetupPage, MfaVerifyPage, PasswordChangePage } from "./pages/LoginPage";
-import { AuditPage } from "./pages/admin/AuditPage";
 import { LdapPage } from "./pages/admin/LdapPage";
 import { OrgPage } from "./pages/admin/OrgPage";
 import { RolesPage } from "./pages/admin/RolesPage";
 import { SettingsPage } from "./pages/admin/SettingsPage";
-import { SystemPage } from "./pages/admin/SystemPage";
 import { UserDetailPage } from "./pages/admin/UserDetailPage";
 import { UsersPage } from "./pages/admin/UsersPage";
 import { SmtpPage } from "./pages/admin/SmtpPage";
@@ -32,6 +30,8 @@ import { LocationsPage, ProvidersPage } from "./pages/hr/catalog/ProvidersPage";
 // Software-Info und Handbuch enthalten umfangreiche Texte und werden erst bei Bedarf geladen.
 const SoftwareInfoPage = lazy(() => import("./pages/info/SoftwareInfoPage"));
 const HandbookPage = lazy(() => import("./pages/info/HandbookPage"));
+const AuditPage = lazy(() => import("./pages/admin/AuditPage").then((m) => ({ default: m.AuditPage })));
+const SystemPage = lazy(() => import("./pages/admin/SystemPage").then((m) => ({ default: m.SystemPage })));
 // Jahresplanung (Phase 4) als eigenes Bundle
 const AnnualPlansPage = lazy(() =>
   import("./pages/hr/plan/AnnualPlansPage").then((m) => ({ default: m.AnnualPlansPage })),
@@ -179,7 +179,9 @@ export function App() {
           path="admin/protokoll"
           element={
             <Guard perm="audit.read">
-              <AuditPage />
+              <Suspense fallback={<Loading />}>
+                <AuditPage />
+              </Suspense>
             </Guard>
           }
         />
@@ -187,7 +189,9 @@ export function App() {
           path="admin/system"
           element={
             <Guard perm="system.info.read">
-              <SystemPage />
+              <Suspense fallback={<Loading />}>
+                <SystemPage />
+              </Suspense>
             </Guard>
           }
         />
