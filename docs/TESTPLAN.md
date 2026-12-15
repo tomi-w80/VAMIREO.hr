@@ -135,6 +135,8 @@ Vor jedem neuen Lauf muss der Stack mit frischer Datenbank starten, weil der Adm
 | Löschjournal sichern und vereinigen (nichts wird entfernt), Kommandozeile | `test_backup.py::test_merge_journal_never_removes_entries`, `::test_cli_encrypt_decrypt_and_journal` |
 | Wiederherstellung mit Dauer (TA-B06): manipulierte Sicherung abgewiesen; Fall A Datenbankverlust mit erhaltenem Löschjournal – Löschung nach der Sicherung wird wiederholt; Fall B Totalverlust – Stand der Sicherung; Vergleich aller Tabellen (Zeilen und Inhalts-Prüfsumme), Audit-Kette, Bereitschaft | `scripts/check-restore.sh` (CI-Job `e2e`) |
 | Installation, Update, Deinstallation (TA-B05) | manuell in der Testumgebung, Ergebnis in `TESTREPORT.md` §2.3; in der Umgebung des Auftraggebers `ABNAHMEPROTOKOLL.md` B-01 bis B-09 |
+| Hilfe im Kontext (TA-H07): jeder Verweis zeigt auf einen existierenden Handbuchabschnitt, jede Route aus `App.tsx` hat einen Verweis | `help.test.ts`; E2E „?“ als Betriebsarzt (`vorsorge.spec.ts`) und als Administrator aus sys → LDAP (`sys-grundausstattung.spec.ts`) |
+| Administrationshandbuch nur mit Sys-Rechten (TA-H09): kein Reiter, keine Suchtreffer, Direktaufruf zeigt das Benutzerhandbuch | `help.test.ts` (`hasSysRights`); E2E als Betriebsarzt in `vorsorge.spec.ts` |
 
 ## 6. Ergänzende Fachtests
 

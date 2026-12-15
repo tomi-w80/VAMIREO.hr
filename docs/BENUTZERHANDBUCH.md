@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.5.0 (Phase 5) |
+| Version | 0.6.2 (Phase 6) |
 | Stand | 15.12.2026 |
 | Zielgruppe | Personalabteilung, Bereichsleitungen, Betriebsärztinnen und Betriebsärzte, interner Arbeitsschutz, Datenschutz |
 | Umfang | Anmeldung und Oberfläche, Vorsorgefälle mit Fristen und Arbeitslisten, Angebote und Veranlassungen, Quittierung durch Personalabteilung und Betriebsarzt, Beschäftigte und CSV-Import, Katalog, Status für Bereichsleitungen, Jahresvorschau, Jahresplanung mit Abstimmung und Freigabe, Termine, Textvorlagen, PDF-Briefpapier, Schreiben mit Einzel- und Serienversand, Papierübergabe, Rückläufer, Terminänderungen, QR-Code in Schreiben, mobile Quittierung (Scan, Referenzsuche, Terminliste), Upload der Vorsorgebescheinigung, Auswertungen und Exporte (CSV, XLSX, PDF), Export des Jahresplans, Auszug der Vorsorgekartei, Behördenexport, Aufbewahrungsfristen, Löschprüfung, Prüfeinsicht des Datenschutzes |
@@ -25,6 +25,7 @@ Die Oberfläche folgt dem Design der übrigen VAMIREO-Anwendungen.
 **Kopfzeile**
 
 - links das Logo (führt zur Übersicht), in der Mitte der Name des Unternehmens,
+- **Fragezeichen „?“:** Hilfe zur aktuellen Seite. Ein Klick öffnet das Handbuch an dem Abschnitt, der die Seite beschreibt; der Name des Abschnitts steht im Tooltip.
 - **Glocke:** Benachrichtigungen; eine rote Zahl zeigt ungelesene Einträge. Ein Klick öffnet die letzten Benachrichtigungen, z. B. die tägliche Erinnerung an anstehende Fristen, mit Link zur passenden Arbeitsliste. Benachrichtigungen enthalten keine Namen.
 - **Zahnrad:** Benutzereinstellungen (siehe 1.2),
 - **Profilbild und Name:** Benutzermenü mit Benutzereinstellungen, Wechsel zwischen hellem und dunklem Design und Abmelden.
@@ -52,8 +53,9 @@ Menüs der Kopfzeile schließen mit der Escape-Taste oder einem Klick daneben.
 Unter **sys → Info**, für alle angemeldeten Personen:
 
 - **Software-Info:** installierte Version, aktueller Entwicklungsstand und was sich in jeder Version geändert hat (neueste Version aufgeklappt).
-- **Handbuch:** dieses Benutzerhandbuch und das Administrationshandbuch, jeweils mit Inhaltsverzeichnis zum Springen. Das Handbuch passt immer zur installierten Version.
-  - **Suchen:** Das Feld „Im Handbuch suchen“ durchsucht beide Handbücher gleichzeitig. Mehrere Wörter müssen alle im selben Abschnitt vorkommen; Groß- und Kleinschreibung spielt keine Rolle. Die Trefferliste zeigt Abschnitt, Handbuch und einen Ausschnitt mit hervorgehobenem Suchwort; ein Klick springt zum Abschnitt, auch in das andere Handbuch.
+- **Handbuch:** dieses Benutzerhandbuch mit Inhaltsverzeichnis zum Springen. Das Handbuch passt immer zur installierten Version. Wer Rechte im Verwaltungsbereich „sys“ hat (z. B. Benutzer, Rollen oder Audit-Protokoll), sieht zusätzlich das Administrationshandbuch als zweiten Reiter.
+  - **Hilfe zur Seite:** Das „?“ in der Kopfzeile führt von jeder Seite direkt zum passenden Abschnitt.
+  - **Suchen:** Das Feld „Im Handbuch suchen“ durchsucht die Handbücher, die Sie sehen dürfen, gleichzeitig. Mehrere Wörter müssen alle im selben Abschnitt vorkommen; Groß- und Kleinschreibung spielt keine Rolle. Die Trefferliste zeigt Abschnitt, Handbuch und einen Ausschnitt mit hervorgehobenem Suchwort; ein Klick springt zum Abschnitt, gegebenenfalls auch in das Administrationshandbuch.
   - **Drucken:** Die Schaltfläche **Drucken** öffnet den Druckdialog des Browsers. Gedruckt wird nur der Text des gewählten Handbuchs, ohne Navigation, Suche und Inhaltsverzeichnis, mit der Versionsnummer oben. Über „Als PDF speichern“ im Druckdialog entsteht eine PDF-Datei.
 - **Update-Mitteilung per E-Mail:** Nach jedem Update erhalten Sie einmal eine E-Mail „VAMIREO.hr ‹Version›: Neuerungen“ mit denselben Änderungen wie in der Software-Info – sofern für Ihr Konto eine E-Mail-Adresse hinterlegt ist. Die Administration kann diese Mitteilungen abschalten.
 

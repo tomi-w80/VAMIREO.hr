@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.6.0 (Phase 6) |
+| Version | 0.6.2 (Phase 6) |
 | Stand | 15.12.2026 |
 | Umfang | Bereich sys: Benutzer, Rollen, Organisation, Verzeichnisdienst und Windows-Anmeldung, E-Mail-Versand, E-Mail-Vorlagen, Einstellungen, Audit-Protokoll, Systeminformationen, Info. Einrichtung der Fachrollen für Personalabteilung, Bereichsleitungen, Betriebsärzte und Arbeitsschutz. |
 
@@ -253,7 +253,9 @@ Optional lässt sich in der `.env` mit `HR_KERBEROS_SERVICE_PRINCIPAL=HTTP/hr.fi
 **sys → Info** (für alle angemeldeten Personen)
 
 - **Software-Info:** installierte Version, Projektstatus und die Änderungen je Version. Quelle sind `VERSION`, `docs/ENTWICKLUNGSPLAN.md` und `CHANGELOG.md` im Repository; die Inhalte werden beim Bau des Images übernommen und passen damit immer zur installierten Version.
-- **Handbuch:** Benutzerhandbuch und dieses Administrationshandbuch mit Inhaltsverzeichnis, ebenfalls beim Bau aus `docs/` übernommen. Verweise auf weitere Projektdateien erscheinen dort als Text. Mit **Suche** über beide Handbücher und **Druckansicht** (Schaltfläche „Drucken“, auch „Als PDF speichern“). Die Suche läuft vollständig im Browser; es werden keine Suchbegriffe an den Server gesendet oder protokolliert.
+- **Handbuch:** Benutzerhandbuch und dieses Administrationshandbuch mit Inhaltsverzeichnis, ebenfalls beim Bau aus `docs/` übernommen. Verweise auf weitere Projektdateien erscheinen dort als Text. Mit **Suche** über die sichtbaren Handbücher und **Druckansicht** (Schaltfläche „Drucken“, auch „Als PDF speichern“). Die Suche läuft vollständig im Browser; es werden keine Suchbegriffe an den Server gesendet oder protokolliert.
+- **Administrationshandbuch nur mit Sys-Rechten (TA-H09):** Reiter, Suchtreffer und Hilfe-Verweise des Administrationshandbuchs sehen nur Konten mit mindestens einem Recht des Verwaltungsbereichs: `system.users.manage`, `system.roles.manage`, `system.org.manage`, `system.ldap.manage`, `system.smtp.manage`, `config.templates.manage`, `system.settings.manage`, `audit.read` oder `system.info.read`. Andere Konten landen beim Aufruf von `/app/admin/handbuch/administration` im Benutzerhandbuch. Das ist eine Sichtbarkeitsregel der Oberfläche: Das Handbuch enthält keine Geheimnisse und ist Teil der ausgelieferten Anwendung und des Repositorys.
+- **Hilfe im Kontext (TA-H07):** Das „?“ in der Kopfzeile führt von jeder Seite zum passenden Handbuchabschnitt. Die Zuordnung steht in `frontend/src/pages/info/help.ts`; ein Test prüft bei jedem Bau, dass jede Seite einen Verweis hat und jeder Verweis auf eine vorhandene Überschrift zeigt. Wer eine Überschrift im Handbuch umbenennt, passt dort den Verweis an.
 - Die technische Seite **Systeminformationen** (Recht `system.info.read`) bleibt davon getrennt.
 
 

@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.6.1 (Phase 6) |
+| Version | 0.6.2 (Phase 6) |
 | Stand | 15.12.2026 |
 | Testplan | `TESTPLAN.md` |
 | Gesamtbewertung | Alle ausgeführten automatisierten Tests bestanden, ebenso Installation, Sicherung, Wiederherstellung (mit gemessener Dauer), Update und Deinstallation in einer Testumgebung. **Nicht produktionsbereit:** Die Abnahme in der Umgebung des Auftraggebers (`ABNAHMEPROTOKOLL.md`) fehlt, die Aufbewahrungsfristen sind nicht freigegeben (OE-05). |
@@ -30,14 +30,14 @@ Die Tests liefen am 15.12.2026 in einer Entwicklungsumgebung (Linux-Container), 
 |---|---|
 | Backend Lint (`ruff check`, `ruff format --check`) | bestanden |
 | Backend Typprüfung (`mypy app`, 119 Dateien) | bestanden |
-| Backend-Tests (pytest, `HR_TEST_REQUIRE_LDAP=1`, `HR_TEST_REQUIRE_CLAMAV=1`) | **224 bestanden**, 0 fehlgeschlagen, 0 übersprungen (1 Hinweis der Testbibliothek zu einer veralteten Schnittstelle, ohne Bezug zur Anwendung) |
+| Backend-Tests (pytest, `HR_TEST_REQUIRE_LDAP=1`, `HR_TEST_REQUIRE_CLAMAV=1`) | **224 bestanden**, 0 fehlgeschlagen, 0 übersprungen (vollständiger Lauf mit 0.6.1; 0.6.2 ändert nur die Versionsnummer im Backend, die 15 versionsabhängigen Tests liefen erneut und bestanden; 1 Hinweis der Testbibliothek zu einer veralteten Schnittstelle, ohne Bezug zur Anwendung) |
 | davon LDAP und Windows-Anmeldung gegen das Test-AD | 33 bestanden – **Simulation** |
 | davon SMTP gegen den Testserver | 13 bestanden (9 Grundausstattung, 4 Schreiben) – **Simulation** |
 | davon Virenprüfung gegen ClamAV | 4 Briefpapier-Tests und 5 Bescheinigungs-Tests bestanden (EICAR wird abgewiesen und nicht gespeichert; Scanner nicht erreichbar → Upload abgelehnt) |
 | Frontend Lint (ESLint, Prettier), Typprüfung (tsc), Build | bestanden |
-| Frontend-Tests (Vitest) | **20 bestanden** in 5 Dateien (inkl. 3 Kontrasttests der Navigationsfarbe, Sichtbarkeit der Menüpunkte je Recht, Erkennung von QR-Inhalten) |
-| End-to-End (Playwright, Chromium) | lokal **nicht erneut ausgeführt** (0.6.0 ändert die Oberfläche nicht); letzter lokaler Lauf 0.5.0: 13 bestanden; in der CI für 0.6.0 siehe §2.4 |
-| Barrierefreiheit (axe, WCAG 2.2 AA) | unverändert seit 0.5.0: 38 Seitenzustände hell, 10 dunkel ohne Befund |
+| Frontend-Tests (Vitest) | **24 bestanden** in 6 Dateien (inkl. 3 Kontrasttests der Navigationsfarbe, Sichtbarkeit der Menüpunkte je Recht, Erkennung von QR-Inhalten, 4 Tests zu Hilfe im Kontext und Sys-Rechten in `help.test.ts`) |
+| End-to-End (Playwright, Chromium) | **13 bestanden** (lokal mit 0.6.2, erweitert um TA-H07 und TA-H09) |
+| Barrierefreiheit (axe, WCAG 2.2 AA) | 39 Seitenzustände hell, 10 dunkel ohne Befund (neu: Handbuch ohne Sys-Rechte) |
 | Shellcheck der Betriebsskripte (`install`, `update`, `backup`, `restore`, `uninstall`, `check-restore`, `lib/common.sh`) | ohne Befund |
 | `npm audit --omit=dev --audit-level=high` | 0 Schwachstellen |
 | `pip-audit` | keine bekannten Schwachstellen |
@@ -83,8 +83,8 @@ Die Tests liefen am 15.12.2026 in einer Entwicklungsumgebung (Linux-Container), 
 | Kopfzeile: Benutzereinstellungen mit Profilbild, Designwechsel und Abmelden | bestanden |
 | App-Installation: Manifest (Themenfarbe Pflaume), Symbole, Service Worker und Offline-Seite | bestanden |
 | Windows-Anmeldung ohne Einrichtung nicht sichtbar und nicht erreichbar | bestanden |
-| Handbuch: Suche, Sprung zum Abschnitt, Druckansicht; Logo unter Organisation | bestanden |
-| Vorsorgeablauf: Person, Profil, Veranlassung, ärztliche Quittierung, Jahresvorschau ohne Personenbezug, dunkler Modus (A04, A16, A18, A22, A27) | bestanden |
+| Handbuch: „?“ aus sys → LDAP führt in das Administrationshandbuch, Suche, Sprung zum Abschnitt, Druckansicht; Logo unter Organisation | bestanden |
+| Vorsorgeablauf: Person, Profil, Veranlassung, ärztliche Quittierung, „?“ des Betriebsarztes zum Handbuchabschnitt, Administrationshandbuch für ihn ohne Reiter, Treffer und Direktaufruf, Jahresvorschau ohne Personenbezug, dunkler Modus (A04, A16, A18, A22, A27, TA-H07, TA-H09) | bestanden |
 | Schreiben: Textvorlage freigeben, Termin anlegen, Entwurf aus der Vorschlagsliste, Freigabe, Papierübergabe, eingefrorenes PDF abrufbar; Textvorlagen, Briefpapier, Termine und Schreiben im dunklen Modus (A07, A08, A11) | bestanden |
 | Mobile Quittierung im Smartphone-Format: QR-Status im Schreiben, Scan mit simulierter Kamera (Vorschau-Code wird erkannt und quittiert nicht), unbekannter Code ohne Offenlegung, Referenzsuche, Quittierung je Anlass, Foto der Bescheinigung hochladen, eigene Terminliste, Fallakte mit Herkunft und Bescheinigung, QR-Code sperren, Sperrhinweis, dunkler Modus (A18, A19, A29) | bestanden (Kamera: Simulation) |
 | Jahresplanung: Plan anlegen, Serie von drei monatlichen Praxistagen, Monatsansicht, Abstimmung beginnen, externe Abstimmung des Arbeitsschutzes erfassen, Zustimmung des Betriebsarztes mit eigenem Konto, Freigabe mit Bestätigung, Beteiligte, Stand und Änderungshistorie, dunkler Modus (A24) | bestanden |
@@ -128,6 +128,12 @@ Lauf 49491156432 (Commit `b0298cc`), alle Jobs bestanden: Browser-Tests 13 besta
 | A10, A12, A28 | bestanden (automatisiert, API und Browser) |
 
 ## 4. Während der Phase gefundene und behobene Mängel
+
+### 0.6.2 (TA-H07, TA-H09)
+
+| Mangel | Behebung |
+|---|---|
+| Die Hilfe-Verweise in der Kopfzeile zogen den Markdown-Renderer in das Hauptbundle (669 kB statt unter 500 kB) | Ankerfunktion in eine eigene Datei ohne Abhängigkeiten; „?“ wird nachgeladen; Audit-Protokoll und Systeminformationen werden erst beim Aufruf geladen (Hauptbundle 495 kB) |
 
 ### Phase 6 (0.6.0)
 

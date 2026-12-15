@@ -1,5 +1,7 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import { Link, NavLink, useLocation, useParams } from "react-router-dom";
+import { useAuth } from "../../auth/AuthContext";
+import { hasSysRights } from "../../components/shell/nav";
 import { Icon } from "../../components/shell/Icon";
 import { APP_VERSION, DOCS } from "./docs";
 import { headings, Markdown } from "./Markdown";
@@ -26,6 +28,7 @@ function body(source: string): string {
 }
 
 const INDEX = Object.values(BOOKS).map((b) => ({ book: b, sections: sections(body(b.source)) }));
+const USER_INDEX = INDEX.filter(({ book }) => book === BOOKS[""]);
 const MAX_HITS = 30;
 
 function Marked({ text, query }: { text: string; query: string }) {
@@ -36,8 +39,8 @@ function Marked({ text, query }: { text: string; query: string }) {
   );
 }
 
-/** Suche über beide Handbücher; Treffer verlinken auf den Abschnitt. */
-function HandbookSearch() {
+/** Suche über die sichtbaren Handbücher; Treffer verlinken auf den Abschnitt. */
+function HandbookSearch({ withAdmin }: { withAdmin: boolean }) {
   const [query, setQuery] = useState("");
   const inputId = useId();
   const q = query.trim();
@@ -45,8 +48,10 @@ function HandbookSearch() {
     () =>
       q.length < 2
         ? []
-        : INDEX.flatMap(({ book, sections: s }) => search(s, q).map((hit) => ({ book, hit }))),
-    [q],
+        : (withAdmin ? INDEX : USER_INDEX).flatMap(({ book, sections: s }) =>
+            search(s, q).map((hit) => ({ book, hit })),
+          ),
+    [q, withAdmin],
   );
   const total = results.length;
   return (
@@ -64,7 +69,9 @@ function HandbookSearch() {
       </form>
       <p className="small muted" aria-live="polite">
         {q.length === 0
-          ? "Durchsucht Benutzer- und Administrationshandbuch. Mehrere Wörter müssen alle vorkommen."
+          ? withAdmin
+            ? "Durchsucht Benutzer- und Administrationshandbuch. Mehrere Wörter müssen alle vorkommen."
+            : "Durchsucht das Benutzerhandbuch. Mehrere Wörter müssen alle vorkommen."
           : q.length < 2
             ? "Bitte mindestens zwei Zeichen eingeben."
             : total === 0
@@ -96,7 +103,11 @@ function HandbookSearch() {
 export default function HandbookPage() {
   const { book = "" } = useParams();
   const { hash } = useLocation();
-  const current = BOOKS[book as keyof typeof BOOKS] ?? BOOKS[""];
+  const { can } = useAuth();
+  // Administrationshandbuch nur mit Sys-Rechten (TA-H09); sonst gilt das Benutzerhandbuch.
+  const withAdmin = hasSysRights(can);
+  const requested = BOOKS[book as keyof typeof BOOKS] ?? BOOKS[""];
+  const current = requested === BOOKS.administration && !withAdmin ? BOOKS[""] : requested;
   const text = body(current.source);
   const toc = headings(text);
 
@@ -125,13 +136,15 @@ export default function HandbookPage() {
       <p className="print-only small">
         VAMIREO.hr {APP_VERSION} – Stand des Handbuchs entspricht der installierten Version.
       </p>
-      <nav className="tabs no-print" aria-label="Handbücher">
-        <NavLink end to="/admin/handbuch">
-          Benutzerhandbuch
-        </NavLink>
-        <NavLink to="/admin/handbuch/administration">Administrationshandbuch</NavLink>
-      </nav>
-      <HandbookSearch />
+      {withAdmin && (
+        <nav className="tabs no-print" aria-label="Handbücher">
+          <NavLink end to="/admin/handbuch">
+            Benutzerhandbuch
+          </NavLink>
+          <NavLink to="/admin/handbuch/administration">Administrationshandbuch</NavLink>
+        </nav>
+      )}
+      <HandbookSearch withAdmin={withAdmin} />
       <div className="handbook">
         <nav className="card handbook-toc" aria-label="Inhalt">
           <h2>Inhalt</h2>

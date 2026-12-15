@@ -151,6 +151,23 @@ test("Handbuch: Suche über beide Handbücher, Sprung zum Abschnitt, Druckansich
 }) => {
   const problems = watchProblems(page);
   await adminLogin(page);
+  // Hilfe im Kontext (TA-H07): aus sys → LDAP in das Administrationshandbuch
+  await page.goto("/app/admin/ldap");
+  await page
+    .getByRole("link", {
+      name: "Hilfe zu dieser Seite: 5. Verzeichnisdienst (LDAP/Active Directory)",
+    })
+    .click();
+  await expect(page).toHaveURL(
+    /\/admin\/handbuch\/administration#5-verzeichnisdienst-ldap-active-directory$/,
+  );
+  await expect(
+    page.getByRole("heading", {
+      name: "5. Verzeichnisdienst (LDAP/Active Directory)",
+      level: 2,
+    }),
+  ).toBeInViewport();
+
   await page.goto("/app/admin/handbuch");
   await expect(
     page.getByRole("heading", { name: "Benutzerhandbuch", level: 1 }),
