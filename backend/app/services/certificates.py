@@ -24,7 +24,7 @@ from sqlalchemy.orm import Session
 
 from app.authz.policy import PHYSICIAN_PERMISSION, can_case
 from app.authz.principal import Principal
-from app.core.errors import AppError, bad_request, conflict, forbidden
+from app.core.errors import bad_request, conflict, forbidden
 from app.core.time import berlin_today, utcnow
 from app.models import CareCase, Certificate, Completion
 from app.services import audit, clamav
@@ -120,29 +120,9 @@ def upload(
             "Das Datum der Bescheinigung muss zwischen Durchführung und heute liegen.", {"certificate_date": "Ungültig"}
         )
     # Erst Virenprüfung, dann Formatprüfung: verdächtige Dateien werden nicht geparst
-    try:
-        scan = clamav.scan_bytes(data)
-    except clamav.ScannerUnavailable:
-        raise AppError(
-            503,
-            "scanner_unavailable",
-            "Die Virenprüfung ist gerade nicht erreichbar. Bitte versuchen Sie es später erneut.",
-        ) from None
-    if not scan.clean:
-        audit.record(
-            db,
-            "certificate.rejected",
-            principal.actor,
-            object_type="completion",
-            object_id=comp.id,
-            details={"signature": scan.signature},
-        )
-        db.commit()
-        raise bad_request(
-            "In der Datei wurde Schadsoftware gefunden. Sie wurde nicht gespeichert.",
-            {"file": "Befund"},
-            code="infected",
-        )
+    clamav.ensure_clean(
+        db, principal.actor, data, action="certificate.rejected", object_type="completion", object_id=comp.id
+    )
     prepared = _prepare(data)
     cert = Certificate(
         id=uuid.uuid4(),

@@ -174,6 +174,7 @@ Vor jedem neuen Lauf muss der Stack mit frischer Datenbank starten, weil der Adm
 | Eigene Terminliste nur mit Terminen des eigenen Dienstes | `test_mobile.py::test_physician_appointment_list` |
 | Foto-Upload durch den Betriebsarzt: EXIF entfernt, Abruf nur durch HR, zweiter Upload abgewiesen | `test_mobile.py::test_physician_uploads_photo_exif_removed_hr_views` |
 | EICAR und ungültige Dateien werden abgewiesen und nicht gespeichert | `test_mobile.py::test_infected_and_invalid_files_rejected` (ClamAV) |
+| Logo und Profilbilder (TA-X02): Typ- und Größenprüfung, EICAR abgewiesen, nicht gespeichert und protokolliert, vorhandenes Profilbild bleibt; Scanner nicht erreichbar → 503, nichts gespeichert | `test_image_uploads.py` (ClamAV; Ausfalltest mit simuliertem Scanner) |
 | Fehlablage entfernen löscht den Inhalt; Status zurück auf ausstehend | `test_mobile.py::test_misfiled_certificate_removed_content_deleted` |
 | Vorschau-Code quittiert nie | `test_mobile.py::test_preview_pdf_contains_preview_code_only`, `qr.test.ts`, E2E `vorsorgemobil.spec.ts` (Kamera-Testbild) |
 | QR- und Bescheinigungs-Endpunkte prüfen das passende Objektrecht | `test_policy_coverage.py::test_qr_and_certificate_endpoints_are_scoped` |

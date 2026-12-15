@@ -56,7 +56,7 @@ Aus dem Abgleich mit den Technischen Anforderungen (Anforderungsmatrix §3) noch
 |---|---|---|
 | Versandprotokoll in der Oberfläche | TA-M06 | erledigt in 0.2.0 |
 | E-Mail je Benachrichtigungsart in den Benutzereinstellungen | TA-M08 | erledigt in 0.2.0 |
-| Virenprüfung (ClamAV) | TA-X02 | für Dokumente erledigt in 0.2.0, für Bescheinigungen in 0.3.0 (Ablage in der Datenbank, OE-07) |
+| Virenprüfung (ClamAV) | TA-X02 | für Dokumente erledigt in 0.2.0, für Bescheinigungen in 0.3.0 (Ablage in der Datenbank, OE-07), für Logo und Profilbilder in 0.6.3 |
 | Hilfe-Verweise je Seite, Administrationshandbuch nur mit Sys-Rechten | TA-H07, TA-H09 (SOLL) | erledigt in 0.6.2 |
 | Bildschirmfotos per Skript | TA-H08 (SOLL) | nach fachlicher Freigabe der Oberfläche |
 | Skripte für Update, Backup, Wiederherstellung, Deinstallation; Wiederherstellung getestet | TA-B05, TA-B06 | 6 |

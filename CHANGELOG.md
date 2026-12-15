@@ -5,6 +5,13 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [Unveröffentlicht]
 
+## [0.6.3] – 2026-12-15
+
+### Geändert
+
+- **Virenprüfung für alle Uploads** (TA-X02): Auch das Logo der Anwendung und Profilbilder werden jetzt vor dem Speichern mit ClamAV geprüft, wie schon Briefpapier und Vorsorgebescheinigungen. Bei Befund wird die Datei abgewiesen und im Audit-Protokoll vermerkt (`config.logo.rejected`, `user.avatar.rejected`); ein vorhandenes Logo oder Profilbild bleibt. Ist der Virenscanner nicht erreichbar, wird der Upload abgelehnt statt ungeprüft angenommen.
+- Die Virenprüfung aller Uploads läuft über eine gemeinsame Funktion, damit Verhalten und Meldungen überall gleich sind.
+
 ## [0.6.2] – 2026-12-15
 
 ### Hinzugefügt

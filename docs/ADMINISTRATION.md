@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.6.2 (Phase 6) |
+| Version | 0.6.3 (Phase 6) |
 | Stand | 15.12.2026 |
 | Umfang | Bereich sys: Benutzer, Rollen, Organisation, Verzeichnisdienst und Windows-Anmeldung, E-Mail-Versand, E-Mail-Vorlagen, Einstellungen, Audit-Protokoll, Systeminformationen, Info. Einrichtung der Fachrollen für Personalabteilung, Bereichsleitungen, Betriebsärzte und Arbeitsschutz. |
 
@@ -96,7 +96,7 @@ Für Rollen mit Zugriff auf Vorsorgedaten (Personalabteilung, Betriebsarzt) ist 
 
 - Baum aus Gesellschaften, Einrichtungen, Fachbereichen und Abteilungen (z. B. Kita, Verwaltung, Metall, Holz, Pflege, Küche). Zirkelbezüge werden abgewiesen. Beschäftigte werden diesen Einheiten zugeordnet; Bereichsleitungen erhalten ihre Rolle mit Geltungsbereich „Organisationseinheit“.
 - Mitglieder mit Funktion (verantwortlich, Stellvertretung, zuständig, Mitarbeiter) dienen der Übersicht; Rechte entstehen daraus nicht.
-- **Logo der Anwendung** (Recht `system.settings.manage`): erscheint oben links in der Kopfzeile. PNG, JPEG oder WebP; der Inhalt wird geprüft. **Entfernen** stellt das VAMIREO-Logo wieder her. Das VAMIREO.hr-Logo bleibt unabhängig davon in Software-Info, Handbuch und als App-Symbol sichtbar.
+- **Logo der Anwendung** (Recht `system.settings.manage`): erscheint oben links in der Kopfzeile. PNG, JPEG oder WebP bis 1 MB; Virenprüfung und Typprüfung nach Inhalt (13). **Entfernen** stellt das VAMIREO-Logo wieder her. Das VAMIREO.hr-Logo bleibt unabhängig davon in Software-Info, Handbuch und als App-Symbol sichtbar.
 - **Name und Anschrift des Unternehmens** (Recht `system.settings.manage`): Name, Kurzname, Straße, PLZ, Ort, Telefon, E-Mail und Website. Name, Straße, PLZ und Ort bilden die Rücksendeangabe über dem Anschriftfeld aller PDF-Schreiben. Fehlt die Anschrift, enthält die Rücksendeangabe nur den Namen.
 - Standorte (für Beschäftigte und Untersuchungsorte) pflegt die Personalabteilung unter **Katalog → Standorte**, nicht hier.
 
@@ -272,9 +272,9 @@ VAMIREO.hr informiert alle Mitarbeitenden per E-Mail, sobald eine neue Version l
 
 ## 13. Virenprüfung (ClamAV)
 
-Hochgeladenes PDF-Briefpapier und hochgeladene Vorsorgebescheinigungen (PDF, JPEG, PNG) werden vor dem Speichern vom Dienst `clamav` geprüft (TA-X02).
+Alle Uploads werden vor dem Speichern vom Dienst `clamav` geprüft (TA-X02): PDF-Briefpapier, Vorsorgebescheinigungen (PDF, JPEG, PNG), das Logo der Anwendung und Profilbilder. Die Virenprüfung läuft vor der Typprüfung, damit verdächtige Dateien gar nicht erst ausgewertet werden.
 
-- **Verhalten:** Wird ein Befund gefunden, wird der Upload abgewiesen („In der Datei wurde Schadsoftware gefunden“) und als `letterhead.rejected` bzw. `certificate.rejected` mit dem Namen der Signatur im Audit-Protokoll festgehalten; die Datei wird nicht gespeichert. Ist der Scanner nicht erreichbar, wird der Upload mit „Die Virenprüfung ist gerade nicht erreichbar“ abgelehnt; die Datei wird **nicht** ungeprüft angenommen.
+- **Verhalten:** Wird ein Befund gefunden, wird der Upload abgewiesen („In der Datei wurde Schadsoftware gefunden“) und als `letterhead.rejected`, `certificate.rejected`, `config.logo.rejected` bzw. `user.avatar.rejected` mit dem Namen der Signatur im Audit-Protokoll festgehalten. Die Datei wird verworfen, nicht gespeichert und auch nicht in eine Quarantäne-Ablage gelegt; ein vorhandenes Logo oder Profilbild bleibt unverändert. Ist der Scanner nicht erreichbar, wird der Upload mit „Die Virenprüfung ist gerade nicht erreichbar“ abgelehnt; die Datei wird **nicht** ungeprüft angenommen.
 - **Signaturen:** `freshclam` im Container aktualisiert die Signaturen über das Netz `clamav_update`, das als einziges dieses Dienstes ins Internet darf. Ohne Internetzugang `HR_CLAMAV_NO_FRESHCLAMD=true` setzen und Signaturen anders bereitstellen (`OFFENE_ENTSCHEIDUNGEN.md`).
 - **Start:** Der erste Start lädt die Signaturen und braucht einige Minuten. Bis dahin lehnt VAMIREO.hr Uploads ab; alle anderen Funktionen laufen weiter.
 - **Benachrichtigung bei Versandfehlern:** Wer Schreiben versendet, bekommt einen endgültig fehlgeschlagenen Versand als Benachrichtigung (Glocke) und auf Wunsch zusätzlich per E-Mail (Benutzereinstellungen).

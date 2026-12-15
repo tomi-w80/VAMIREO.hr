@@ -30,7 +30,7 @@ from app.schemas.auth import (
     WorkspaceOut,
 )
 from app.schemas.common import Message
-from app.services import audit, users
+from app.services import audit, clamav, users
 from app.services import auth as auth_service
 from app.services import kerberos as kerberos_service
 from app.services.settings import get_system_settings
@@ -268,6 +268,10 @@ async def upload_avatar(
     data = await file.read(_MAX_AVATAR + 1)
     if len(data) > _MAX_AVATAR:
         raise bad_request("Das Profilbild darf höchstens 1 MB groß sein.", {"file": "Zu groß"})
+    # Erst Virenprüfung (TA-X02), dann Typprüfung nach Inhalt
+    clamav.ensure_clean(
+        db, principal.actor, data, action="user.avatar.rejected", object_type="user", object_id=principal.user.id
+    )
     content_type = next((t for sig, t in _AVATAR_TYPES.items() if data.startswith(sig)), None)
     if content_type == "image/webp" and data[8:12] != b"WEBP":
         content_type = None

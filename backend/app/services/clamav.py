@@ -2,9 +2,17 @@
 
 import socket
 import struct
+import uuid
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
+from app.core.errors import AppError, bad_request
+
+if TYPE_CHECKING:
+    from app.services.audit import Actor
 
 _CHUNK = 64 * 1024
 
@@ -53,3 +61,38 @@ def ping() -> bool:
             return sock.recv(16).startswith(b"PONG")
     except OSError:
         return False
+
+
+def ensure_clean(
+    db: Session,
+    actor: "Actor",
+    data: bytes,
+    *,
+    action: str,
+    object_type: str,
+    object_id: uuid.UUID | str | None = None,
+) -> None:
+    """Prüft einen Upload vor jeder weiteren Verarbeitung (TA-X02), fail closed.
+
+    Scanner nicht erreichbar → 503, nichts wird gespeichert. Befund → Ablehnung; die Datei wird verworfen
+    (keine Quarantäne-Ablage im System), protokolliert wird nur die Signatur im Audit-Protokoll.
+    """
+    from app.services import audit  # spät importiert: audit nutzt keine Uploads, vermeidet Importzyklen
+
+    try:
+        scan = scan_bytes(data)
+    except ScannerUnavailable:
+        raise AppError(
+            503,
+            "scanner_unavailable",
+            "Die Virenprüfung ist gerade nicht erreichbar. Bitte versuchen Sie es später erneut.",
+        ) from None
+    if scan.clean:
+        return
+    audit.record(db, action, actor, object_type=object_type, object_id=object_id, details={"signature": scan.signature})
+    db.commit()
+    raise bad_request(
+        "In der Datei wurde Schadsoftware gefunden. Sie wurde nicht gespeichert.",
+        {"file": "Befund"},
+        code="infected",
+    )

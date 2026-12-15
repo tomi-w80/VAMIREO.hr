@@ -15,7 +15,7 @@ from app.db.session import get_db
 from app.models import BrandingAsset
 from app.schemas.admin import SystemSettingsIn, SystemSettingsOut
 from app.schemas.common import Message
-from app.services import audit, release_notes
+from app.services import audit, clamav, release_notes
 from app.services.settings import SystemSettings, get_system_settings, get_system_settings_version, save_system_settings
 from app.workers.trigger import RELEASE, trigger
 
@@ -85,6 +85,8 @@ async def _store_logo(key: str, file: UploadFile, actor: Principal, db: Session)
     data = await file.read(_MAX_LOGO + 1)
     if len(data) > _MAX_LOGO:
         raise bad_request("Das Logo darf höchstens 1 MB groß sein.")
+    # Erst Virenprüfung (TA-X02), dann Typprüfung nach Inhalt
+    clamav.ensure_clean(db, actor.actor, data, action="config.logo.rejected", object_type="config", object_id=key)
     content_type = next((t for sig, t in _LOGO_TYPES.items() if data.startswith(sig)), None)
     if content_type == "image/webp" and data[8:12] != b"WEBP":
         content_type = None

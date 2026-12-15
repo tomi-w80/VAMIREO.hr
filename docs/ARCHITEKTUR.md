@@ -159,7 +159,7 @@ Die sys-Gliederung folgt TA §5.1: Benutzer und Rechte · Organisation · Anbind
 | Kennung | Abweichung | Begründung |
 |---|---|---|
 | TA-SSO01–SSO18 | Zentraler Anmeldedienst nicht angebunden | Der Dienst existiert noch nicht (TA-OE-11 offen). Lokale Anmeldung, LDAP und Windows-Anmeldung wie in der Vorlage. |
-| TA-X02 (Virenprüfung) | Teilweise: Bilder der Grundausstattung (Organisationslogo, Profilbilder) ohne Virenprüfung | Dokumente (PDF-Briefpapier seit 0.2.0, Vorsorgebescheinigungen als PDF oder Foto seit 0.3.0) werden mit ClamAV geprüft (Abschnitt 3). Logo und Profilbilder werden wie in 0.1.0 nach Inhalt geprüft, höchstens 1 MB, kein SVG. |
+| TA-X02 (Quarantäne bei Befund) | Befallene Uploads werden verworfen statt in einer Quarantäne-Ablage aufbewahrt | Seit 0.6.3 laufen alle Uploads (Briefpapier, Bescheinigungen, Logo, Profilbilder) durch `clamav.ensure_clean`. Bei Befund wird die Datei nicht gespeichert, im Audit-Protokoll steht nur der Signaturname. Eine aufbewahrte Datei würde Schadcode und gegebenenfalls Gesundheitsdaten (Bescheinigung) ohne fachlichen Nutzen weiter speichern. Wer die Datei untersuchen muss, hat das Original beim Absender. |
 
 ## 10. Projektstruktur
 

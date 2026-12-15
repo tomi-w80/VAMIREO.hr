@@ -177,16 +177,6 @@ def test_settings_and_custom_logo(db, admin, client):
     bad = admin.client.put(f"{API}/settings", json={"version": r.json()["version"], "values": {"unbekannt": 1}})
     assert bad.status_code == 400
     assert client.get("/api/public/v1/branding").json()["primary_color"] == "#123456"
-    png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
-    r = admin.client.put(f"{API}/settings/logo", files={"file": ("logo.png", png, "image/png")})
-    assert r.status_code == 200, r.text
-    brand = client.get("/api/public/v1/branding").json()
-    assert brand["logo_custom"] is True
-    assert client.get(brand["logo_url"]).content == png
-    bad = admin.client.put(f"{API}/settings/logo", files={"file": ("x.svg", b"<svg/>", "image/svg+xml")})
-    assert bad.status_code == 400
-    assert admin.client.delete(f"{API}/settings/logo").status_code == 200
-    assert client.get("/api/public/v1/branding").json()["logo_custom"] is False
 
 
 def test_role_grant_and_revoke_are_audited(db, admin):
