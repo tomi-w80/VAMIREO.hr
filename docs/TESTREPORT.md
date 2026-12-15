@@ -111,6 +111,8 @@ Die gemessenen Zeiten bestehen überwiegend aus dem Warten auf die Gesundheitspr
 
 Die CI (GitHub Actions) baut die echten Images, führt alle Prüfungen aus und im Job `e2e` nach den Browser-Tests und dem Parallelbetrieb auch `scripts/check-restore.sh` gegen den vollständigen Stack mit Test-AD und Mailpit (Simulation). Die gemessene Dauer steht in der Zusammenfassung des Laufs.
 
+Lauf 49491156432 (Commit `b0298cc`), alle Jobs bestanden: Browser-Tests 13 bestanden; Parallelbetrieb bestanden; Wiederherstellungstest mit den echten Images **bestanden** – Sicherung 220 KB verschlüsselt, Manipulation erkannt, Fall A und Fall B je 50 Tabellen identisch, **Dauer Fall A 55 s (Datenbank 3 s), Fall B 55 s (Datenbank 2 s)**. Test-AD und Mailpit sind Simulationen; die Datenmenge ist klein (Testdaten).
+
 ## 3. Abnahmetests (Pflichtenheft §11)
 
 | Nr. | Ergebnis |
