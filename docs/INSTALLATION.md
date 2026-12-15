@@ -144,6 +144,7 @@ server {
     ssl_certificate     /etc/ssl/certs/hr.pem;
     ssl_certificate_key /etc/ssl/private/hr.key;
     client_max_body_size 12m;  # CSV-Import 2 MB, Briefpapier 5 MB, Bescheinigungen 10 MB
+    large_client_header_buffers 4 64k;  # Windows-Anmeldung: Kerberos-Tickets größer als 8 KB
 
     location / {
         proxy_pass http://127.0.0.1:8481;
@@ -153,6 +154,10 @@ server {
     }
 }
 ```
+
+**Proxy auf einem anderen Rechner:** Läuft der externe Proxy nicht auf demselben Server wie Docker, in der `.env` `HR_HTTP_BIND` auf die Adresse des Docker-Servers und `HR_TRUSTED_PROXIES` auf die Adresse des Proxys setzen (z. B. `HR_HTTP_BIND=10.0.0.3`, `HR_TRUSTED_PROXIES=10.0.0.2/32`) und `proxy_pass` auf `http://10.0.0.3:8481` richten. Den Port per Firewall nur für den Proxy öffnen. Ohne `HR_TRUSTED_PROXIES` sehen Anmeldebremse und Audit-Protokoll für alle Personen nur die Adresse des Proxys; die Anmeldebremse (10 Versuche je Minute und Adresse) würde dann alle gemeinsam treffen. Nach der Änderung `docker compose up -d` ausführen.
+
+**Windows-Anmeldung über den Proxy:** Der Proxy muss den Header `Authorization` unverändert weitergeben (Standard bei Nginx) und Header bis 64 KB annehmen (`large_client_header_buffers`, siehe oben). Sonst scheitern Personen mit vielen AD-Gruppen mit Fehler 400.
 
 Die Oberfläche ist unter `https://<host>/app/` erreichbar; `https://<host>/` leitet dorthin. Die öffentliche Adresse unter sys → Einstellungen als „Öffentliche Adresse der Anwendung“ eintragen (Links in E-Mails und im QR-Code der Schreiben).
 

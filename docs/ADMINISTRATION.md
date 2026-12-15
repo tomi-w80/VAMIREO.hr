@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.6.3 (Phase 6) |
+| Version | 0.6.4 (Phase 6) |
 | Stand | 15.12.2026 |
 | Umfang | Bereich sys: Benutzer, Rollen, Organisation, Verzeichnisdienst und Windows-Anmeldung, E-Mail-Versand, E-Mail-Vorlagen, Einstellungen, Audit-Protokoll, Systeminformationen, Info. Einrichtung der Fachrollen für Personalabteilung, Bereichsleitungen, Betriebsärzte und Arbeitsschutz. |
 
@@ -170,6 +170,7 @@ Optional lässt sich in der `.env` mit `HR_KERBEROS_SERVICE_PRINCIPAL=HTTP/hr.fi
 **Fehlersuche:**
 - *„Dieser Rechner hat kein Windows-Anmeldeticket gesendet“*: Browser-Richtlinie aus Schritt 7 fehlt, Aufruf nicht über den eingetragenen Namen, oder der Rechner ist nicht in der Domäne. Auf dem Terminalserver mit `klist` prüfen, ob ein Ticket für `HTTP/hr.firma.local` geholt wurde.
 - *Windows-Anmeldung fehlgeschlagen*: Im Audit-Protokoll steht bei „Anmeldung fehlgeschlagen“ der Grund, z. B. `invalid_ticket` (Keytab passt nicht zum SPN oder die Schlüsselversion ist veraltet – nach erneutem `ktpass` die neue Keytab ablegen), `not_in_group`, `account_disabled`, `foreign_realm`, `ntlm_not_allowed`.
+- *Fehler 400 „Request Header Or Cookie Too Large“* nur bei einzelnen Personen: Deren Ticket ist wegen vieler AD-Gruppen groß. Der projekteigene Proxy nimmt seit 0.6.4 bis 64 KB an; im externen Proxy ebenfalls `large_client_header_buffers 4 64k;` setzen (`INSTALLATION.md` §3.5).
 - Die Uhrzeit von Server und Domänencontrollern darf höchstens 5 Minuten abweichen (NTP).
 
 

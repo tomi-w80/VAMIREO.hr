@@ -12,6 +12,9 @@ server {
     server_tokens off;
     absolute_redirect off;  # Weiterleitungen relativ – Port und Host bestimmt der externe Proxy
     client_max_body_size 2m;
+    # Windows-Anmeldung: Kerberos-Tickets im Authorization-Header werden bei vielen AD-Gruppen größer als
+    # die Standardgrenze von 8 KB (Windows erlaubt bis 48 000 Byte, Base64 ≈ 64 KB)
+    large_client_header_buffers 4 64k;
     proxy_read_timeout 60s;  # Uploads: eigener, längerer Wert je location
 
     # Echte Client-IP nur vom vertrauenswürdigen externen Proxy übernehmen

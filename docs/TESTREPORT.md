@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.6.3 (Phase 6) |
+| Version | 0.6.4 (Phase 6) |
 | Stand | 15.12.2026 |
 | Testplan | `TESTPLAN.md` |
 | Gesamtbewertung | Alle ausgeführten automatisierten Tests bestanden, ebenso Installation, Sicherung, Wiederherstellung (mit gemessener Dauer), Update und Deinstallation in einer Testumgebung. **Nicht produktionsbereit:** Die Abnahme in der Umgebung des Auftraggebers (`ABNAHMEPROTOKOLL.md`) fehlt, die Aufbewahrungsfristen sind nicht freigegeben (OE-05). |
@@ -36,7 +36,7 @@ Die Tests liefen am 15.12.2026 in einer Entwicklungsumgebung (Linux-Container), 
 | davon Virenprüfung gegen ClamAV | 4 Briefpapier-, 5 Bescheinigungs- und 5 Logo-/Profilbild-Tests bestanden (EICAR wird abgewiesen, protokolliert und nicht gespeichert; Scanner nicht erreichbar → Upload abgelehnt, Ausfall in `test_image_uploads.py` simuliert) |
 | Frontend Lint (ESLint, Prettier), Typprüfung (tsc), Build | bestanden |
 | Frontend-Tests (Vitest) | **24 bestanden** in 6 Dateien (inkl. 3 Kontrasttests der Navigationsfarbe, Sichtbarkeit der Menüpunkte je Recht, Erkennung von QR-Inhalten, 4 Tests zu Hilfe im Kontext und Sys-Rechten in `help.test.ts`) |
-| End-to-End (Playwright, Chromium) | **13 bestanden** (lokal mit 0.6.3; Profilbild-Upload in `phase1.spec.ts` läuft jetzt durch die Virenprüfung) |
+| End-to-End (Playwright, Chromium) | **13 bestanden** (lokal mit 0.6.4; neu: 48 000 Byte großes Kerberos-Ticket passiert den Proxy) |
 | Barrierefreiheit (axe, WCAG 2.2 AA) | 39 Seitenzustände hell, 10 dunkel ohne Befund (neu: Handbuch ohne Sys-Rechte) |
 | Shellcheck der Betriebsskripte (`install`, `update`, `backup`, `restore`, `uninstall`, `check-restore`, `lib/common.sh`) | ohne Befund |
 | `npm audit --omit=dev --audit-level=high` | 0 Schwachstellen |
@@ -128,6 +128,12 @@ Lauf 49491156432 (Commit `b0298cc`), alle Jobs bestanden: Browser-Tests 13 besta
 | A10, A12, A28 | bestanden (automatisiert, API und Browser) |
 
 ## 4. Während der Phase gefundene und behobene Mängel
+
+### 0.6.4
+
+| Mangel | Behebung |
+|---|---|
+| Der projekteigene Nginx wies `Authorization`-Header über 8 KB mit 400 ab (nachgestellt mit 9 000 Byte). Kerberos-Tickets von Personen in vielen AD-Gruppen sind so groß, die Windows-Anmeldung wäre für sie gescheitert. Die Tests mit dem Samba-Test-AD nutzen kleine Tickets und hatten das nicht gezeigt. | `large_client_header_buffers 4 64k`; Browser-Test mit 48 000 Byte (Höchstwert unter Windows); Hinweis für den externen Proxy in `INSTALLATION.md` §3.5 |
 
 ### 0.6.2 (TA-H07, TA-H09)
 

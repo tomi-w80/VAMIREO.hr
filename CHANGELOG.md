@@ -5,6 +5,17 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [Unveröffentlicht]
 
+## [0.6.4] – 2026-12-15
+
+### Behoben
+
+- **Windows-Anmeldung bei vielen AD-Gruppen:** Der projekteigene Proxy wies Kerberos-Tickets über 8 KB mit Fehler 400 ab. Solche Tickets entstehen bei Personen in vielen AD-Gruppen. Er nimmt jetzt Header bis 64 KB an (Windows erzeugt höchstens 48 000 Byte). Ein externer Nginx davor braucht dieselbe Einstellung (`INSTALLATION.md` §3.5).
+
+### Geändert
+
+- Installationsanleitung: Aufbau mit externem Proxy auf einem anderen Rechner (`HR_HTTP_BIND`, `HR_TRUSTED_PROXIES`) und Hinweise zur Windows-Anmeldung über den Proxy.
+- Administrationshandbuch: Keytab-Rechte und Neuerzeugung des Backends nach dem Ablegen der Keytab präzisiert.
+
 ## [0.6.3] – 2026-12-15
 
 ### Geändert

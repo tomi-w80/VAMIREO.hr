@@ -137,6 +137,11 @@ test("Windows-Anmeldung ist ohne Einrichtung nicht sichtbar und nicht erreichbar
     headers: { "X-VAMIREO-Login": "1" },
   });
   expect(res.status()).toBe(404);
+  // Große Kerberos-Tickets (viele AD-Gruppen, bis 48 000 Byte) passieren den Proxy, statt mit 400 abgewiesen zu werden
+  const bigTicket = await request.get("/api/internal/v1/auth/me", {
+    headers: { Authorization: `Negotiate ${"A".repeat(48_000)}` },
+  });
+  expect(bigTicket.status()).toBe(401);
   await page.goto("/app/");
   await expect(
     page.getByRole("button", { name: "Lokales Konto" }),
